@@ -1,0 +1,482 @@
+# SafeMine Hands-Free – Propuesta de arquitectura
+
+> Estilo: **monolito modular**, con un **frontend PWA** y un **backend** en el mismo repositorio, desplegados como **un solo proceso** (el backend sirve la API, el WebSocket y los archivos estáticos de la PWA).
+> Requerimientos referenciados: [`../requerimentos/informe-avance-pc2.md`](../requerimentos/informe-avance-pc2.md) §4. Historias y casos de uso: [`../propuesta.md`](../propuesta.md).
+
+---
+
+## 1. Decisiones principales
+
+| # | Decisión | Alternativa descartada | Motivo |
+| :--- | :--- | :--- | :--- |
+| D1 | **Monolito modular** (1 repo, 1 servidor, módulos por dominio) | Microservicios | Equipo pequeño y MVP académico. Se despliega con un solo comando. Los módulos con límites claros permiten separarlos después si hiciera falta. |
+| D2 | **TypeScript en frontend y backend** | Python en backend | Un solo lenguaje y tipos compartidos (`shared/`) para el contrato de la API y los eventos de WebSocket. |
+| D3 | **Frontend: React + Vite + `vite-plugin-pwa`** | Flutter / React Native | El requisito del curso es una PWA, y la Web Speech API, la vibración y el *service worker* están disponibles en el navegador. |
+| D4 | **Backend: Node.js + Fastify + Socket.IO** | Supabase / Firebase | Control total y funciona offline en LAN (por ejemplo, el campamento minero). Socket.IO resuelve las salas (`zona-turno`) y la reconexión. |
+| D5 | **BD: SQLite (dev / demo) con Prisma** y migración a PostgreSQL sin cambiar el código | MongoDB | Datos relacionales (reportes, eventos, usuarios, salas). Con SQLite basta un archivo, sin instalar nada para la demo. |
+| D6 | **Capa de abstracción del LLM** (`LlmProvider`) con adaptadores: Anthropic (Claude), Ollama (local) y *Mock* | Llamar al SDK directo | RF-23 / RNF-14: cambiar de proveedor por `.env`. El *mock* permite hacer la demo y los tests sin API key. |
+| D7 | **Voz en el cliente**: Web Speech API (STT y TTS) + **Whisper como alternativa en el servidor** (`/api/stt`) | Solo Whisper | Web Speech tiene latencia baja y no tiene costo. No está disponible en todos los navegadores (por ejemplo, Firefox) y en Chrome usa un servicio en línea, así que Whisper (whisper.cpp / faster-whisper) cubre esos casos y el modo local. |
+| D8 | **Salida del LLM en JSON validado con Zod** + **clasificador por reglas** como *fallback* | Texto libre | RNF-18: evitar alucinaciones. Los protocolos salen solo del catálogo de la base de datos. |
+| D9 | **Offline-first en el operario**: *service worker* + IndexedDB (cola de reportes) | Solo en línea | RNF-06: interior mina sin señal. |
+
+---
+
+## 2. Diagrama C4 – Nivel 1: Contexto
+
+```mermaid
+flowchart TB
+    op["👷 Operario<br/>[Persona]<br/>Reporta riesgos por voz<br/>con guantes y casco"]
+    sup["🦺 Supervisor de turno<br/>[Persona]<br/>Recibe y gestiona alertas"]
+    hse["📊 Ingeniero HSE<br/>[Persona]<br/>Indicadores y protocolos"]
+    bri["🚑 Brigada de emergencia<br/>[Persona]<br/>Recibe alertas rojas"]
+
+    sys["<b>SafeMine Hands-Free</b><br/>[Sistema de software]<br/>PWA de reporte de riesgos por voz,<br/>clasificación con IA y alertas multiusuario"]
+
+    llm["Proveedor LLM<br/>[Sistema externo]<br/>Claude API / Ollama local"]
+    stt["Servicio de voz<br/>[Sistema externo]<br/>Web Speech API del navegador /<br/>Whisper local"]
+
+    op -->|"Habla, confirma, recibe semáforo<br/>[HTTPS / WSS]"| sys
+    sup -->|"Recibe alertas, asigna, cierra<br/>[HTTPS / WSS]"| sys
+    hse -->|"Consulta indicadores, exporta CSV,<br/>edita protocolos [HTTPS]"| sys
+    sys -->|"Alertas rojas [WSS]"| bri
+    sys -->|"Estructura y clasifica reportes<br/>[HTTPS / JSON]"| llm
+    sys -->|"Transcripción y síntesis de voz"| stt
+
+    classDef person fill:#08427b,color:#fff,stroke:#052e56
+    classDef system fill:#1168bd,color:#fff,stroke:#0b4884
+    classDef ext fill:#999,color:#fff,stroke:#6b6b6b
+    class op,sup,hse,bri person
+    class sys system
+    class llm,stt ext
+```
+
+---
+
+## 3. Diagrama C4 – Nivel 2: Contenedores
+
+```mermaid
+flowchart TB
+    op["👷 Operario"]
+    sup["🦺 Supervisor / HSE"]
+
+    subgraph boundary["SafeMine Hands-Free (un solo despliegue)"]
+        direction TB
+        pwa["<b>PWA Frontend</b><br/>[React + Vite + TypeScript]<br/>Pantallas del operario, supervisor y HSE.<br/>Módulo de voz, semáforo, cola offline"]
+        sw["<b>Service Worker</b><br/>[Workbox]<br/>Caché de la app, background sync"]
+        idb[("<b>IndexedDB</b><br/>[Navegador]<br/>Cola de reportes offline,<br/>perfil en caché")]
+        api["<b>Backend monolito</b><br/>[Node.js + Fastify + Socket.IO]<br/>API REST, WebSocket de salas,<br/>sirve los estáticos de la PWA"]
+        db[("<b>Base de datos</b><br/>[SQLite → PostgreSQL, Prisma]<br/>Usuarios, salas, reportes,<br/>eventos, perfiles, protocolos")]
+        whisper["<b>Whisper (opcional)</b><br/>[whisper.cpp / faster-whisper]<br/>STT local alternativo"]
+    end
+
+    llm["Proveedor LLM<br/>Claude API / Ollama / Mock"]
+
+    op -->|HTTPS| pwa
+    sup -->|HTTPS| pwa
+    pwa <-->|"REST JSON [HTTPS]<br/>eventos [WSS / Socket.IO]"| api
+    pwa --- sw
+    sw --- idb
+    api -->|"Prisma [SQL]"| db
+    api -->|"HTTP"| whisper
+    api -->|"HTTPS JSON"| llm
+```
+
+| Contenedor | Responsabilidad | Tecnología |
+| :--- | :--- | :--- |
+| PWA Frontend | UI no convencional (semáforo, *push-to-talk*), STT/TTS en el navegador, vibración, ayuda contextual, dashboard | React 19, Vite, TypeScript, Zustand (estado), Socket.IO client, `vite-plugin-pwa` |
+| Service Worker + IndexedDB | Funcionamiento offline, cola de reportes y sincronización | Workbox, `idb` |
+| Backend monolito | Autenticación, reportes, triage con LLM, salas en tiempo real, personalización, reconocimiento e indicadores | Node 22 LTS, Fastify, Socket.IO, Zod, Prisma |
+| Base de datos | Persistencia y auditoría | SQLite (demo) / PostgreSQL (producción) |
+| Whisper (opcional) | STT local cuando no hay Web Speech o se necesita privacidad o funcionamiento offline en LAN | whisper.cpp server o faster-whisper |
+| Proveedor LLM | Estructurar, clasificar y adaptar el tono | Claude API, Ollama (Llama / Qwen / Gemma / Mistral) o *Mock* |
+
+---
+
+## 4. Diagrama C4 – Nivel 3: Componentes del backend
+
+```mermaid
+flowchart TB
+    subgraph backend["Backend monolito (Fastify)"]
+        direction TB
+        http["HTTP Routes<br/>/api/*"]
+        ws["Realtime Gateway<br/>Socket.IO · salas zona-turno"]
+
+        auth["auth<br/>PIN / QR, JWT, roles"]
+        reports["reports<br/>crear, confirmar, corregir,<br/>deshacer, estados, eventos"]
+        triage["triage<br/>orquesta la clasificación:<br/>prompt + esquema + reglas"]
+        llmgw["llm-gateway<br/>interfaz LlmProvider"]
+        rules["rules-classifier<br/>fallback por palabras clave"]
+        protocols["protocols<br/>catálogo y vocabulario por área"]
+        profile["profile<br/>personalización continua,<br/>emociones, preferencias"]
+        recog["recognition<br/>rachas, insignias,<br/>agradecimientos"]
+        alerts["alerts<br/>emitir a sala / brigada,<br/>escalamiento"]
+        analytics["analytics<br/>indicadores, export CSV"]
+        voice["voice<br/>proxy STT Whisper (opcional)"]
+        repo["persistence<br/>Prisma client"]
+    end
+
+    subgraph adapters["Adaptadores LLM"]
+        anth["AnthropicProvider"]
+        oll["OllamaProvider"]
+        mock["MockProvider"]
+    end
+
+    http --> auth & reports & profile & analytics & protocols & voice
+    ws --> auth
+    reports --> triage
+    triage --> llmgw
+    triage --> rules
+    triage --> protocols
+    triage --> profile
+    reports --> alerts
+    reports --> recog
+    reports --> profile
+    alerts --> ws
+    recog --> ws
+    llmgw --> anth & oll & mock
+    reports & profile & recog & protocols & analytics & auth --> repo
+```
+
+### 4.1 Componentes del frontend
+
+```mermaid
+flowchart LR
+    subgraph pwa["PWA (React)"]
+        router["Router por rol<br/>operario / supervisor / hse"]
+        subgraph operario["features/operario"]
+            ptt["PushToTalkButton"]
+            semaforo["SemaforoScreen"]
+            emerg["EmergencyHold"]
+            help["ContextHelp + RiskCards"]
+            mine["MisReportes"]
+        end
+        subgraph supervisor["features/supervisor"]
+            dash["Dashboard"]
+            overlay["AlertOverlay"]
+            detail["ReportDetail"]
+        end
+        subgraph hse["features/hse"]
+            kpi["Indicadores + CSV"]
+            proto["Protocolos"]
+        end
+        subgraph core["core"]
+            voiceSvc["voice/<br/>SpeechInput (WebSpeech | Whisper)<br/>SpeechOutput (TTS)<br/>CommandParser"]
+            haptics["feedback/<br/>vibración, sonidos, animaciones"]
+            apiClient["api/ REST client"]
+            socket["realtime/ Socket.IO client"]
+            offline["offline/ cola IndexedDB"]
+            store["store/ Zustand<br/>sesión, perfil, reporte actual"]
+        end
+    end
+    router --> operario & supervisor & hse
+    operario --> voiceSvc & haptics & apiClient & offline & store
+    supervisor --> socket & apiClient & haptics
+    hse --> apiClient
+```
+
+`SpeechInput` es una interfaz con dos implementaciones (`WebSpeechInput`, `WhisperInput`). Se elige en tiempo de ejecución según la disponibilidad del navegador y la preferencia del usuario, con la misma idea que la capa de abstracción del LLM.
+
+---
+
+## 5. Capa de abstracción del LLM
+
+```ts
+// backend/src/modules/llm-gateway/LlmProvider.ts
+export interface LlmProvider {
+  readonly name: 'anthropic' | 'ollama' | 'mock';
+  /** Devuelve JSON que el llamador valida con un esquema Zod. */
+  completeJson(input: {
+    system: string;
+    user: string;
+    jsonSchema: object;      // esquema derivado del Zod schema
+    timeoutMs: number;       // p.ej. 8000
+  }): Promise<unknown>;
+  health(): Promise<boolean>;
+}
+
+// Fábrica: el único punto que lee la configuración
+export function createLlmProvider(env: Env): LlmProvider {
+  switch (env.LLM_PROVIDER) {
+    case 'anthropic': return new AnthropicProvider(env.ANTHROPIC_API_KEY, env.LLM_MODEL);
+    case 'ollama':    return new OllamaProvider(env.OLLAMA_URL, env.LLM_MODEL);
+    default:          return new MockProvider();   // reglas deterministas para demo/tests
+  }
+}
+```
+
+**Esquema de salida del triage (Zod):**
+
+```ts
+export const TriageResult = z.object({
+  tipo: z.enum(['derrame','caida_objetos','derrumbe','incendio','electrico','gas',
+                'acto_inseguro','condicion_insegura','epp_faltante','persona_herida','otro']),
+  zona: z.string().nullable(),            // null → el asistente pregunta la zona
+  ubicacion: z.string().nullable(),
+  descripcion: z.string().max(500),
+  personasAfectadas: z.number().int().min(0).nullable(),
+  severidad: z.enum(['verde','ambar','rojo']),
+  esEmergencia: z.boolean(),
+  confianza: z.number().min(0).max(1),
+  emocionInferida: z.enum(['calma','apuro','estres','miedo']).nullable(),
+  faltantes: z.array(z.enum(['zona','tipo','descripcion'])),
+});
+```
+
+**Flujo del triage:** el *prompt* del sistema incluye el rol, las reglas de severidad, el vocabulario del área y del usuario y la lista de tipos válidos → `completeJson` → validación Zod → si no es válido, reintento 1 vez → si vuelve a fallar o hay *timeout*, `rules-classifier`. Luego `protocols` busca el protocolo por `tipo` en la base de datos (nunca lo genera el LLM). Si `confianza < 0.6` o `faltantes` no está vacío, el frontend pide una aclaración (P04b).
+
+Un segundo uso del LLM, opcional y barato, redacta el **mensaje del asistente** (resumen + reconocimiento) adaptado al perfil (tono, longitud y emoción). Si falla, se usan plantillas de *microcopy* revisadas (RNF-10).
+
+---
+
+## 6. Secuencia: reporte por voz (CU-02)
+
+```mermaid
+sequenceDiagram
+    actor Op as Operario
+    participant UI as PWA (Operario)
+    participant STT as SpeechInput
+    participant API as Backend /api/reports
+    participant TR as triage
+    participant LLM as LlmProvider
+    participant DB as DB
+    participant WS as Socket.IO sala zona-turno
+    participant Sup as PWA (Supervisor)
+
+    Op->>UI: Mantiene presionado el botón
+    UI->>STT: start()
+    UI-->>Op: bip + vibración + borde pulsante (≤300 ms)
+    Op->>STT: "Reporto derrame de aceite en zona 3"
+    STT-->>UI: transcripción parcial / final
+    Op->>UI: Suelta el botón
+    UI->>API: POST /api/reports/draft {texto, zonaActual}
+    API->>TR: classify(texto, perfil)
+    TR->>LLM: completeJson(system, user, schema)
+    LLM-->>TR: JSON
+    TR->>TR: valida con Zod (reintento / reglas)
+    TR->>DB: protocolo por tipo
+    TR-->>API: TriageResult + protocolo + mensaje
+    API->>DB: guarda borrador
+    API-->>UI: 200 {draftId, severidad, resumen, protocolo}
+    UI-->>Op: Semáforo ámbar + TTS "¿Lo envío?"
+    Op->>UI: "Sí"
+    UI->>API: POST /api/reports/{id}/confirm
+    API->>DB: estado ENVIADO + evento + perfil + racha
+    API->>WS: emit report:new
+    WS-->>Sup: alerta ámbar (≤2 s)
+    API-->>UI: 200 {reconocimiento}
+    UI-->>Op: Check + "Gracias, Rubén…" + Deshacer (10 s)
+```
+
+---
+
+## 7. Modelo de datos (simplificado)
+
+```mermaid
+erDiagram
+    USER ||--o{ REPORT : crea
+    USER ||--|| PROFILE : tiene
+    USER }o--|| ROLE : es
+    ZONE ||--o{ REPORT : ocurre_en
+    ZONE ||--o{ ROOM : define
+    SHIFT ||--o{ ROOM : define
+    ROOM ||--o{ USER : agrupa
+    REPORT ||--o{ REPORT_EVENT : registra
+    REPORT }o--o| PROTOCOL : sugiere
+    REPORT ||--o{ CORRECTIVE_ACTION : genera
+    USER ||--o{ RECOGNITION : recibe
+    AREA ||--o{ ZONE : contiene
+    AREA ||--o{ VOCAB_TERM : vocabulario
+    PROFILE ||--o{ VOCAB_TERM : personal
+
+    USER {
+        string id PK
+        string nombre
+        string pinHash
+        string qrToken
+        string rol
+        string areaId
+    }
+    PROFILE {
+        string userId PK
+        float ttsRate
+        float ttsVolume
+        string tema
+        bool adaptarEmocion
+        bool anonimoPorDefecto
+        float palabrasPorMinuto
+        int racha
+        json insignias
+        json emociones
+    }
+    REPORT {
+        string id PK
+        string autorId
+        string zonaId
+        string tipo
+        string descripcion
+        string transcripcion
+        string severidadIA
+        string severidadFinal
+        float confianza
+        bool emergencia
+        bool anonimo
+        string estado
+        datetime creadoEn
+    }
+    REPORT_EVENT {
+        string id PK
+        string reportId
+        string actorId
+        string deEstado
+        string aEstado
+        string nota
+        datetime en
+    }
+    PROTOCOL {
+        string id PK
+        string tipo
+        string pasosInmediatos
+        string detalle
+        bool activo
+    }
+    CORRECTIVE_ACTION {
+        string id PK
+        string reportId
+        string responsable
+        string accion
+        string estado
+    }
+    VOCAB_TERM {
+        string id PK
+        string termino
+        string normalizado
+        int frecuencia
+    }
+    RECOGNITION {
+        string id PK
+        string userId
+        string tipo
+        string deUserId
+        datetime en
+    }
+    ROOM {
+        string id PK
+        string zonaId
+        string turnoId
+    }
+```
+
+**Estados del reporte:** `BORRADOR → ENVIADO → RECIBIDO → EN_ATENCION → CERRADO`, con `ANULADO` (deshacer, falsa alarma o duplicado) desde cualquier estado distinto de `CERRADO`. Cada transición se registra en `REPORT_EVENT` (RNF-08). El audio **no** se persiste (RNF-09).
+
+---
+
+## 8. API y eventos
+
+**REST (`/api`)**
+
+| Método | Ruta | Rol | Descripción |
+| :--- | :--- | :--- | :--- |
+| POST | `/auth/pin` · `/auth/qr` | público | Login, devuelve JWT + perfil |
+| GET / PATCH | `/me/profile` | todos | Perfil y preferencias |
+| POST | `/reports/draft` | operario | Texto → triage → borrador |
+| PATCH | `/reports/:id` | operario | Corregir campo |
+| POST | `/reports/:id/confirm` | operario | Enviar |
+| POST | `/reports/:id/undo` | operario | Deshacer (≤ 10 s) |
+| POST | `/reports/emergency` | operario | Emergencia inmediata |
+| GET | `/reports?mine=1` | operario | Mis reportes |
+| GET | `/rooms/:id/reports` | supervisor | Reportes de la sala |
+| POST | `/reports/:id/ack` · `/assign` · `/close` · `/void` | supervisor | Gestión de estados |
+| POST | `/reports/:id/thanks` | supervisor | Reconocimiento |
+| GET | `/analytics?from&to` · `/analytics/export.csv` | hse | Indicadores y exportación |
+| CRUD | `/protocols` · `/vocab` | hse | Catálogos |
+| POST | `/stt` | todos | Audio → texto con Whisper (opcional) |
+| GET | `/health` | público | Estado de la BD y del LLM |
+
+**WebSocket (Socket.IO), sala = `room:{zona}-{turno}`**
+
+| Evento | Dirección | Contenido |
+| :--- | :--- | :--- |
+| `room:join` / `room:presence` | C→S / S→C | Unirse y lista de conectados (*awareness*) |
+| `report:new` | S→C (sala) | Reporte confirmado |
+| `alert:emergency` | S→C (sala + brigada) | Alerta roja |
+| `report:updated` | S→C (sala + autor) | Cambio de estado (acuse al operario) |
+| `report:voided` | S→C (sala) | Deshacer o anulación |
+| `recognition:new` | S→C (autor) | Agradecimiento o insignia |
+
+---
+
+## 9. Estructura del repositorio propuesta
+
+```
+safemine-handsfree/
+├── README.md
+├── LICENSE                     # MIT
+├── .env.example                # LLM_PROVIDER, LLM_MODEL, ANTHROPIC_API_KEY, OLLAMA_URL, JWT_SECRET...
+├── package.json                # npm workspaces: frontend, backend, shared
+├── docker-compose.yml          # opcional: app + ollama + whisper
+├── docs/                       # (documentation/ actual) informes, C4, guía de instalación
+├── shared/                     # tipos y esquemas Zod compartidos (TriageResult, eventos WS)
+├── frontend/
+│   ├── vite.config.ts          # vite-plugin-pwa (manifest, workbox)
+│   └── src/
+│       ├── app/                # router por rol, providers
+│       ├── core/               # voice/, feedback/, api/, realtime/, offline/, store/
+│       ├── features/
+│       │   ├── operario/       # P00–P09
+│       │   ├── supervisor/     # S01–S03
+│       │   └── hse/            # H01–H02
+│       └── design-system/      # tokens (colores semáforo, tipografía), Button, StatusShape
+└── backend/
+    ├── prisma/
+    │   ├── schema.prisma
+    │   └── seed/               # datos simulados: usuarios, zonas, turnos, protocolos, 60+ reportes
+    └── src/
+        ├── server.ts           # Fastify + Socket.IO + estáticos del frontend
+        ├── config/env.ts
+        └── modules/
+            ├── auth/  reports/  triage/  llm-gateway/  rules-classifier/
+            ├── protocols/  profile/  recognition/  alerts/  analytics/  voice/
+            └── realtime/
+```
+
+**Regla de dependencias entre módulos:** las rutas llaman a los servicios del módulo, y los módulos se comunican solo por su interfaz pública (`index.ts`). Solo `persistence` toca Prisma y solo `llm-gateway` conoce a los proveedores.
+
+---
+
+## 10. Despliegue y ejecución
+
+```mermaid
+flowchart LR
+    subgraph laptop["Laptop / servidor de campamento"]
+        node["Node.js<br/>backend + PWA estática<br/>:443 (HTTPS)"]
+        sqlite[("safemine.db")]
+        ollama["Ollama (opcional)<br/>:11434"]
+        wh["Whisper (opcional)<br/>:9000"]
+        node --- sqlite
+        node -.-> ollama
+        node -.-> wh
+    end
+    cel["📱 Celulares operarios<br/>PWA instalada"] -->|WiFi / 4G| node
+    tab["💻 Tablet / laptop supervisor"] -->|WiFi| node
+    node -.->|internet opcional| claude["Claude API"]
+```
+
+- **Desarrollo:** `npm install && npm run seed && npm run dev` (Vite en :5173 con *proxy* al backend en :3000).
+- **Demo / producción:** `npm run build && npm start` → un solo proceso sirve todo. HTTPS es obligatorio para el micrófono en dispositivos móviles (certificado local con `mkcert` o un túnel como `cloudflared`).
+- **Modo 100 % local (sin internet):** `LLM_PROVIDER=ollama` + Whisper. Es útil en campamentos mineros sin conexión.
+- **Modo demo sin credenciales:** `LLM_PROVIDER=mock`.
+
+---
+
+## 11. Atributos de calidad → tácticas
+
+| RNF | Táctica arquitectónica |
+| :--- | :--- |
+| RNF-05 Latencia | Retroalimentación local inmediata (≤ 300 ms) desacoplada del LLM. *Timeout* de 8 s con *fallback* por reglas. Modelos pequeños o rápidos para el triage. |
+| RNF-06 Offline | Service worker (caché de la app), cola en IndexedDB, Background Sync y clasificador por reglas también en el cliente (`shared/`). |
+| RNF-07 Seguridad | JWT corto + *refresh*, *guard* de rol por ruta y en `room:join`, *rate limit* en `/auth`, HTTPS. |
+| RNF-08 Trazabilidad | Tabla de eventos sin borrado; los reportes solo se anulan. |
+| RNF-09 Privacidad | Audio solo en memoria. Emociones opcionales y borrables. Consentimiento en P00. |
+| RNF-14 Mantenibilidad | `LlmProvider` y `SpeechInput` como puertos con adaptadores. Esquemas compartidos en `shared/`. |
+| RNF-15 Escalabilidad | Salas de Socket.IO. Si se necesitara más, adaptador Redis de Socket.IO + PostgreSQL sin cambiar los módulos. |
+| RNF-18 Fiabilidad IA | Esquema estricto, catálogo cerrado de tipos y protocolos, confianza mínima y *human-in-the-loop* del supervisor. |

@@ -110,20 +110,16 @@ En minería y construcción, los operarios trabajan con **guantes, casco, lentes
 
 ### 2.3 Usuarios con discapacidad o limitaciones (permanentes, temporales y situacionales)
 
-Siguiendo la Lección 1 ("la discapacidad cambia con el tiempo y con las condiciones del entorno"):
+Siguiendo la Lección 1 ("la discapacidad cambia con el tiempo y con las condiciones del entorno"), se priorizaron **4 condiciones**: las más frecuentes en minería y construcción y las que más afectan la interacción principal (hablar, ver el semáforo y confirmar).
 
 | Condición | Tipo | Frecuencia en el contexto | Decisión de diseño |
 | :--- | :--- | :--- | :--- |
-| **Hipoacusia inducida por ruido** | Permanente, frecuente en minería | Alta | Nunca depender solo del audio: toda respuesta TTS va acompañada de un **color + ícono + texto grande + vibración**. Volumen y velocidad de TTS ajustables. |
-| **Daltonismo** (≈ 8 % de los varones, población mayoritariamente masculina) | Permanente | Alta | El semáforo **no usa solo el color**: también usa **forma** (círculo ✓ / triángulo ! / octágono ✕), **texto** ("PRECAUCIÓN") y **posición**. Paleta segura para deuteranopía. |
-| **Guantes / destreza reducida** | Situacional | Universal | Botón de hablar a pantalla casi completa y gestos amplios. Se puede usar el botón físico de volumen como *push-to-talk*. |
-| **Baja visión, presbicia, lentes sucios o empañados** | Permanente o situacional | Media | Tipografía ≥ 32 pt en estados, contraste ≥ 7:1 (WCAG AAA) y modo de sol directo. |
-| **Deslumbramiento o baja iluminación** | Situacional | Alta | Tema oscuro de alto contraste por defecto (interior mina) y tema claro (tajo abierto, obra). |
-| **Dificultades del habla** (tartamudez, acento marcado, voz ronca por polvo) | Permanente o temporal | Media | Sin límite de tiempo estricto al hablar, confirmación antes de enviar, **corrección por campo** y alternativa táctil de tipos de riesgo frecuentes. |
-| **Baja alfabetización / dislexia** | Permanente | Media | Toda la salida se lee en voz alta, se usan íconos similares (no arbitrarios) y no se pide escribir. |
-| **Mudez o pérdida temporal de la voz** | Permanente o temporal | Baja | Modo alternativo de **cuadrícula de íconos grandes** (alternativa C de §9) y botón de emergencia de mantener presionado 2 s. |
-| **Estrés agudo durante una emergencia** | Situacional | Ocasional | Modo emergencia con un solo comando ("emergencia"), instrucciones cortas y tono calmado. |
-| **Movilidad reducida temporal** (lesión) | Temporal | Baja | El supervisor puede atender desde una laptop con teclado completo (WCAG 2.2 AA). |
+| **1. Hipoacusia inducida por ruido** | Permanente, frecuente en minería | Alta | **No depender solo del audio:** cada respuesta del TTS se acompaña de color, forma, texto grande y un patrón de vibración propio (corta = escuchando, doble = enviado, larga = emergencia). **Volumen y velocidad del TTS ajustables** (0.8×–1.3×) y compatibilidad con audífonos o auriculares Bluetooth bajo el casco. **El resumen hablado también se muestra como texto** en pantalla. |
+| **2. Guantes / destreza reducida** | Situacional | Universal | **Botón de hablar ≥ 50 % de la pantalla** y todos los objetivos táctiles ≥ 20 × 20 mm, con ≥ 8 mm de separación. **Botón físico de volumen como *push-to-talk*** para no tocar la pantalla. **Sin gestos finos** (ni deslizar, ni pellizcar, ni doble toque): solo mantener presionado o tocar. La emergencia exige mantener 2 s para evitar activaciones accidentales. |
+| **3. Baja visión** (presbicia, lentes sucios o empañados, deslumbramiento por sol o poca luz en interior mina) | Permanente o situacional | Alta | **Texto de estado ≥ 32 pt** y contraste ≥ 7:1 (WCAG AAA) en la pantalla del operario. **Tres temas:** oscuro de alto contraste por defecto (interior mina), claro y "sol directo" (máximo brillo y sin grises intermedios). **El semáforo ocupa toda la pantalla**, así que se reconoce aunque no se pueda leer el texto. |
+| **4. Daltonismo** (≈ 8 % de los varones; población mayoritariamente masculina) | Permanente | Alta | Se incluye porque **la interfaz central es un semáforo de color**: si el color fuera el único canal, la información principal fallaría para estos usuarios. **Forma + texto + vibración** en cada estado (círculo ✓ "CONTROLADO", triángulo ! "PRECAUCIÓN", octágono ✕ "PELIGRO"). **Paleta validada** con un simulador de deuteranopía y protanopía. |
+
+Las demás condiciones (dificultades del habla, mudez o pérdida temporal de la voz, baja alfabetización o dislexia, estrés agudo durante una emergencia y movilidad reducida temporal) se cubren de forma secundaria con la **cuadrícula de tarjetas de riesgo** (alternativa C de §9), la **ayuda contextual**, la lectura en voz alta de toda la salida, la corrección por campo y el modo emergencia de un solo comando.
 
 ### 2.4 Personas
 
@@ -495,7 +491,7 @@ Escala de 1 (malo) a 5 (excelente) según los criterios de selección de la Lecc
 | Facilidad de aprendizaje | 10 % | 5 | 3 (modelo mental difuso) | 5 |
 | Memorabilidad | 10 % | 5 | 3 | 4 |
 | Robustez al ruido | 10 % | 4 | 1 | 5 |
-| Accesibilidad (discapacidades de §2.3) | 10 % | 4 | 2 (inútil para mudez o hipoacusia) | 4 (difícil para baja visión) |
+| Accesibilidad (discapacidades de §2.3) | 10 % | 4 | 2 (depende casi solo del audio: falla con hipoacusia) | 4 (difícil para baja visión) |
 | Batería y privacidad | 5 % | 5 | 1 (micrófono siempre abierto) | 5 |
 | **Total ponderado** | 100 % | **4.55** | **2.70** | **4.20** |
 

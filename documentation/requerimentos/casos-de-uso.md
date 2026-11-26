@@ -56,15 +56,15 @@ flowchart LR
 ```
 
 ## CU-01 – Iniciar turno
-| Campo | Detalle |
-| :--- | :--- |
-| Actores | Operario, Supervisor (principal); Servicio TTS |
-| HU / RF | HU-01 / RF-01, RF-13 |
-| Precondiciones | El usuario está registrado (datos simulados) y la PWA está instalada o abierta en HTTPS. |
-| Disparador | El usuario abre la app al inicio del turno. |
+| Campo           | Detalle                                                                                                                                                                                                                                                                                              |
+| :-------------- | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actores         | Operario, Supervisor (principal); Servicio TTS                                                                                                                                                                                                                                                       |
+| HU / RF         | HU-01 / RF-01, RF-13                                                                                                                                                                                                                                                                                 |
+| Precondiciones  | El usuario está registrado (datos simulados) y la PWA está instalada o abierta en HTTPS.                                                                                                                                                                                                             |
+| Disparador      | El usuario abre la app al inicio del turno.                                                                                                                                                                                                                                                          |
 | Flujo principal | 1. El sistema muestra P01 con el teclado gigante y la opción QR. 2. El usuario ingresa su PIN. 3. El sistema valida, emite el token y carga el perfil. 4. El sistema une al usuario a la sala `zona-turno`. 5. El TTS saluda con nombre, turno y zona. 6. Muestra P02 (operario) o S01 (supervisor). |
-| Flujos alternos | **2a.** Escanea QR → paso 3. **3a.** PIN incorrecto → mensaje amable y nuevo intento; al 3.er fallo se sugiere QR y se bloquea el PIN 1 min. **4a.** El usuario dice "estoy en zona 4" → cambia de sala. **1a.** Primer uso → P00 consentimiento; si no acepta, no continúa. |
-| Postcondiciones | Sesión activa, usuario conectado al WebSocket de su sala. |
+| Flujos alternos | **2a.** Escanea QR → paso 3. **3a.** PIN incorrecto → mensaje amable y nuevo intento; al 3.er fallo se sugiere QR y se bloquea el PIN 1 min. **4a.** El usuario dice "estoy en zona 4" → cambia de sala. **1a.** Primer uso → P00 consentimiento; si no acepta, no continúa.                         |
+| Postcondiciones | Sesión activa, usuario conectado al WebSocket de su sala.                                                                                                                                                                                                                                            |
 
 ## CU-02 – Reportar riesgo por voz
 | Campo | Detalle |
@@ -127,11 +127,12 @@ flowchart LR
 | Postcondiciones | Cada transición queda registrada en `report_events`. |
 
 ## CU-08 – Reconocer operario
-| Campo | Detalle |
-| :--- | :--- |
-| Actores | Supervisor; Operario |
-| HU / RF | HU-18 / RF-18 |
-| Flujo principal | 1. En S03, el supervisor toca "Agradecer". 2. El sistema registra el reconocimiento y evalúa las insignias. 3. Notifica al operario por voz y vibración. |
+| Campo           | Detalle                                                                                                                                                  |
+| :-------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Actores         | Supervisor; Operario                                                                                                                                     |
+| HU / RF         | HU-18 / RF-18                                                                                                                                            |
+| Propósito | Reforzar la cultura de seguridad con reconocimiento positivo (nivel reflexivo de Norman): el operario percibe que reportar se valora y no se castiga. |
+| Flujo principal | 1. En S03, el supervisor presiona el botón "Reconocer". 2. El sistema registra el reconocimiento y evalúa las insignias. 3. Notifica al operario por voz y vibración ("{Supervisor} reconoció tu reporte"). |
 
 ## CU-09 – Ver indicadores y exportar
 | Campo | Detalle |

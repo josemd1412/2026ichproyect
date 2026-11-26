@@ -41,3 +41,11 @@
   - `CLAUDE.md`: rutas de `labpc2.md` y del informe.
 - Se verificó con un script que todos los enlaces `.md` entre documentos resuelven a archivos existentes.
 - Las rutas de las entradas anteriores de este registro no se cambiaron: describen el estado en su momento.
+
+## Prompt 8 – Botón "Agradecer" → "Reconocer" (CU-08)
+- Se renombró la acción del supervisor de "Agradecer" a "Reconocer", para que quede claro que el botón sirve para reconocer al operario.
+- `requerimentos/casos-de-uso.md` (CU-08): nueva fila "Propósito" y flujo con "presiona el botón Reconocer".
+- `propuesta.md` (HU-18): historia y criterios de aceptación con "reconocer" y "reconocimientos".
+- `entregables/informe-avance-pc2.md`: RF-18, pantalla S03, diagrama de pantallas y paso 11 del Flujo 1.
+- `desing/arquitectura.md`: componente `recognition`, endpoint `/reports/:id/thanks` → `/reports/:id/recognize` y evento `recognition:new`.
+- Se mantuvo el "Gracias, Rubén" que dice el asistente al enviar un reporte: es otra interacción.

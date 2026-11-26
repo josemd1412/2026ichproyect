@@ -212,11 +212,11 @@ MIT/Apache/GPL y datos simulados incluidos.
   3. **Dado** que uso solo el teclado, **cuando** navego el dashboard, **entonces** todas las acciones son accesibles (WCAG 2.2 AA).
 
 #### HU-18 – Reconocer a un operario
-**Como** supervisora, **quiero** agradecer a un operario por su reporte, **para** reforzar la cultura de seguridad.
+**Como** supervisora, **quiero** reconocer a un operario por su reporte, **para** reforzar la cultura de seguridad.
 - **Prioridad:** S · **Estimación:** 2 · **Requerimientos:** RF-18
 - **Criterios de aceptación:**
-  1. **Dado** un reporte, **cuando** toco "Agradecer", **entonces** el operario recibe "{Supervisor} te agradece por tu reporte" por voz y vibración.
-  2. **Dado** que un operario acumula agradecimientos, **cuando** veo su perfil, **entonces** veo sus insignias.
+  1. **Dado** un reporte, **cuando** presiono el botón "Reconocer", **entonces** el operario recibe "{Supervisor} reconoció tu reporte. ¡Gracias por cuidar a tu equipo!" por voz y vibración.
+  2. **Dado** que un operario acumula reconocimientos, **cuando** veo su perfil, **entonces** veo sus insignias.
 
 ### Épica E4 – Gestión HSE, configuración y datos
 

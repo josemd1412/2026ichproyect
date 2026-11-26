@@ -224,7 +224,7 @@ Prioridad según MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | RF-15 | El operario debe poder consultar por voz o en pantalla el historial y el estado de sus reportes ("¿qué pasó con mi reporte?"). | S |
 | RF-16 | El sistema debe actualizar continuamente el perfil: vocabulario técnico frecuente del área, correcciones habituales, velocidad de habla, horario de mayor uso y preferencias de respuesta. | M |
 | RF-17 | El sistema debe registrar el estado emocional declarado ("estoy nervioso") o inferido (palabras de estrés, repeticiones) y adaptar el tono, la longitud y la velocidad de las respuestas del asistente. | S |
-| RF-18 | El sistema debe dar reconocimiento positivo: agradecimiento personalizado, racha de reportes, insignias de cultura de seguridad y "gracias" del supervisor. | M |
+| RF-18 | El sistema debe dar reconocimiento positivo: agradecimiento personalizado, racha de reportes, insignias de cultura de seguridad y reconocimiento del supervisor (botón "Reconocer"). | M |
 | RF-19 | El sistema debe brindar ayuda contextual por voz ("ayuda", "¿qué puedo decir?") y en pantalla, según la pantalla y el estado actual. | M |
 | RF-20 | El sistema debe guardar los reportes en una cola local cuando no hay conexión y sincronizarlos automáticamente al recuperarla, indicando el estado "pendiente de envío". | S |
 | RF-21 | El sistema debe incluir un generador y un conjunto de datos simulados (usuarios, zonas, turnos, protocolos y al menos 60 reportes) para la demostración. | M |
@@ -523,7 +523,7 @@ Escala de 1 (malo) a 5 (excelente) según los criterios de selección de la Lecc
 | P09 | Perfil y preferencias | Operario | Voz (velocidad y volumen), tema, vocabulario aprendido, insignias y anónimo por defecto. |
 | S01 | Dashboard del turno | Supervisor | Contadores, alertas ordenadas por severidad, filtros y estado de la sala (quién está conectado). |
 | S02 | Alerta entrante (*overlay*) | Supervisor | Tarjeta grande de severidad con botón "Recibido". |
-| S03 | Detalle del reporte | Supervisor | Datos, transcripción, etiqueta "Sugerido por IA", cambiar severidad, asignar, cerrar y "Agradecer". |
+| S03 | Detalle del reporte | Supervisor | Datos, transcripción, etiqueta "Sugerido por IA", cambiar severidad, asignar, cerrar y "Reconocer". |
 | H01 | Indicadores y exportación | HSE | Gráficos por zona, tipo y turno, y exportación CSV. |
 | H02 | Protocolos y vocabulario | HSE | CRUD del catálogo. |
 
@@ -563,7 +563,7 @@ flowchart TD
     P06 -. alerta roja .-> S02
     S02 -->|Recibido| S03[S03 Detalle del reporte]
     S01 --> S03
-    S03 -->|asignar / cerrar / agradecer| S01
+    S03 -->|asignar / cerrar / reconocer| S01
     S03 -. acuse al operario .-> P07
 
     H01 --> H02[H02 Protocolos y vocabulario]
@@ -586,7 +586,7 @@ flowchart TD
 | 8 | Sistema | Emite `report:new` a la sala zona-3-día | Tarjeta ámbar en la parte superior del dashboard con sonido suave | S02 |
 | 9 | Lucía | Toca "Recibido" y luego "Asignar a cuadrilla de limpieza" | Estado: En atención. Evento guardado. | S03 |
 | 10 | Sistema | Acuse al operario | Vibración y TTS: *"Lucía recibió tu reporte y asignó limpieza."* | P02 / P07 |
-| 11 | Lucía | Cierra el reporte y toca "Agradecer" | Estado: Cerrado. Rubén gana la insignia "Ojo de halcón". | S01 / P09 |
+| 11 | Lucía | Cierra el reporte y presiona "Reconocer" | Estado: Cerrado. Rubén gana la insignia "Ojo de halcón". | S01 / P09 |
 
 **Flujo 2 – Emergencia**
 

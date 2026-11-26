@@ -108,7 +108,7 @@ flowchart TB
         rules["rules-classifier<br/>fallback por palabras clave"]
         protocols["protocols<br/>catálogo y vocabulario por área"]
         profile["profile<br/>personalización continua,<br/>emociones, preferencias"]
-        recog["recognition<br/>rachas, insignias,<br/>agradecimientos"]
+        recog["recognition<br/>rachas, insignias,<br/>reconocimientos del supervisor"]
         alerts["alerts<br/>emitir a sala / brigada,<br/>escalamiento"]
         analytics["analytics<br/>indicadores, export CSV"]
         voice["voice<br/>proxy STT Whisper (opcional)"]
@@ -386,7 +386,7 @@ erDiagram
 | GET | `/reports?mine=1` | operario | Mis reportes |
 | GET | `/rooms/:id/reports` | supervisor | Reportes de la sala |
 | POST | `/reports/:id/ack` · `/assign` · `/close` · `/void` | supervisor | Gestión de estados |
-| POST | `/reports/:id/thanks` | supervisor | Reconocimiento |
+| POST | `/reports/:id/recognize` | supervisor | Reconocer al operario (botón "Reconocer") |
 | GET | `/analytics?from&to` · `/analytics/export.csv` | hse | Indicadores y exportación |
 | CRUD | `/protocols` · `/vocab` | hse | Catálogos |
 | POST | `/stt` | todos | Audio → texto con Whisper (opcional) |
@@ -401,7 +401,7 @@ erDiagram
 | `alert:emergency` | S→C (sala + brigada) | Alerta roja |
 | `report:updated` | S→C (sala + autor) | Cambio de estado (acuse al operario) |
 | `report:voided` | S→C (sala) | Deshacer o anulación |
-| `recognition:new` | S→C (autor) | Agradecimiento o insignia |
+| `recognition:new` | S→C (autor) | Reconocimiento del supervisor o insignia |
 
 ---
 

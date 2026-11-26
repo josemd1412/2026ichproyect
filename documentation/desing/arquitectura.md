@@ -161,7 +161,7 @@ flowchart LR
         end
         subgraph core["core"]
             voiceSvc["voice/<br/>SpeechInput (WebSpeech | Whisper)<br/>SpeechOutput (TTS)<br/>CommandParser"]
-            haptics["feedback/<br/>vibración, sonidos, animaciones"]
+            haptics["feedback/<br/>patrones de vibración (corta/doble/larga),<br/>sonidos, animaciones"]
             apiClient["api/ REST client"]
             socket["realtime/ Socket.IO client"]
             offline["offline/ cola IndexedDB"]
@@ -425,7 +425,7 @@ safemine-handsfree/
 │       │   ├── operario/       # P00–P09
 │       │   ├── supervisor/     # S01–S03
 │       │   └── hse/            # H01–H02
-│       └── design-system/      # tokens (colores semáforo, tipografía), Button, StatusShape
+│       └── design-system/      # tokens (colores semáforo, tipografía, temas oscuro/claro/sol), Button, StatusShape
 └── backend/
     ├── prisma/
     │   ├── schema.prisma

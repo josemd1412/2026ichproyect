@@ -48,7 +48,7 @@ MIT/Apache/GPL y datos simulados incluidos.
 **Como** operario con guantes, **quiero** reportar un riesgo manteniendo presionado un botón gigante y hablando, **para** no tener que quitarme los guantes ni escribir.
 - **Prioridad:** M · **Estimación:** 5 · **Requerimientos:** RF-03, RF-04, RNF-01, RNF-04, RNF-16
 - **Criterios de aceptación:**
-  1. **Dado** que estoy en la pantalla principal, **cuando** mantengo presionado el botón (≥ 50 % de la pantalla) o el botón físico de volumen, **entonces** suena un bip, vibra y el borde pulsa con el texto "Escuchando…" en ≤ 300 ms.
+  1. **Dado** que estoy en la pantalla principal, **cuando** mantengo presionado el botón (≥ 50 % de la pantalla) o el botón físico de volumen, **entonces** suena un bip, vibra una vez (patrón corto = escuchando) y el borde pulsa con el texto "Escuchando…" en ≤ 300 ms.
   2. **Dado** que estoy hablando, **cuando** el sistema reconoce palabras, **entonces** la transcripción aparece en vivo en letra grande.
   3. **Dado** que suelto el botón, **cuando** hay al menos 1 s de audio, **entonces** se cierra el micrófono con otro bip y se muestra "Procesando…".
   4. **Dado** que solté el botón por accidente (< 1 s), **cuando** no hay voz, **entonces** no se crea ningún reporte y escucho "Mantén presionado mientras hablas".
@@ -84,8 +84,8 @@ MIT/Apache/GPL y datos simulados incluidos.
 **Como** operario, **quiero** escuchar lo que entendió el sistema y confirmarlo o corregirlo hablando, **para** estar seguro de que el reporte es correcto antes de enviarlo.
 - **Prioridad:** M · **Estimación:** 5 · **Requerimientos:** RF-08, RF-09
 - **Criterios de aceptación:**
-  1. **Dado** un reporte clasificado, **cuando** se muestra P04, **entonces** el TTS lee "tipo + zona + severidad + protocolo + ¿Lo envío?".
-  2. **Dado** que digo "sí", "envía" o "confirmo", o toco "Enviar", **cuando** el sistema lo reconoce, **entonces** se envía el reporte con doble vibración y check animado.
+  1. **Dado** un reporte clasificado, **cuando** se muestra P04, **entonces** el TTS lee "tipo + zona + severidad + protocolo + ¿Lo envío?" y el mismo resumen se muestra como texto en pantalla (para usuarios con hipoacusia).
+  2. **Dado** que digo "sí", "envía" o "confirmo", o toco "Enviar", **cuando** el sistema lo reconoce, **entonces** se envía el reporte con doble vibración (patrón = enviado) y check animado.
   3. **Dado** que digo "corregir, la zona es 4", **cuando** se procesa, **entonces** solo cambia el campo zona, se resalta y se vuelve a pedir confirmación.
   4. **Dado** que digo "cancelar", **cuando** estoy en P04, **entonces** se descarta el reporte y vuelvo a P02 con el mensaje "Reporte descartado".
   5. **Dado** que no respondo en 15 s, **cuando** vence el tiempo, **entonces** el sistema repregunta 1 vez y luego deja el reporte como borrador (no lo envía solo, salvo si es rojo).
@@ -260,7 +260,7 @@ MIT/Apache/GPL y datos simulados incluidos.
 | Supervisor | Primario | Responsable del turno y la zona; recibe y gestiona alertas. |
 | Ingeniero HSE | Secundario | Analiza indicadores y administra protocolos y vocabulario. |
 | Brigada de emergencia | Secundario | Recibe alertas rojas. |
-| Administrador | Secundario | Configura usuarios, zonas y proveedor de LLM. |
+| Administrador | Rol técnico de soporte (no stakeholder) | Configura usuarios, zonas y proveedor de LLM. |
 | Servicio LLM | Sistema externo | Estructura y clasifica reportes (Claude API, Ollama o *mock*). |
 | Servicio STT/TTS | Sistema externo | Reconocimiento y síntesis de voz (Web Speech API o Whisper). |
 

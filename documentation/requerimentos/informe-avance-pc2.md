@@ -87,14 +87,12 @@ En minería y construcción, los operarios trabajan con **guantes, casco, lentes
 | :--- | :--- | :--- | :--- | :--- |
 | **Primario** | Operario de campo (minero, maestro de obra, operador de equipo pesado, electricista, soldador) | Usa la app varias veces por turno para reportar por voz | Reportar rápido sin quitarse los guantes, sin represalias y con respuesta | Define la interacción por voz, el botón gigante, el alto contraste y el lenguaje coloquial |
 | **Primario** | Supervisor de turno / capataz | Recibe alertas, confirma y asigna acciones desde su celular o tablet | Enterarse a tiempo, priorizar y no saturarse de alertas | Define el dashboard, el filtrado por severidad, las notificaciones y la confirmación rápida |
-| **Secundario** | Ingeniero o jefe de Seguridad (HSE / SSOMA) | Revisa tendencias, exporta reportes, ajusta protocolos y vocabulario | Datos completos para estadísticas e investigación de incidentes | Define la estructura del reporte, los protocolos y la exportación |
-| **Secundario** | Brigada de emergencia / tópico médico | Recibe solo alertas rojas | Ubicación exacta y tipo de emergencia | Define el modo emergencia y el contenido mínimo de la alerta |
-| **Secundario** | Administrador del sistema (TI) | Configura usuarios, zonas, turnos y proveedor de LLM | Instalación simple y operación estable | Define la configuración y la capa de abstracción del LLM |
-| **Terciario** | Gerencia de operaciones / dueño de la obra | No usa la app y consume indicadores | Menos accidentes, cumplimiento legal, costos | Justifica los indicadores y la exportación |
-| **Terciario** | Empresas contratistas | Su personal usa la app | Que sus trabajadores no sean penalizados | Refuerza el tono no punitivo |
-| **Terciario** | Entes fiscalizadores (SUNAFIL, OSINERGMIN) | Pueden auditar los registros | Trazabilidad de incidentes | Requiere historial inmutable y marcas de tiempo |
-| **Terciario** | Comité de SST y representante de los trabajadores | Vigila el uso de los datos | Privacidad y uso no punitivo | Define las políticas de privacidad (audio no guardado por defecto) |
-| **Terciario** | Familias de los trabajadores | Afectadas por la seguridad | Que el trabajador vuelva sano | Motiva el diseño reflexivo ("volver a casa") |
+| **Secundario** | Ingeniero o jefe de Seguridad (HSE / SSOMA) | Revisa tendencias, exporta reportes, ajusta protocolos y vocabulario | Datos completos para estadísticas e investigación de incidentes | Define la estructura del reporte, los protocolos y la exportación (RF-24, RF-26) |
+| **Secundario** | Brigada de emergencia / tópico médico | Recibe solo alertas rojas | Ubicación exacta y tipo de emergencia | Define el modo emergencia y el contenido mínimo de la alerta (RF-10, RF-11) |
+| **Terciario** | Gerencia de operaciones / empresa titular de la mina u obra | No usa la app: decide su adopción, consume indicadores y responde ante los entes fiscalizadores (SUNAFIL, OSINERGMIN) | Menos accidentes, cumplimiento legal y costos | Justifica los indicadores y la exportación, y exige un historial auditable con marcas de tiempo (RF-24, RNF-08) |
+| **Terciario** | Comité de SST y representante de los trabajadores (incluye al personal de las contratistas) | No usa la app: vigila el uso de los datos y que el sistema no se use para sancionar | Privacidad y uso no punitivo | Define las políticas de privacidad (audio no guardado, consentimiento), el tono no punitivo y el reporte anónimo (RNF-09, RNF-10, RF-27) |
+
+> Se priorizaron **6 stakeholders** (2 por categoría) por su influencia directa en el diseño. Algunos intereses se agruparon: la **fiscalización** (SUNAFIL, OSINERGMIN) se representa a través de la Gerencia, que es quien responde ante ella, y las **contratistas** a través del Comité de SST. El **administrador de TI** no se considera stakeholder de la interacción, sino un rol técnico de soporte del sistema (configura usuarios, zonas y el proveedor de LLM; ver HU-21 y CU-11).
 
 ### 2.2 Diferencias entre tipos de usuarios y su impacto en el diseño
 
@@ -187,7 +185,7 @@ Las demás condiciones (dificultades del habla, mudez o pérdida temporal de la 
 | Aspecto | Selección | Justificación |
 | :--- | :--- | :--- |
 | Entrada | Voz (STT con Web Speech API y Whisper como alternativa), botón táctil gigante, botón físico de volumen, cuadrícula de íconos como respaldo | Manos ocupadas y guantes |
-| Salida | Semáforo a pantalla completa, TTS, vibración con patrones distintos y sonido de confirmación | Multimodal: el ruido puede tapar el audio y el polvo puede tapar la pantalla |
+| Salida | Semáforo a pantalla completa, TTS (compatible con auriculares Bluetooth bajo el casco), texto del resumen, vibración con patrones distintos y sonido de confirmación | Multimodal: el ruido puede tapar el audio y el polvo puede tapar la pantalla |
 | Comunicación | HTTPS + WebSocket (tiempo real), sincronización diferida | Alertas inmediatas con tolerancia a desconexión |
 | Plataforma | PWA instalable (Android, iOS y laptop) | Requisito del curso y no depende de una tienda de aplicaciones |
 | Inteligencia | LLM detrás de una capa de abstracción (Claude API, Ollama local o *mock*) | Estructurar, clasificar y sugerir protocolos |
@@ -240,9 +238,9 @@ Prioridad según MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 
 | ID | Categoría | Requerimiento | Métrica de aceptación |
 | :--- | :--- | :--- | :--- |
-| RNF-01 | Usabilidad / ergonomía | Los elementos táctiles del operario deben poder usarse con guantes. | Objetivo táctil ≥ 20 × 20 mm. El botón de hablar ocupa ≥ 50 % de la pantalla. |
+| RNF-01 | Usabilidad / ergonomía | Los elementos táctiles del operario deben poder usarse con guantes. | Objetivo táctil ≥ 20 × 20 mm con ≥ 8 mm de separación. El botón de hablar ocupa ≥ 50 % de la pantalla. Sin gestos finos (deslizar, pellizcar, doble toque). |
 | RNF-02 | Accesibilidad | La información no debe transmitirse solo por color ni solo por sonido. | Cada estado tiene color + forma + texto + patrón de vibración. Cumple WCAG 2.2 nivel AA en todas las pantallas. |
-| RNF-03 | Accesibilidad / percepción | Alto contraste y legibilidad. | Contraste ≥ 7:1 en la pantalla del operario y texto de estado ≥ 32 pt. Tema oscuro y tema claro. |
+| RNF-03 | Accesibilidad / percepción | Alto contraste y legibilidad. | Contraste ≥ 7:1 en la pantalla del operario y texto de estado ≥ 32 pt. Tres temas: oscuro (por defecto), claro y sol directo. |
 | RNF-04 | Robustez | Reconocimiento de voz en ambientes ruidosos. | WER ≤ 15 % con ruido de fondo de 85 dB y *push-to-talk*. |
 | RNF-05 | Rendimiento | Latencia del ciclo voz → semáforo. | ≤ 4 s (p90) desde que se suelta el botón hasta que se muestra la severidad. Alerta al supervisor ≤ 2 s tras confirmar. |
 | RNF-06 | Disponibilidad | Funcionamiento sin conexión. | La app abre offline, encola los reportes y aplica una clasificación por reglas locales cuando no hay LLM. |
@@ -328,9 +326,9 @@ Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (in
 | RF-25 | Deshacer envío (10 s) | FR | Media (S) | Deshacer envío | HU-08 | Diseñado | El botón y el comando "cancelar" están activos 10 s. La alerta se retira del supervisor. |
 | RF-26 | Administrar protocolos y vocabulario | FR | Baja (C) | Administrar protocolos | HU-20 | Pendiente | CRUD de protocolos por tipo de riesgo. |
 | RF-27 | Reporte anónimo | FR | Baja (C) | Reportar anónimamente | HU-23 | Especificado | La sala ve "Operario anónimo" y solo HSE ve la identidad. |
-| RNF-01 | Uso con guantes (objetivos ≥ 20 mm) | NFR | Alta | Reportar hablando | HU-02 | Diseñado | Medición sobre el prototipo: todos los objetivos del operario ≥ 20 mm. |
+| RNF-01 | Uso con guantes (objetivos ≥ 20 mm) | NFR | Alta | Reportar hablando | HU-02 | Diseñado | Medición sobre el prototipo: todos los objetivos del operario ≥ 20 mm, separados ≥ 8 mm. Ningún flujo exige gestos finos. |
 | RNF-02 | No solo color ni solo sonido | NFR | Alta | Ver semáforo gigante | HU-04 | Diseñado | Revisión: cada estado tiene 4 canales (color, forma, texto, vibración). Simulación de daltonismo aprobada. |
-| RNF-03 | Contraste ≥ 7:1, texto ≥ 32 pt, temas | NFR | Alta | Ver semáforo; personalizar tema | HU-04, HU-24 | Diseñado | Verificador de contraste WCAG sobre la paleta. |
+| RNF-03 | Contraste ≥ 7:1, texto ≥ 32 pt, temas | NFR | Alta | Ver semáforo; personalizar tema | HU-04, HU-24 | Diseñado | Verificador de contraste WCAG sobre la paleta de los 3 temas. |
 | RNF-04 | WER ≤ 15 % con ruido de 85 dB | NFR | Alta | Reportar hablando | HU-02 | Pendiente | Prueba con 30 frases grabadas sobre ruido de maquinaria. |
 | RNF-05 | Latencia ≤ 4 s y alerta ≤ 2 s | NFR | Alta | Reportar emergencia; recibir alertas | HU-07, HU-15 | Pendiente | Medición p90 en la demo con 50 clientes simulados. |
 | RNF-06 | Funcionamiento offline | NFR | Media | Reportar sin señal | HU-10 | Pendiente | Prueba en modo avión. |
@@ -381,7 +379,7 @@ Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (in
 | **Facilidad de recordar** | Completar un reporte una semana después sin ayuda | ≥ 90 % | Prueba diferida |
 | **Satisfacción** | Puntaje SUS (System Usability Scale) | ≥ 75 | Cuestionario post-prueba |
 | **Utilidad** | Operarios que dicen que preferirían usarlo antes que el papel o WhatsApp | ≥ 70 % | Entrevista post-prueba |
-| **Accesibilidad** | Tareas completadas con guantes, con simulación de daltonismo y con TTS silenciado | 100 % | Prueba con condiciones simuladas |
+| **Accesibilidad** | Tareas completadas en las 4 condiciones priorizadas de §2.3: con guantes, con TTS silenciado (hipoacusia), con simulación de baja visión (lentes empañados / sol directo) y con simulación de daltonismo | 100 % | Prueba con condiciones simuladas |
 
 ### 8.2 Principios de diseño aplicados (Lecciones 1, 2 y 3)
 
@@ -406,7 +404,7 @@ Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (in
 | **Visceral** | Que la app se perciba robusta, seria y confiable, como un equipo de protección personal | Estética industrial (negro, amarillo de seguridad, tipografía condensada gruesa), semáforo grande, animaciones sobrias y sonidos tipo radio. |
 | **Conductual** | Que reportar sea más fácil que no reportar | Un botón, menos de 30 s, sin escribir, corrección parcial y deshacer. |
 | **Reflexivo** | Que el operario se sienta parte de la cultura de seguridad ("yo cuido a mi cuadrilla") | Reconocimiento personalizado, racha semanal, insignias ("Ojo de halcón", "Guardián de la zona 3"), resumen del turno: "Hoy tus reportes ayudaron a cerrar 2 riesgos". |
-| **Microinteracciones** | Retroalimentación agradable y significativa | Pulso del botón al escuchar, "check" animado al confirmar y vibración corta y doble para confirmado. |
+| **Microinteracciones** | Retroalimentación agradable y significativa | Pulso del botón al escuchar, "check" animado al confirmar y patrones de vibración consistentes: corta = escuchando, doble = enviado, larga = emergencia (§2.3). |
 | **Tono del asistente** | Calmado, cercano, respetuoso y no condescendiente | Tutea, usa el nombre con moderación, evita los "¡Muy bien!" infantiles y no culpa ("No logré entender la zona" en vez de "Error: zona inválida"). |
 | **Retroalimentación afectiva** | Adaptarse al estado emocional | Si detecta estrés: frases cortas, voz más lenta, priorizar la seguridad personal ("Primero ponte a salvo"). |
 
@@ -577,7 +575,7 @@ flowchart TD
 
 | Paso | Actor | Acción | Respuesta del sistema (visual / audio / háptica) | Pantalla |
 | :---: | :--- | :--- | :--- | :---: |
-| 1 | Rubén | Abre la app (PWA instalada) | "Hola Rubén, turno día, zona 3." Vibración corta. | P02 |
+| 1 | Rubén | Abre la app (PWA instalada) | "Hola Rubén, turno día, zona 3." El saludo también se muestra como texto. | P02 |
 | 2 | Rubén | Mantiene presionado el botón con la palma | Bip de apertura y borde amarillo pulsante "Escuchando…" | P03 |
 | 3 | Rubén | "Reporto derrame de aceite cerca del chute, zona 4" | Transcripción en vivo | P03 |
 | 4 | Rubén | Suelta el botón | Bip de cierre y "Procesando…" con animación (≤ 4 s) | P03 |

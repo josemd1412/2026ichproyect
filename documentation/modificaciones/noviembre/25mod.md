@@ -1,0 +1,28 @@
+# Modificaciones – 25/11/2026
+
+## Prompt 1 – Documentos base de la PC2
+- Se creó `requerimentos/informe-avance-pc2.md` con stakeholders, PACT, RF/RNF, matriz de trazabilidad, sistemas similares, criterios de usabilidad, 3 alternativas, diseño de fidelidad media y Gantt.
+- Se agregaron a `propuesta.md` 25 historias de usuario y 13 casos de uso.
+- Se creó `desing/arquitectura.md` (monolito modular, C4 L1–L3).
+
+## Prompt 2 – Usuarios con discapacidad
+- Informe §2.3: se redujo a 4 condiciones (hipoacusia por ruido, guantes / destreza reducida, baja visión y daltonismo). El resto quedó como cobertura secundaria.
+- Informe §9.1: se ajustó la referencia a la mudez.
+
+## Prompt 3 – Coherencia tras el cambio de §2.3
+- Informe: RNF-01 (separación de 8 mm, sin gestos finos), RNF-03 (3 temas), filas de la matriz, criterio de accesibilidad de §8.1, patrones de vibración en §8.3 y el Flujo 1, y salida en PACT.
+- `propuesta.md`: HU-02 y HU-06 (patrones de vibración y resumen en texto).
+- `arquitectura.md`: temas y patrones de vibración en los componentes del frontend.
+
+## Prompt 4 – CLAUDE.md
+- Se creó `CLAUDE.md` en la raíz con el mapa de documentos, las reglas de coherencia entre documentos y la validación de los diagramas Mermaid.
+
+## Prompt 5 – Stakeholders reducidos a 6
+- Informe §2.1: se pasó de 10 a 6 stakeholders.
+  - Primarios: operario y supervisor.
+  - Secundarios: ingeniero HSE y brigada.
+  - Terciarios: gerencia (absorbe la fiscalización de SUNAFIL y OSINERGMIN) y comité de SST (absorbe a las contratistas).
+  - Se agregó una nota explicando la agrupación y que el administrador de TI es un rol técnico, no un stakeholder. Cada stakeholder ahora indica los RF/RNF en los que influye.
+- `propuesta.md`: en la tabla de actores, el Administrador pasó de "Secundario" a "Rol técnico de soporte (no stakeholder)".
+- `CLAUDE.md`: se agregó la regla de coherencia de los stakeholders.
+- Se verificó que no cambian el C4 de `arquitectura.md` (solo modela operario, supervisor, HSE y brigada), las personas, PACT ni la matriz.

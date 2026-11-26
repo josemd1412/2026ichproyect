@@ -49,3 +49,11 @@
 - `entregables/informe-avance-pc2.md`: RF-18, pantalla S03, diagrama de pantallas y paso 11 del Flujo 1.
 - `desing/arquitectura.md`: componente `recognition`, endpoint `/reports/:id/thanks` → `/reports/:id/recognize` y evento `recognition:new`.
 - Se mantuvo el "Gracias, Rubén" que dice el asistente al enviar un reporte: es otra interacción.
+
+## Prompt 9 – Librerías del backend y sin Docker
+- `desing/arquitectura.md`:
+  - Se amplió D4 con las alternativas evaluadas (Express, NestJS, Hono).
+  - Nueva sección §1.1 con las librerías del backend: Fastify + `fastify-type-provider-zod`, plugins `@fastify/*`, Socket.IO, Zod, Prisma, SDKs de LLM, `tsx` y Vitest.
+  - Nueva decisión D10 "Sin Docker" (proyecto académico).
+  - Se quitó `docker-compose.yml` de la estructura del repositorio.
+- El término "Contenedores" del C4 nivel 2 se mantuvo: es terminología de C4, no de Docker.

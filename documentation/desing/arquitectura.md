@@ -12,12 +12,28 @@
 | D1 | **Monolito modular** (1 repo, 1 servidor, módulos por dominio) | Microservicios | Equipo pequeño y MVP académico. Se despliega con un solo comando. Los módulos con límites claros permiten separarlos después si hiciera falta. |
 | D2 | **TypeScript en frontend y backend** | Python en backend | Un solo lenguaje y tipos compartidos (`shared/`) para el contrato de la API y los eventos de WebSocket. |
 | D3 | **Frontend: React + Vite + `vite-plugin-pwa`** | Flutter / React Native | El requisito del curso es una PWA, y la Web Speech API, la vibración y el *service worker* están disponibles en el navegador. |
-| D4 | **Backend: Node.js + Fastify + Socket.IO** | Supabase / Firebase | Control total y funciona offline en LAN (por ejemplo, el campamento minero). Socket.IO resuelve las salas (`zona-turno`) y la reconexión. |
+| D4 | **Backend: Node.js + Fastify + Socket.IO** (detalle en §1.1) | Supabase / Firebase; Express, NestJS, Hono | Control total y funciona offline en LAN (por ejemplo, el campamento minero). Socket.IO resuelve las salas (`zona-turno`) y la reconexión. Fastify trae soporte nativo de TypeScript y validación con Zod. |
 | D5 | **BD: SQLite (dev / demo) con Prisma** y migración a PostgreSQL sin cambiar el código | MongoDB | Datos relacionales (reportes, eventos, usuarios, salas). Con SQLite basta un archivo, sin instalar nada para la demo. |
 | D6 | **Capa de abstracción del LLM** (`LlmProvider`) con adaptadores: Anthropic (Claude), Ollama (local) y *Mock* | Llamar al SDK directo | RF-23 / RNF-14: cambiar de proveedor por `.env`. El *mock* permite hacer la demo y los tests sin API key. |
 | D7 | **Voz en el cliente**: Web Speech API (STT y TTS) + **Whisper como alternativa en el servidor** (`/api/stt`) | Solo Whisper | Web Speech tiene latencia baja y no tiene costo. No está disponible en todos los navegadores (por ejemplo, Firefox) y en Chrome usa un servicio en línea, así que Whisper (whisper.cpp / faster-whisper) cubre esos casos y el modo local. |
 | D8 | **Salida del LLM en JSON validado con Zod** + **clasificador por reglas** como *fallback* | Texto libre | RNF-18: evitar alucinaciones. Los protocolos salen solo del catálogo de la base de datos. |
 | D9 | **Offline-first en el operario**: *service worker* + IndexedDB (cola de reportes) | Solo en línea | RNF-06: interior mina sin señal. |
+| D10 | **Sin Docker**: se ejecuta directamente con Node.js (`npm run dev` / `npm start`) | Docker / docker-compose | Proyecto académico: menos configuración y menos requisitos para instalar y evaluar. SQLite no necesita servidor y Ollama y Whisper son opcionales y se instalan aparte. |
+
+### 1.1 Librerías del backend (TypeScript)
+
+| Necesidad | Librería | Motivo |
+| :--- | :--- | :--- |
+| Servidor HTTP | `fastify` + `fastify-type-provider-zod` | Rápido, con tipos nativos. Valida las peticiones y respuestas con los mismos esquemas Zod. |
+| Plugins | `@fastify/jwt`, `@fastify/static`, `@fastify/rate-limit`, `@fastify/cors` | JWT y roles (RNF-07), servir la PWA desde el mismo proceso (D1), proteger el login y CORS en desarrollo. |
+| Tiempo real | `socket.io` | Salas por zona y turno, presencia (*awareness*) y reconexión automática. |
+| Validación | `zod` | Esquemas compartidos con el frontend (`shared/`) y validación de la salida del LLM (RNF-18). |
+| Base de datos | `prisma` | ORM tipado y migraciones. SQLite en la demo y PostgreSQL después sin cambiar el código (D5). |
+| LLM | `@anthropic-ai/sdk`, `ollama` | Adaptadores detrás de la interfaz `LlmProvider` (D6). |
+| Ejecución en desarrollo | `tsx` | Ejecuta TypeScript sin paso de compilación. |
+| Pruebas | `vitest` | Rápido y compatible con TypeScript y Vite (también se usa en el frontend). |
+
+**Alternativas evaluadas:** Express (muy conocida, pero los tipos van aparte y no trae validación), NestJS (muy estructurada, pero pesada y con una curva de aprendizaje alta para un MVP académico) y Hono (ligera y tipada, pero con menos plugins y ejemplos con Socket.IO). Si el equipo ya domina Express, puede reemplazar Fastify sin que cambie la arquitectura: solo cambia la capa de rutas.
 
 ---
 
@@ -413,7 +429,6 @@ safemine-handsfree/
 ├── LICENSE                     # MIT
 ├── .env.example                # LLM_PROVIDER, LLM_MODEL, ANTHROPIC_API_KEY, OLLAMA_URL, JWT_SECRET...
 ├── package.json                # npm workspaces: frontend, backend, shared
-├── docker-compose.yml          # opcional: app + ollama + whisper
 ├── docs/                       # (documentation/ actual) informes, C4, guía de instalación
 ├── shared/                     # tipos y esquemas Zod compartidos (TriageResult, eventos WS)
 ├── frontend/

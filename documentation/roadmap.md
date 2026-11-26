@@ -11,6 +11,7 @@ Plan de acción para terminar el proyecto, a partir de la documentación actual.
 | [`desing/arquitectura.md`](desing/arquitectura.md) | Stack, módulos, API y estructura del repositorio |
 
 > **Fechas:** siguen el Gantt del informe (§11), que es tentativo (inicio 16/11/2026). Si cambia el calendario del curso, se ajustan el Gantt y esta hoja de ruta a la vez.
+> **Ejecución con agentes:** el grafo de dependencias, las tareas que pueden ir en paralelo y el protocolo de bandera verde están en [`grafo.md`](grafo.md).
 > **Responsables:** _Integrante 1_ (análisis + frontend), _Integrante 2_ (prototipo + frontend) e _Integrante 3_ (backend + LLM), según la tabla de responsables del Gantt.
 
 ---
@@ -143,7 +144,7 @@ Se construye por **incrementos verticales** (cada uno funciona de punta a punta)
 - [ ] Cambio de proveedor de LLM por `.env`, verificado con los 3 adaptadores.
 
 ### 3.7 Opcionales (solo si sobra tiempo)
-- HU-20 (C) Protocolos y vocabulario (H02), HU-23 (C) reporte anónimo, HU-25 (C) adjuntar foto.
+- HU-20 (C) Protocolos y vocabulario (H02, CU-10), HU-23 (C) reporte anónimo, HU-25 (C) adjuntar foto.
 
 **Criterio de terminado de la fase:** todas las HU **Must** cumplen sus criterios de aceptación en celular, y en desktop las que aplican. Los Flujos 1–4 del informe (§10.3) funcionan con datos simulados.
 

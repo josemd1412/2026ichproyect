@@ -300,7 +300,7 @@ Las historias completas, con criterios de aceptación en formato *Dado / Cuando 
 
 ## 6. Matriz de trazabilidad
 
-Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (incluido en el prototipo de fidelidad media), **Pendiente** (implementación).
+Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (incluido en el prototipo de fidelidad media), **Pendiente** (implementación). Durante la construcción se agregan **Implementado** (código terminado) y **Verificado** (criterios de aceptación probados). Ver la hoja de ruta: [`../roadmap.md`](../roadmap.md).
 
 | ID Req | Descripción del Requerimiento | Tipo (FR/NFR) | Prioridad | Historia(s) de Usuario que lo cubre(n) | ID HU | Estado | Evidencia / Criterio de Aceptación |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |

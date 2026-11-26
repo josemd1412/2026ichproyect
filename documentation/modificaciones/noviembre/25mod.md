@@ -74,3 +74,25 @@
   - `layouts/` (MobileShell / DesktopShell) en el diagrama de componentes y en la estructura del repositorio.
   - Diagrama de despliegue con interfaz celular y desktop.
 - `CLAUDE.md`: regla de coherencia de plataformas.
+
+## Prompt 11 – Hoja de ruta
+- Se creó `roadmap.md` con 6 fases alineadas al Gantt del informe (§11):
+  1. Cierre de la PC2 (tareas pendientes de la rúbrica).
+  2. Base del proyecto.
+  3. MVP en 7 incrementos, celular primero, mapeados a HU, RF, CU y pantallas.
+  4. Evaluación.
+  5. Iteración.
+  6. Entrega final.
+  También incluye reglas de trabajo y riesgos.
+- Se verificó que cubre las 25 HU y los 13 CU.
+- `entregables/informe-avance-pc2.md` §6: la leyenda de estados de la matriz agrega Implementado y Verificado, con enlace al roadmap.
+- `CLAUDE.md`: `roadmap.md` agregado al mapa de documentos.
+
+## Prompt 12 – Grafo de tareas (DAG) para orquestar agentes
+- Se creó `grafo.md` a partir del roadmap:
+  - 54 nodos (Fase 1 PC*, base B*, backend BE*, frontend FE*, opcionales OP*, evaluación EV*, iteración IT*, cierre EN*) con ejecutor 🤖, 👤 o 🤝.
+  - Diagrama Mermaid, olas de ejecución en paralelo (W0–W9 en construcción, máximo 5 agentes) y camino crítico.
+  - Por nodo: dependencias, HU / RF, archivos propios (para evitar conflictos) y criterio de bandera verde.
+  - Protocolo del orquestador y tabla de estado (⬜ 🟡 🟢 🔴).
+- Se verificó con un script que el grafo es acíclico, que la tabla y el diagrama coinciden y cuál es el camino crítico.
+- `roadmap.md`: enlace a `grafo.md`. `CLAUDE.md`: `grafo.md` agregado al mapa de documentos.

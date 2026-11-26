@@ -17,6 +17,8 @@ At this stage the repo holds **documentation only**. There is no application cod
 | `documentation/requerimentos/casos-de-uso.md` | **Use cases (CU-01–CU-13)**: actors, use-case diagram, and a formal template per CU (preconditions, main and alternate flows, postconditions). |
 | `documentation/entregables/informe-avance-pc2.md` | Main PC2 report: stakeholders, PACT, RF/RNF, traceability matrix, similar systems, usability criteria, 3 design alternatives, screen diagram and flow simulation, Gantt chart. |
 | `documentation/desing/arquitectura.md` | Architecture proposal: modular monolith (React+Vite PWA and Node/Fastify/Socket.IO backend, served as one process), C4 diagrams L1–L3, `LlmProvider` abstraction, data model, REST and WebSocket contract. |
+| `documentation/roadmap.md` | Action plan to finish the project: phases 1–6 aligned with the report's Gantt (§11), MVP increments (mobile first), each mapped to HU/RF/CU/screens, plus risks. Keep its dates in sync with the Gantt. |
+| `documentation/grafo.md` | Task DAG derived from the roadmap for parallel agent orchestration: nodes (PC*, B*, BE*, FE*, OP*, EV*, IT*, EN*) with dependencies, owned files, green-flag criteria, execution waves, critical path, and a status table the orchestrator updates. Keep it in sync with `roadmap.md`. |
 | `documentation/lecciones/` | The professor's theory (lessons 1–7). Base design arguments on it (Nielsen/ISO 9241-11, PACT, Eason stakeholders, Norman's emotional design and gulfs, Gestalt, Six Thinking Hats). |
 | `documentation/MATERIALES/` | Usability-testing templates. **Do not use until the user says so.** |
 

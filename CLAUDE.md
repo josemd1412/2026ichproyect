@@ -12,9 +12,10 @@ At this stage the repo holds **documentation only**. There is no application cod
 
 | Path | Role |
 | :--- | :--- |
-| `documentation/labpc2.md` | Grading rubric for the current deliverable (PC2). Decides what the report must contain. |
-| `documentation/propuesta.md` | Only the part from **"Tema 18"** onward is ours. The "Marco común" above it is the professor's requirements for every project. The appended sections hold the full **user stories (HU)** and **use cases (CU)**. |
-| `documentation/requerimentos/informe-avance-pc2.md` | Main PC2 report: stakeholders, PACT, RF/RNF, traceability matrix, similar systems, usability criteria, 3 design alternatives, screen diagram and flow simulation, Gantt chart. |
+| `documentation/entregables/labpc2.md` | Grading rubric for the current deliverable (PC2). Decides what the report must contain. |
+| `documentation/propuesta.md` | Only the part from **"Tema 18"** onward is ours. The "Marco común" above it is the professor's requirements for every project. The appended section holds the full **user stories (HU)**. |
+| `documentation/requerimentos/casos-de-uso.md` | **Use cases (CU-01–CU-13)**: actors, use-case diagram, and a formal template per CU (preconditions, main and alternate flows, postconditions). |
+| `documentation/entregables/informe-avance-pc2.md` | Main PC2 report: stakeholders, PACT, RF/RNF, traceability matrix, similar systems, usability criteria, 3 design alternatives, screen diagram and flow simulation, Gantt chart. |
 | `documentation/desing/arquitectura.md` | Architecture proposal: modular monolith (React+Vite PWA and Node/Fastify/Socket.IO backend, served as one process), C4 diagrams L1–L3, `LlmProvider` abstraction, data model, REST and WebSocket contract. |
 | `documentation/lecciones/` | The professor's theory (lessons 1–7). Base design arguments on it (Nielsen/ISO 9241-11, PACT, Eason stakeholders, Norman's emotional design and gulfs, Gestalt, Six Thinking Hats). |
 | `documentation/MATERIALES/` | Usability-testing templates. **Do not use until the user says so.** |
@@ -25,9 +26,9 @@ The folder names `desing/` and `requerimentos/` are misspelled on purpose and do
 
 The documents share IDs and must stay in sync when one changes:
 
-- **IDs:** `RF-xx` / `RNF-xx` are defined in the report §4. `HU-xx` are in `propuesta.md`, with a summary in report §5. `CU-xx` are in `propuesta.md`. Screens `P00–P09` (operario), `S01–S03` (supervisor) and `H01–H02` (HSE) are in report §10.1.
+- **IDs:** `RF-xx` / `RNF-xx` are defined in the report §4. `HU-xx` are in `propuesta.md`, with a summary in report §5. `CU-xx` are in `requerimentos/casos-de-uso.md`. Screens `P00–P09` (operario), `S01–S03` (supervisor) and `H01–H02` (HSE) are in report §10.1.
 - **Traceability matrix (report §6):** every RF/RNF row names its HU and an acceptance criterion. Changing a requirement, an HU or a metric means updating the matrix row, the §5 summary and the HU's acceptance criteria.
-- **Stakeholders (report §2.1):** fixed at 6 (2 primary: operario, supervisor; 2 secondary: ingeniero HSE, brigada; 2 tertiary: gerencia, comité SST). The administrador de TI is a technical support role, not a stakeholder, but it remains an actor in HU-21 and CU-11. The use-case actor table in `propuesta.md` must match this.
+- **Stakeholders (report §2.1):** fixed at 6 (2 primary: operario, supervisor; 2 secondary: ingeniero HSE, brigada; 2 tertiary: gerencia, comité SST). The administrador de TI is a technical support role, not a stakeholder, but it remains an actor in HU-21 and CU-11. The actor table in `requerimentos/casos-de-uso.md` must match this.
 - **Accessibility (report §2.3):** limited on purpose to 4 conditions (noise-induced hearing loss, gloves/reduced dexterity, low vision, color blindness). The concrete decisions there must match RNF-01/02/03, §8.1, §8.3, HU-02/04/06/24 and `arquitectura.md`. Examples: targets ≥ 20 mm with 8 mm spacing; three themes (oscuro/claro/sol directo); vibration patterns corta = escuchando, doble = enviado, larga = emergencia.
 - **Architecture ↔ requirements:** `arquitectura.md` cites RNF IDs in its quality-attribute tactics (§11) and implements RF-23 (LLM provider switch through `LLM_PROVIDER=anthropic|ollama|mock`).
 

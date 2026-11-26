@@ -14,7 +14,8 @@
 | Versión | 0.1 (avance PC2) |
 
 > Documentos relacionados:
-> - Propuesta, historias de usuario completas y casos de uso: [`../propuesta.md`](../propuesta.md)
+> - Propuesta e historias de usuario completas: [`../propuesta.md`](../propuesta.md)
+> - Casos de uso (CU-01 a CU-13): [`../requerimentos/casos-de-uso.md`](../requerimentos/casos-de-uso.md)
 > - Arquitectura (C4) y decisiones técnicas: [`../desing/arquitectura.md`](../desing/arquitectura.md)
 
 ---

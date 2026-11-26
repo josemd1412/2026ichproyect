@@ -1,7 +1,7 @@
 # SafeMine Hands-Free – Propuesta de arquitectura
 
 > Estilo: **monolito modular**, con un **frontend PWA** y un **backend** en el mismo repositorio, desplegados como **un solo proceso** (el backend sirve la API, el WebSocket y los archivos estáticos de la PWA).
-> Requerimientos referenciados: [`../requerimentos/informe-avance-pc2.md`](../requerimentos/informe-avance-pc2.md) §4. Historias y casos de uso: [`../propuesta.md`](../propuesta.md).
+> Requerimientos referenciados: [`../entregables/informe-avance-pc2.md`](../entregables/informe-avance-pc2.md) §4. Historias de usuario: [`../propuesta.md`](../propuesta.md). Casos de uso: [`../requerimentos/casos-de-uso.md`](../requerimentos/casos-de-uso.md).
 
 ---
 

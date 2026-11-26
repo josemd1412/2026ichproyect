@@ -26,3 +26,18 @@
 - `propuesta.md`: en la tabla de actores, el Administrador pasó de "Secundario" a "Rol técnico de soporte (no stakeholder)".
 - `CLAUDE.md`: se agregó la regla de coherencia de los stakeholders.
 - Se verificó que no cambian el C4 de `arquitectura.md` (solo modela operario, supervisor, HSE y brigada), las personas, PACT ni la matriz.
+
+## Prompt 6 – Casos de uso en `requerimentos/`
+- Se movieron los casos de uso de `propuesta.md` a `requerimentos/casos-de-uso.md`: actores, diagrama y CU-01 a CU-13, con enlaces a RF, HU y pantallas.
+- En `propuesta.md` quedó solo un enlace al nuevo archivo, para no duplicar el contenido. El título de la sección pasó a "Historias de usuario".
+- Se actualizaron los enlaces en `requerimentos/informe-avance-pc2.md` y `desing/arquitectura.md`, y las rutas de CU en `CLAUDE.md`.
+
+## Prompt 7 – Remapeo de rutas tras mover archivos a `entregables/`
+- El usuario movió `labpc2.md` e `informe-avance-pc2.md` a `entregables/`. No se movió ningún archivo, solo se corrigieron las rutas:
+  - `entregables/informe-avance-pc2.md`: enlace a `../requerimentos/casos-de-uso.md`.
+  - `requerimentos/casos-de-uso.md`: 2 enlaces a `../entregables/informe-avance-pc2.md`.
+  - `propuesta.md`: enlace a `entregables/informe-avance-pc2.md`.
+  - `desing/arquitectura.md`: enlace a `../entregables/informe-avance-pc2.md`.
+  - `CLAUDE.md`: rutas de `labpc2.md` y del informe.
+- Se verificó con un script que todos los enlaces `.md` entre documentos resuelven a archivos existentes.
+- Las rutas de las entradas anteriores de este registro no se cambiaron: describen el estado en su momento.

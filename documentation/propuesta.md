@@ -193,6 +193,7 @@ MIT/Apache/GPL y datos simulados incluidos.
   2. **Dado** una alerta roja, **cuando** llega, **entonces** se muestra un *overlay* a pantalla completa que solo se cierra con "Recibido".
   3. **Dado** varias alertas abiertas, **cuando** veo el dashboard, **entonces** están ordenadas por rojo → ámbar → verde y luego por antigüedad.
   4. **Dado** que estoy en la sala, **cuando** veo el encabezado, **entonces** sé cuántos operarios están conectados (*awareness*).
+  5. **Dado** que estoy en campo con el celular, **cuando** llega una alerta, **entonces** la recibo en la interfaz celular (S02) con vibración, igual que en la interfaz desktop.
 
 #### HU-16 – Confirmar, asignar y cerrar acciones
 **Como** supervisora, **quiero** confirmar la recepción, ajustar la severidad, asignar una acción correctiva y cerrar el reporte, **para** dejar trazabilidad y que el operario sepa que se atendió.
@@ -210,6 +211,7 @@ MIT/Apache/GPL y datos simulados incluidos.
   1. **Dado** que abro S01, **cuando** carga, **entonces** veo contadores por severidad y estado y la lista de alertas.
   2. **Dado** que aplico filtros de zona, tipo o estado, **cuando** los selecciono, **entonces** la lista se actualiza sin recargar.
   3. **Dado** que uso solo el teclado, **cuando** navego el dashboard, **entonces** todas las acciones son accesibles (WCAG 2.2 AA).
+  4. **Dado** que estoy en campo, **cuando** abro S01 en el celular, **entonces** veo una versión compacta (contadores y alertas por severidad). Los filtros avanzados y la vista completa están en la interfaz desktop.
 
 #### HU-18 – Reconocer a un operario
 **Como** supervisora, **quiero** reconocer a un operario por su reporte, **para** reforzar la cultura de seguridad.
@@ -226,6 +228,7 @@ MIT/Apache/GPL y datos simulados incluidos.
 - **Criterios de aceptación:**
   1. **Dado** un rango de fechas, **cuando** abro H01, **entonces** veo gráficos de reportes por zona, tipo, severidad y tiempo medio de cierre.
   2. **Dado** que toco "Exportar CSV", **cuando** se descarga, **entonces** el archivo contiene todos los campos y eventos de los reportes del rango.
+  3. **Dado** que H01 se usa en la interfaz desktop, **cuando** se abre a 1280 px o más, **entonces** los gráficos y la tabla se ven completos sin desplazamiento horizontal.
 
 #### HU-20 – Administrar protocolos y vocabulario
 **Como** ingeniero HSE, **quiero** mantener el catálogo de protocolos y el vocabulario técnico por área, **para** que el asistente sugiera solo protocolos aprobados.

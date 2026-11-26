@@ -87,7 +87,7 @@ En minería y construcción, los operarios trabajan con **guantes, casco, lentes
 | Categoría | Stakeholder | Relación con el sistema | Interés principal | Influencia en el diseño |
 | :--- | :--- | :--- | :--- | :--- |
 | **Primario** | Operario de campo (minero, maestro de obra, operador de equipo pesado, electricista, soldador) | Usa la app varias veces por turno para reportar por voz | Reportar rápido sin quitarse los guantes, sin represalias y con respuesta | Define la interacción por voz, el botón gigante, el alto contraste y el lenguaje coloquial |
-| **Primario** | Supervisor de turno / capataz | Recibe alertas, confirma y asigna acciones desde su celular o tablet | Enterarse a tiempo, priorizar y no saturarse de alertas | Define el dashboard, el filtrado por severidad, las notificaciones y la confirmación rápida |
+| **Primario** | Supervisor de turno / capataz | Recibe alertas, confirma y asigna acciones desde su celular en campo o desde el desktop en la caseta | Enterarse a tiempo, priorizar y no saturarse de alertas | Define el dashboard, el filtrado por severidad, las notificaciones y la confirmación rápida |
 | **Secundario** | Ingeniero o jefe de Seguridad (HSE / SSOMA) | Revisa tendencias, exporta reportes, ajusta protocolos y vocabulario | Datos completos para estadísticas e investigación de incidentes | Define la estructura del reporte, los protocolos y la exportación (RF-24, RF-26) |
 | **Secundario** | Brigada de emergencia / tópico médico | Recibe solo alertas rojas | Ubicación exacta y tipo de emergencia | Define el modo emergencia y el contenido mínimo de la alerta (RF-10, RF-11) |
 | **Terciario** | Gerencia de operaciones / empresa titular de la mina u obra | No usa la app: decide su adopción, consume indicadores y responde ante los entes fiscalizadores (SUNAFIL, OSINERGMIN) | Menos accidentes, cumplimiento legal y costos | Justifica los indicadores y la exportación, y exige un historial auditable con marcas de tiempo (RF-24, RNF-08) |
@@ -132,7 +132,7 @@ Las demás condiciones (dificultades del habla, mudez o pérdida temporal de la 
 
 **Persona 2 – "Lucía", supervisora de turno en obra de construcción (usuaria primaria)**
 - 31 años, ingeniera civil, supervisa a 40 trabajadores de 3 contratistas.
-- Lleva un smartphone y una tablet en la caseta.
+- Lleva un smartphone en campo y usa una laptop en la caseta.
 - *Frustración:* recibe avisos por WhatsApp mezclados con fotos y bromas y no sabe qué es urgente.
 - *Meta:* ver de un vistazo qué es rojo, quién lo reportó y dónde, confirmar con un toque y dejar trazabilidad.
 
@@ -188,7 +188,7 @@ Las demás condiciones (dificultades del habla, mudez o pérdida temporal de la 
 | Entrada | Voz (STT con Web Speech API y Whisper como alternativa), botón táctil gigante, botón físico de volumen, cuadrícula de íconos como respaldo | Manos ocupadas y guantes |
 | Salida | Semáforo a pantalla completa, TTS (compatible con auriculares Bluetooth bajo el casco), texto del resumen, vibración con patrones distintos y sonido de confirmación | Multimodal: el ruido puede tapar el audio y el polvo puede tapar la pantalla |
 | Comunicación | HTTPS + WebSocket (tiempo real), sincronización diferida | Alertas inmediatas con tolerancia a desconexión |
-| Plataforma | PWA instalable (Android, iOS y laptop) | Requisito del curso y no depende de una tienda de aplicaciones |
+| Plataforma | Una PWA instalable con 2 interfaces: **celular (prioritaria, *mobile-first*)** para el operario y el supervisor en campo, y **desktop** para el supervisor en la caseta y el ingeniero HSE | Requisito del curso. No depende de una tienda de aplicaciones. El trabajo de campo ocurre en el celular, y el análisis y la gestión, en la computadora. |
 | Inteligencia | LLM detrás de una capa de abstracción (Claude API, Ollama local o *mock*) | Estructurar, clasificar y sugerir protocolos |
 
 ---
@@ -196,6 +196,10 @@ Las demás condiciones (dificultades del habla, mudez o pérdida temporal de la 
 ## 4. Requerimientos funcionales y no funcionales (alcance)
 
 ### 4.1 Alcance del MVP
+
+**Plataformas:** una sola PWA con **2 interfaces**, diseñada primero para celular (*mobile-first*):
+- **Celular (prioritaria):** toda la experiencia del operario (P00–P09) y el supervisor en campo (dashboard compacto S01, alertas S02 y detalle S03).
+- **Desktop (secundaria):** el supervisor en la caseta (dashboard completo con filtros, S01 y S03) y el ingeniero HSE (H01 y H02).
 
 **Dentro del alcance:** reporte por voz con estructuración y clasificación por LLM, semáforo de severidad, confirmación y corrección por voz, modo emergencia, salas por zona y turno con alertas en tiempo real al supervisor, dashboard de supervisor, perfil personalizado persistente, reconocimiento positivo, ayuda contextual, modo offline básico, datos simulados y capa de abstracción del LLM.
 
@@ -251,7 +255,7 @@ Prioridad según MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | RNF-10 | Diseño emocional | Tono del asistente no punitivo, claro y calmado. | Sin palabras como "error", "inválido" o "fatal" en mayúsculas (pautas de Shneiderman). Revisión del *microcopy* con lista de verificación. |
 | RNF-11 | Transparencia IA | El usuario sabe que la clasificación la hace una IA y que un humano la valida. | Etiqueta "Sugerido por IA" visible. El supervisor puede modificar la severidad (*human-in-the-loop*). |
 | RNF-12 | Idioma | Español peruano coloquial y técnico. | Diccionario de ≥ 100 términos de minería y construcción en los datos simulados. |
-| RNF-13 | Portabilidad | PWA instalable en Android, iOS y laptop. | Lighthouse PWA "installable". Funciona en Chrome, Edge y Safari recientes. |
+| RNF-13 | Portabilidad / plataformas | Una PWA instalable con 2 interfaces: celular (prioritaria, *mobile-first*) y desktop. | Lighthouse PWA "installable". Interfaz celular de 360 a 430 px de ancho (Android e iOS) e interfaz desktop desde 1280 px. Funciona en Chrome, Edge y Safari recientes. |
 | RNF-14 | Mantenibilidad | Arquitectura modular con capa de abstracción del LLM. | Agregar un nuevo proveedor = implementar 1 interfaz (`LlmProvider`). |
 | RNF-15 | Escalabilidad (demo) | Soporte multiusuario concurrente. | ≥ 50 usuarios conectados en ≥ 5 salas sin degradar la latencia de RNF-05. |
 | RNF-16 | Consumo | Uso moderado de la batería. | El micrófono solo se activa con *push-to-talk*. Sin escucha continua salvo que el usuario active la palabra de activación. |
@@ -339,7 +343,7 @@ Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (in
 | RNF-10 | Tono no punitivo (Shneiderman) | NFR | Alta | Adaptación emocional; reconocimiento | HU-12, HU-13 | Diseñado | Revisión del catálogo de mensajes con la lista de verificación del curso. |
 | RNF-11 | Transparencia IA y *human-in-the-loop* | NFR | Alta | Confirmar, asignar y cerrar | HU-16 | Diseñado | Etiqueta "Sugerido por IA" y el supervisor puede cambiar la severidad. |
 | RNF-12 | Español peruano y vocabulario técnico | NFR | Media | Que aprenda mi vocabulario | HU-11 | Especificado | Diccionario con ≥ 100 términos en los datos simulados. |
-| RNF-13 | PWA instalable multiplataforma | NFR | Alta | Iniciar turno | HU-01 | Pendiente | Lighthouse: instalable. Prueba en Android y laptop. |
+| RNF-13 | PWA con interfaz celular (prioritaria) y desktop | NFR | Alta | Iniciar turno; recibir alertas; ver dashboard; exportar indicadores | HU-01, HU-15, HU-17, HU-19 | Pendiente | Lighthouse: instalable. Prueba de los flujos del operario en Android (360 px) y del dashboard y H01 en desktop (1280 px). |
 | RNF-14 | Capa de abstracción del LLM | NFR | Alta | Cambiar proveedor de LLM | HU-21 | Especificado | Interfaz `LlmProvider` con 3 implementaciones. |
 | RNF-15 | ≥ 50 usuarios en ≥ 5 salas | NFR | Media | Recibir alertas | HU-15 | Pendiente | Script de carga con clientes Socket.IO simulados. |
 | RNF-16 | Uso moderado de la batería | NFR | Media | Reportar hablando | HU-02 | Especificado | Micrófono inactivo fuera de *push-to-talk*. |
@@ -508,24 +512,26 @@ Escala de 1 (malo) a 5 (excelente) según los criterios de selección de la Lecc
 
 ### 10.1 Inventario de pantallas
 
-| ID | Pantalla | Usuario | Contenido principal |
-| :--- | :--- | :--- | :--- |
-| P00 | Consentimiento y bienvenida (primer uso) | Operario | Qué hace la app, que es una IA y que el audio no se guarda. Botón "Acepto". |
-| P01 | Inicio de turno (PIN / QR) | Todos | Teclado numérico gigante, escaneo QR, selección de zona y turno confirmada por voz. |
-| P02 | Principal: Mantén para hablar | Operario | Botón gigante, zona y turno, estado de red, Ayuda y Emergencia. |
-| P03 | Escuchando / procesando | Operario | Borde pulsante, transcripción en vivo y "Procesando…". |
-| P04 | Semáforo + resumen | Operario | Pantalla completa del color con forma y texto, resumen, protocolo (≤ 3 pasos) y botones Enviar / Corregir / Cancelar. |
-| P04b | Aclaración | Operario | "¿En qué zona?" con opciones de zona en botones grandes. |
-| P05 | Enviado + reconocimiento | Operario | Check animado, "Deshacer (10 s)", mensaje de reconocimiento y racha. |
-| P06 | Emergencia | Operario | Rojo intermitente, "AYUDA EN CAMINO", instrucciones de autoprotección y estado de recepción. |
-| P07 | Mis reportes | Operario | Lista de tarjetas con estado (enviado, recibido, en atención, cerrado). |
-| P08 | Ayuda contextual | Operario | "Puedes decir…" con 3 ejemplos y la cuadrícula de tarjetas de riesgo (modo C). |
-| P09 | Perfil y preferencias | Operario | Voz (velocidad y volumen), tema, vocabulario aprendido, insignias y anónimo por defecto. |
-| S01 | Dashboard del turno | Supervisor | Contadores, alertas ordenadas por severidad, filtros y estado de la sala (quién está conectado). |
-| S02 | Alerta entrante (*overlay*) | Supervisor | Tarjeta grande de severidad con botón "Recibido". |
-| S03 | Detalle del reporte | Supervisor | Datos, transcripción, etiqueta "Sugerido por IA", cambiar severidad, asignar, cerrar y "Reconocer". |
-| H01 | Indicadores y exportación | HSE | Gráficos por zona, tipo y turno, y exportación CSV. |
-| H02 | Protocolos y vocabulario | HSE | CRUD del catálogo. |
+Interfaz: 📱 = celular (prioritaria), 💻 = desktop.
+
+| ID | Pantalla | Usuario | Interfaz | Contenido principal |
+| :--- | :--- | :--- | :--- | :--- |
+| P00 | Consentimiento y bienvenida (primer uso) | Operario | 📱 | Qué hace la app, que es una IA y que el audio no se guarda. Botón "Acepto". |
+| P01 | Inicio de turno (PIN / QR) | Todos | 📱 💻 | Teclado numérico gigante, escaneo QR, selección de zona y turno confirmada por voz. |
+| P02 | Principal: Mantén para hablar | Operario | 📱 | Botón gigante, zona y turno, estado de red, Ayuda y Emergencia. |
+| P03 | Escuchando / procesando | Operario | 📱 | Borde pulsante, transcripción en vivo y "Procesando…". |
+| P04 | Semáforo + resumen | Operario | 📱 | Pantalla completa del color con forma y texto, resumen, protocolo (≤ 3 pasos) y botones Enviar / Corregir / Cancelar. |
+| P04b | Aclaración | Operario | 📱 | "¿En qué zona?" con opciones de zona en botones grandes. |
+| P05 | Enviado + reconocimiento | Operario | 📱 | Check animado, "Deshacer (10 s)", mensaje de reconocimiento y racha. |
+| P06 | Emergencia | Operario | 📱 | Rojo intermitente, "AYUDA EN CAMINO", instrucciones de autoprotección y estado de recepción. |
+| P07 | Mis reportes | Operario | 📱 | Lista de tarjetas con estado (enviado, recibido, en atención, cerrado). |
+| P08 | Ayuda contextual | Operario | 📱 | "Puedes decir…" con 3 ejemplos y la cuadrícula de tarjetas de riesgo (modo C). |
+| P09 | Perfil y preferencias | Operario | 📱 | Voz (velocidad y volumen), tema, vocabulario aprendido, insignias y anónimo por defecto. |
+| S01 | Dashboard del turno | Supervisor | 📱 compacto · 💻 completo | Contadores, alertas ordenadas por severidad, filtros y estado de la sala (quién está conectado). |
+| S02 | Alerta entrante (*overlay*) | Supervisor | 📱 💻 | Tarjeta grande de severidad con botón "Recibido". |
+| S03 | Detalle del reporte | Supervisor | 📱 💻 | Datos, transcripción, etiqueta "Sugerido por IA", cambiar severidad, asignar, cerrar y "Reconocer". |
+| H01 | Indicadores y exportación | HSE | 💻 | Gráficos por zona, tipo y turno, y exportación CSV. |
+| H02 | Protocolos y vocabulario | HSE | 💻 | CRUD del catálogo. |
 
 ### 10.2 Diagrama de interacciones entre pantallas
 
@@ -643,7 +649,8 @@ gantt
 
     section 3. Construcción (MVP)
     Arquitectura y repositorio base           :         c1, after m1, 3d
-    Frontend PWA + módulo de voz              :         c2, after c1, 10d
+    Interfaz celular + módulo de voz (prioridad) :      c2, after c1, 10d
+    Interfaz desktop (dashboard, HSE)         :         c7, after c2, 4d
     Backend API, salas WebSocket, BD          :         c3, after c1, 10d
     Capa LLM (adaptadores + esquemas)         :         c4, after c1, 7d
     Personalización y diseño emocional        :         c5, after c4, 6d
@@ -661,7 +668,7 @@ gantt
 | Análisis de usuarios, PACT y requerimientos | _Integrante 1_ |
 | Alternativas, prototipo y simulación | _Integrante 2_ |
 | Arquitectura, LLM y backend | _Integrante 3_ |
-| Frontend PWA y voz | _Integrante 1 / 2_ |
+| Frontend PWA: interfaz celular (prioridad), interfaz desktop y voz | _Integrante 1 / 2_ |
 | Evaluación y documentación | Todos |
 
 ---

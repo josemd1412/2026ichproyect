@@ -7,18 +7,19 @@
 
 ## 1. Decisiones principales
 
-| # | Decisión | Alternativa descartada | Motivo |
-| :--- | :--- | :--- | :--- |
-| D1 | **Monolito modular** (1 repo, 1 servidor, módulos por dominio) | Microservicios | Equipo pequeño y MVP académico. Se despliega con un solo comando. Los módulos con límites claros permiten separarlos después si hiciera falta. |
-| D2 | **TypeScript en frontend y backend** | Python en backend | Un solo lenguaje y tipos compartidos (`shared/`) para el contrato de la API y los eventos de WebSocket. |
-| D3 | **Frontend: React + Vite + `vite-plugin-pwa`** | Flutter / React Native | El requisito del curso es una PWA, y la Web Speech API, la vibración y el *service worker* están disponibles en el navegador. |
-| D4 | **Backend: Node.js + Fastify + Socket.IO** (detalle en §1.1) | Supabase / Firebase; Express, NestJS, Hono | Control total y funciona offline en LAN (por ejemplo, el campamento minero). Socket.IO resuelve las salas (`zona-turno`) y la reconexión. Fastify trae soporte nativo de TypeScript y validación con Zod. |
-| D5 | **BD: SQLite (dev / demo) con Prisma** y migración a PostgreSQL sin cambiar el código | MongoDB | Datos relacionales (reportes, eventos, usuarios, salas). Con SQLite basta un archivo, sin instalar nada para la demo. |
-| D6 | **Capa de abstracción del LLM** (`LlmProvider`) con adaptadores: Anthropic (Claude), Ollama (local) y *Mock* | Llamar al SDK directo | RF-23 / RNF-14: cambiar de proveedor por `.env`. El *mock* permite hacer la demo y los tests sin API key. |
-| D7 | **Voz en el cliente**: Web Speech API (STT y TTS) + **Whisper como alternativa en el servidor** (`/api/stt`) | Solo Whisper | Web Speech tiene latencia baja y no tiene costo. No está disponible en todos los navegadores (por ejemplo, Firefox) y en Chrome usa un servicio en línea, así que Whisper (whisper.cpp / faster-whisper) cubre esos casos y el modo local. |
-| D8 | **Salida del LLM en JSON validado con Zod** + **clasificador por reglas** como *fallback* | Texto libre | RNF-18: evitar alucinaciones. Los protocolos salen solo del catálogo de la base de datos. |
-| D9 | **Offline-first en el operario**: *service worker* + IndexedDB (cola de reportes) | Solo en línea | RNF-06: interior mina sin señal. |
-| D10 | **Sin Docker**: se ejecuta directamente con Node.js (`npm run dev` / `npm start`) | Docker / docker-compose | Proyecto académico: menos configuración y menos requisitos para instalar y evaluar. SQLite no necesita servidor y Ollama y Whisper son opcionales y se instalan aparte. |
+| #   | Decisión                                                                                                     | Alternativa descartada                     | Motivo                                                                                                                                                                                                                                     |
+| :-- | :----------------------------------------------------------------------------------------------------------- | :----------------------------------------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| D1  | **Monolito modular** (1 repo, 1 servidor, módulos por dominio)                                               | Microservicios                             | Equipo pequeño y MVP académico. Se despliega con un solo comando. Los módulos con límites claros permiten separarlos después si hiciera falta.                                                                                             |
+| D2  | **TypeScript en frontend y backend**                                                                         | Python en backend                          | Un solo lenguaje y tipos compartidos (`shared/`) para el contrato de la API y los eventos de WebSocket.                                                                                                                                    |
+| D3  | **Frontend: React + Vite + `vite-plugin-pwa`**                                                               | Flutter / React Native                     | El requisito del curso es una PWA, y la Web Speech API, la vibración y el *service worker* están disponibles en el navegador.                                                                                                              |
+| D4  | **Backend: Node.js + Fastify + Socket.IO** (detalle en §1.1)                                                 | Supabase / Firebase; Express, NestJS, Hono | Control total y funciona offline en LAN (por ejemplo, el campamento minero). Socket.IO resuelve las salas (`zona-turno`) y la reconexión. Fastify trae soporte nativo de TypeScript y validación con Zod.                                  |
+| D5  | **BD: SQLite (dev / demo) con Prisma** y migración a PostgreSQL sin cambiar el código                        | MongoDB                                    | Datos relacionales (reportes, eventos, usuarios, salas). Con SQLite basta un archivo, sin instalar nada para la demo.                                                                                                                      |
+| D6  | **Capa de abstracción del LLM** (`LlmProvider`) con adaptadores: Anthropic (Claude), Ollama (local) y *Mock* | Llamar al SDK directo                      | RF-23 / RNF-14: cambiar de proveedor por `.env`. El *mock* permite hacer la demo y los tests sin API key.                                                                                                                                  |
+| D7  | **Voz en el cliente**: Web Speech API (STT y TTS) + **Whisper como alternativa en el servidor** (`/api/stt`) | Solo Whisper                               | Web Speech tiene latencia baja y no tiene costo. No está disponible en todos los navegadores (por ejemplo, Firefox) y en Chrome usa un servicio en línea, así que Whisper (whisper.cpp / faster-whisper) cubre esos casos y el modo local. |
+| D8  | **Salida del LLM en JSON validado con Zod** + **clasificador por reglas** como *fallback*                    | Texto libre                                | RNF-18: evitar alucinaciones. Los protocolos salen solo del catálogo de la base de datos.                                                                                                                                                  |
+| D9  | **Offline-first en el operario**: *service worker* + IndexedDB (cola de reportes)                            | Solo en línea                              | RNF-06: interior mina sin señal.                                                                                                                                                                                                           |
+| D10 | **Sin Docker**: se ejecuta directamente con Node.js (`npm run dev` / `npm start`)                            | Docker / docker-compose                    | Proyecto académico: menos configuración y menos requisitos para instalar y evaluar. SQLite no necesita servidor y Ollama y Whisper son opcionales y se instalan aparte.                                                                    |
+| D11 | **Una PWA con 2 interfaces, *mobile-first***: celular (prioritaria) y desktop, elegidas por rol y ancho de pantalla | Dos apps separadas (frontend-mobile y frontend-desktop) | Mismo código, despliegue, voz, API y tipos. El celular es el uso principal (operario y supervisor en campo), y el desktop se usa para gestión y análisis (supervisor en la caseta y HSE). Detalle en §4.2. |
 
 ### 1.1 Librerías del backend (TypeScript)
 
@@ -159,6 +160,7 @@ flowchart TB
 flowchart LR
     subgraph pwa["PWA (React)"]
         router["Router por rol<br/>operario / supervisor / hse"]
+        shells["layouts/<br/>MobileShell 📱 (prioritaria)<br/>DesktopShell 💻"]
         subgraph operario["features/operario"]
             ptt["PushToTalkButton"]
             semaforo["SemaforoScreen"]
@@ -184,11 +186,23 @@ flowchart LR
             store["store/ Zustand<br/>sesión, perfil, reporte actual"]
         end
     end
-    router --> operario & supervisor & hse
+    router --> shells
+    shells --> operario & supervisor & hse
     operario --> voiceSvc & haptics & apiClient & offline & store
     supervisor --> socket & apiClient & haptics
     hse --> apiClient
 ```
+
+### 4.2 Plataformas: interfaz celular y desktop
+
+Una sola PWA, diseñada primero para celular (*mobile-first*): los estilos base son los del celular y la interfaz desktop se agrega con *media queries* desde 1280 px. El `router` elige el *shell* según el rol y el ancho de pantalla.
+
+| Interfaz | Prioridad | Usuarios | Pantallas | Características |
+| :--- | :--- | :--- | :--- | :--- |
+| 📱 Celular (`MobileShell`) | **Alta**: se diseña y construye primero | Operario; supervisor en campo | P00–P09; S01 compacto, S02, S03 | Una columna, botones ≥ 20 mm, voz, vibración y offline. Instalable desde el navegador del celular. |
+| 💻 Desktop (`DesktopShell`) | Secundaria | Supervisor en la caseta; ingeniero HSE | S01 completo, S02, S03; H01, H02 | Varias columnas (lista + detalle), filtros, gráficos, exportación CSV y navegación por teclado (WCAG 2.2 AA). |
+
+Las features (`operario`, `supervisor`, `hse`) y el `core` (voz, API, tiempo real) son los mismos en las dos interfaces. Solo cambian el *layout* y la densidad de información.
 
 `SpeechInput` es una interfaz con dos implementaciones (`WebSpeechInput`, `WhisperInput`). Se elige en tiempo de ejecución según la disponibilidad del navegador y la preferencia del usuario, con la misma idea que la capa de abstracción del LLM.
 
@@ -434,7 +448,8 @@ safemine-handsfree/
 ├── frontend/
 │   ├── vite.config.ts          # vite-plugin-pwa (manifest, workbox)
 │   └── src/
-│       ├── app/                # router por rol, providers
+│       ├── app/                # router por rol y plataforma, providers
+│       ├── layouts/            # MobileShell (prioritaria), DesktopShell
 │       ├── core/               # voice/, feedback/, api/, realtime/, offline/, store/
 │       ├── features/
 │       │   ├── operario/       # P00–P09
@@ -471,8 +486,8 @@ flowchart LR
         node -.-> ollama
         node -.-> wh
     end
-    cel["📱 Celulares operarios<br/>PWA instalada"] -->|WiFi / 4G| node
-    tab["💻 Tablet / laptop supervisor"] -->|WiFi| node
+    cel["📱 Interfaz celular<br/>operarios y supervisor en campo<br/>PWA instalada"] -->|WiFi / 4G| node
+    tab["💻 Interfaz desktop<br/>supervisor en caseta, HSE"] -->|WiFi| node
     node -.->|internet opcional| claude["Claude API"]
 ```
 

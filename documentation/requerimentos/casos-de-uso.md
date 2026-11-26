@@ -120,7 +120,7 @@ flowchart LR
 | :--- | :--- |
 | Actores | Supervisor (principal); Operario (receptor del acuse) |
 | HU / RF | HU-15, HU-16, HU-17 / RF-11, RF-12, RF-14 |
-| Precondiciones | Supervisor conectado a la sala. |
+| Precondiciones | Supervisor conectado a la sala desde la interfaz celular (en campo) o desktop (en la caseta). |
 | Disparador | Llega el evento `report:new` o `alert:emergency`. |
 | Flujo principal | 1. El sistema muestra la alerta (S02) con sonido según la severidad. 2. El supervisor toca "Recibido" → estado `RECIBIDO` y acuse al operario. 3. Abre el detalle (S03). 4. Asigna un responsable y una acción → `EN_ATENCION` y acuse. 5. Al resolverse, cierra el reporte con una nota → `CERRADO` y acuse. |
 | Flujos alternos | **3a.** Cambia la severidad sugerida por la IA → se guardan la original y la final. **4a.** Anula el reporte (falsa alarma o duplicado) con motivo → `ANULADO`. **1a.** Alerta roja → *overlay* bloqueante hasta "Recibido". |
@@ -137,7 +137,7 @@ flowchart LR
 ## CU-09 – Ver indicadores y exportar
 | Campo | Detalle |
 | :--- | :--- |
-| Actores | Ingeniero HSE |
+| Actores | Ingeniero HSE (interfaz desktop) |
 | HU / RF | HU-19 / RF-24 |
 | Flujo principal | 1. Abre H01. 2. Elige un rango de fechas y filtros. 3. El sistema muestra gráficos (por zona, tipo, severidad, tiempo de cierre y precisión de la IA). 4. Toca "Exportar CSV" y el sistema genera el archivo. |
 | Flujos alternos | **3a.** Sin datos en el rango → mensaje "No hay reportes en estas fechas". |
@@ -145,7 +145,7 @@ flowchart LR
 ## CU-10 – Administrar protocolos y vocabulario
 | Campo | Detalle |
 | :--- | :--- |
-| Actores | Ingeniero HSE |
+| Actores | Ingeniero HSE (interfaz desktop) |
 | HU / RF | HU-20 / RF-26, RF-16 |
 | Flujo principal | 1. Abre H02. 2. Crea, edita o desactiva protocolos por tipo de riesgo (máximo 3 pasos de acción inmediata + detalle). 3. Agrega términos al vocabulario por área. 4. El sistema guarda y los aplica a los siguientes reportes. |
 

@@ -57,3 +57,20 @@
   - Nueva decisión D10 "Sin Docker" (proyecto académico).
   - Se quitó `docker-compose.yml` de la estructura del repositorio.
 - El término "Contenedores" del C4 nivel 2 se mantuvo: es terminología de C4, no de Docker.
+
+## Prompt 10 – Dos plataformas (celular y desktop), priorizando celular
+- Decisión: una sola PWA con 2 interfaces, *mobile-first*. Celular (prioritaria): operario y supervisor en campo. Desktop: supervisor en la caseta e ingeniero HSE.
+- `entregables/informe-avance-pc2.md`:
+  - §4.1: párrafo "Plataformas". PACT §3.4: fila Plataforma.
+  - RNF-13 y su fila de la matriz, con anchos de 360–430 px (celular) y desde 1280 px (desktop).
+  - Columna "Interfaz" en el inventario de pantallas (§10.1).
+  - Stakeholder Supervisor y persona Lucía: usa el celular en campo y una laptop en la caseta.
+  - Gantt: interfaz celular primero y luego la interfaz desktop.
+- `propuesta.md`: nuevos criterios en HU-15 (alertas en el celular), HU-17 (dashboard compacto en el celular) y HU-19 (H01 en desktop).
+- `requerimentos/casos-de-uso.md`: interfaz indicada en CU-07 (precondición) y en CU-09 / CU-10 (actores).
+- `desing/arquitectura.md`:
+  - Decisión D11.
+  - Nueva §4.2 "Plataformas".
+  - `layouts/` (MobileShell / DesktopShell) en el diagrama de componentes y en la estructura del repositorio.
+  - Diagrama de despliegue con interfaz celular y desktop.
+- `CLAUDE.md`: regla de coherencia de plataformas.

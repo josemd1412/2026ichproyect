@@ -412,7 +412,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | FE5 | 🤖 | FE3, BE8 | 🟢 | agente W6 | Botón de emergencia de 2 s, P06 con acuse y falsa alarma, deshacer, cancelar en servidor, P07, `GET /api/zones`. Acuses por socket propio + *polling* (TODO migrar a `core/realtime`) |
 | FE6 | 🤖 | FE3, BE4 | 🟢 | agente W6 | Cola IndexedDB, borrador local por reglas, sincronización con emergencias primero (≤ 10 s), *Background Sync*, contador de pendientes, SW con `NavigationRoute`. `/reports/emergency` aún sin `clientId` |
 | FE7 | 🤖 | FE3, FE4, BE9, BE10 | ⬜ | | |
-| FE8 | 🤖 | FE4 | ⬜ | | |
+| FE8 | 🤖 | FE4 | 🟢 | agente W7 | Vista de 3 zonas desde 1280 px (filtros en la URL, grupos por zona, panel de detalle), teclado completo (↑↓, Enter, R/A/C, Esc), foco atrapado en S02, región `aria-live`. Patrón `SupervisorPlatformView` para FE9 |
 | FE9 | 🤖 | FE8, BE11 | ⬜ | | |
 | EVF | 🤝 | FE3, FE4 | ⬜ | | Se divide en EVF.n |
 | G3 | 🏁 | FE4, FE5, FE6, FE7, BE12, BE13, EVF | ⬜ | | 80 % PC3 |

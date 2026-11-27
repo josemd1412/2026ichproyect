@@ -17,3 +17,5 @@
   - migrar los acuses de FE5 a `core/realtime`;
   - endpoint solo para cambiar la severidad.
 - Lanzada la **W7**: FE7 (emocional + ayuda + Reconocer), FE8 (escritorio) y EVF (evaluación formativa, parte automática).
+- **W7 – FE8 🟢:** interfaz desktop del supervisor (3 zonas, filtros en la URL, teclado completo, foco atrapado en el *overlay*). Total en `main`: 601 tests.
+- Lanzado **FE9** (H01 indicadores HSE en desktop; dependencias FE8 y BE11 en 🟢).

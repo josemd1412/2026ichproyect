@@ -344,12 +344,16 @@ export type TelemetrySummaryResponse = z.infer<typeof TelemetrySummaryResponse>;
 
 // ── Health ─────────────────────────────────────────────────────────────────
 
+/** Estado de un componente según el registro de health checks del backend (B3). */
+export const HealthComponentStatus = z.enum(['ok', 'down', 'unknown']);
+export type HealthComponentStatus = z.infer<typeof HealthComponentStatus>;
+
 export const HealthResponse = z.object({
-  status: z.enum(['ok', 'degradado']),
-  db: z.boolean(),
+  status: z.enum(['ok', 'degraded']),
+  db: HealthComponentStatus,
   llm: z.object({
     provider: z.enum(['anthropic', 'ollama', 'mock']),
-    ok: z.boolean(),
+    status: HealthComponentStatus,
   }),
   version: z.string().optional(),
 });

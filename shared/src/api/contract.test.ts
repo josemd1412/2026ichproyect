@@ -154,10 +154,13 @@ describe('esquemas de response', () => {
   });
 
   it('HealthResponse rechaza un proveedor de LLM desconocido', () => {
-    const base = { status: 'ok', db: true, llm: { provider: 'mock', ok: true } };
+    const base = { status: 'ok', db: 'ok', llm: { provider: 'mock', status: 'unknown' } };
     expect(HealthResponse.safeParse(base).success).toBe(true);
-    expect(HealthResponse.safeParse({ ...base, llm: { provider: 'gpt', ok: true } }).success).toBe(
-      false,
+    expect(
+      HealthResponse.safeParse({ ...base, llm: { provider: 'gpt', status: 'ok' } }).success,
+    ).toBe(false);
+    expect(HealthResponse.safeParse({ ...base, status: 'degraded', db: 'down' }).success).toBe(
+      true,
     );
   });
 });

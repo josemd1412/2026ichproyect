@@ -1,0 +1,94 @@
+# @safemine/frontend
+
+PWA _mobile-first_ de SafeMine Hands-Free (React + Vite + `vite-plugin-pwa`). Base creada en el nodo B5 del [grafo de tareas](../documentation/grafo.md).
+
+## Estructura
+
+```
+src/
+├── main.tsx            # punto de entrada (tokens.css + <App />)
+├── app/                # App (proveedores), router por rol y plataforma, registro de rutas, páginas genéricas
+├── layouts/            # MobileShell 📱 (prioritaria), DesktopShell 💻, estado de red
+├── design-system/      # tokens.css, temas, ThemeProvider, Button, StatusShape, contraste WCAG
+└── features/<feature>/ # pantallas de cada feature (operario, supervisor, hse); llegan en los nodos FE*
+```
+
+## Cómo registra una feature sus rutas
+
+No hay un archivo central de rutas. Cada feature crea `src/features/<feature>/routes.tsx` y el router lo descubre con `import.meta.glob`:
+
+```tsx
+// src/features/operario/routes.tsx
+import type { FeatureRoute } from '../../app/featureRoutes';
+import { MainScreen } from './P02MainScreen';
+import { TrafficLightScreen } from './P04TrafficLight';
+
+export const routes: FeatureRoute[] = [
+  {
+    path: '/operario',
+    title: 'Mantén para hablar',
+    element: <MainScreen />,
+    roles: ['operario'],
+    platforms: ['mobile'],
+  },
+  {
+    path: '/operario/semaforo',
+    element: <TrafficLightScreen />,
+    roles: ['operario'],
+    fullScreen: true,
+  },
+];
+```
+
+- `roles` y `platforms` son opcionales (si faltan, la ruta vale para todos). Si el rol o la interfaz no coinciden, se muestra un mensaje amable en vez de la pantalla.
+- `title` hace que la ruta aparezca en la navegación del `DesktopShell` y en el inicio temporal.
+- `fullScreen` oculta la cabecera del `MobileShell` (semáforo P04, emergencia P06).
+- Dos features no pueden registrar la misma ruta: el arranque falla con un mensaje claro.
+
+## Shells
+
+`AppShell` elige el shell con `selectPlatform(rol, ancho)`:
+
+| Rol             | Ancho      | Shell          |
+| :-------------- | :--------- | :------------- |
+| Operario        | cualquiera | `MobileShell`  |
+| Supervisor, HSE | < 1280 px  | `MobileShell`  |
+| Supervisor, HSE | ≥ 1280 px  | `DesktopShell` |
+
+Por ahora el rol, la zona y el turno vienen de `SessionProvider` (`src/app/session.tsx`), que es temporal: FE2 lo conectará con el inicio de turno y el _store_ de sesión.
+
+## Design system
+
+- **Tokens** (`design-system/tokens.css`): tipografía condensada gruesa, `--font-size-status` (44 px ≥ 32 pt), espaciado `--space-*`, `--touch-min` (76 px ≈ 20 mm) y `--touch-gap` (32 px ≈ 8 mm).
+- **Temas** (`design-system/themes.ts`, fuente única de colores): `oscuro` (por defecto), `claro` y `sol` (sol directo: solo blanco y negro, sin grises). El `ThemeProvider` aplica `data-theme` y las variables `--color-*` en `<html>`. Los ids coinciden con el enum de temas de `@safemine/shared`.
+- **Semáforo** seguro para deuteranopía: `--color-controlado` (verde azulado, texto negro), `--color-precaucion` (ámbar, texto negro), `--color-peligro` (rojo oscuro, texto blanco). `themes.test.tsx` verifica que todos los pares texto/fondo tengan contraste ≥ 7:1.
+- **Componentes:** `Button` (táctil grande; variantes `primary`, `secondary`, `danger`) y `StatusShape` (círculo ✓ CONTROLADO, triángulo ! PRECAUCIÓN, octágono ✕ PELIGRO, con texto y `aria-label`).
+
+## Desarrollo
+
+```bash
+npm run dev -w @safemine/frontend   # Vite en :5173; /api y /socket.io van al backend en :3000
+```
+
+El _proxy_ usa `BACKEND_URL` si está definida, o `http://localhost:$PORT` (por defecto 3000), leyendo el `.env` de la raíz.
+
+### HTTPS local (necesario para el micrófono en el celular)
+
+Los navegadores del celular solo permiten el micrófono en HTTPS. Si existen certificados, Vite arranca en HTTPS; si no, en HTTP.
+
+1. Instala [mkcert](https://github.com/FiloSottile/mkcert) y su CA local: `mkcert -install`.
+2. Desde la raíz del repositorio genera el certificado para tu IP de la red local (cámbiala por la tuya):
+
+   ```bash
+   mkdir -p certs
+   mkcert -cert-file certs/localhost.pem -key-file certs/localhost-key.pem localhost 127.0.0.1 192.168.1.50
+   ```
+
+3. Ejecuta `npm run dev` y abre `https://192.168.1.50:5173` en el celular.
+4. En el celular, instala la CA de mkcert (archivo `rootCA.pem` de `mkcert -CAROOT`) para que el navegador confíe en el certificado.
+
+También se pueden indicar rutas propias con `HTTPS_CERT_FILE` y `HTTPS_KEY_FILE` (relativas a la raíz). La carpeta `certs/` está en `.gitignore`.
+
+## PWA
+
+`npm run build` genera `dist/manifest.webmanifest` (nombre "SafeMine Hands-Free", `standalone`, `portrait`) y `dist/sw.js` (Workbox, `registerType: 'autoUpdate'`, caché del _app shell_). La cola offline de reportes la agrega FE6.

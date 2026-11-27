@@ -349,6 +349,11 @@
   font-weight: var(--font-weight-bold);
 }
 
+.sm-p05__summary {
+  margin: 0;
+  font-size: var(--font-size-label);
+}
+
 .sm-p05__check svg {
   width: min(50vw, 12rem);
   height: min(50vw, 12rem);

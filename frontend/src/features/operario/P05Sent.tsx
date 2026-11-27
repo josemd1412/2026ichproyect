@@ -6,7 +6,7 @@ import { BadgeReveal } from './BadgeReveal';
 import { MicIndicator } from './components/MicIndicator';
 import { TalkButton } from './components/TalkButton';
 import { UNDO_NOTHING } from './emergencyCopy';
-import { EMERGENCY_SENT_MESSAGE } from './reportCopy';
+import { buildSummary, EMERGENCY_SENT_MESSAGE, SEVERITY_LABELS } from './reportCopy';
 import { finishReport, getReportFlowDeps, registerUndoHandler, useReportFlow } from './reportFlow';
 import { resetUndo, undoSentReport, useUndo } from './undo';
 import { EXTERNAL_PATHS, useFlowRoute } from './useFlowRoute';
@@ -38,6 +38,7 @@ export function SentScreen() {
   const undoMessage = useUndo((s) => s.message);
   const undoBusy = useUndo((s) => s.busy);
   const sent = useReportFlow((s) => s.sent);
+  const draft = useReportFlow((s) => s.draft);
   const emergencia = useReportFlow((s) => s.emergencia);
   const undoHandler = useReportFlow((s) => s.undoHandler);
   const until = sent?.deshacerHasta ?? null;
@@ -100,6 +101,13 @@ export function SentScreen() {
         {emergencia ? `${EMERGENCY_SENT_MESSAGE} ` : ''}
         {sent.reconocimiento.mensaje}
       </p>
+      {/* EVF: lo enviado también como texto. Con la confirmación implícita y el TTS silenciado,
+          P04 casi no se ve; así el operario puede revisar qué se envió antes de deshacer (RNF-02). */}
+      {draft && !emergencia ? (
+        <p className="sm-p05__summary" data-testid="sent-summary">
+          {`Se envió: ${buildSummary(draft.triage)}. Severidad ${SEVERITY_LABELS[draft.triage.severidad]}.`}
+        </p>
+      ) : null}
       {sent.reconocimiento.racha > 0 ? (
         <p className="sm-page__lead">Racha: {sent.reconocimiento.racha}</p>
       ) : null}

@@ -219,7 +219,7 @@ export function AlertLayer({ sala, presence }: LayerProps) {
 
   return (
     <>
-      <div className="sm-sup-notices" aria-live="polite" aria-label="Avisos">
+      <div className="sm-sup-notices" role="region" aria-live="polite" aria-label="Avisos">
         {notices.map((n) => (
           <NoticeCard key={n.id} notice={n} sala={sala} />
         ))}

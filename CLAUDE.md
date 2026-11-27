@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 University project for **CC451 Interacción Humano Computador** (UNI, 2026-2): **SafeMine Hands-Free**, a voice-first PWA for reporting safety risks in mining and construction (Tema 18). All content is written in **Spanish**. Keep it that way.
 
-At this stage the repo holds **documentation only**. There is no application code, no build, and no tests yet. The planned code layout (npm workspaces `frontend/`, `backend/`, `shared/`) is described in `documentation/desing/arquitectura.md` §9. Treat that file as the design to follow once implementation starts.
+The code is being built node by node following `documentation/grafo.md` (npm workspaces `shared/`, `backend/`, `frontend/`, layout in `documentation/desing/arquitectura.md` §9). Commands from the repo root: `npm install`, `npm run dev`, `npm run build`, `npm test` (Vitest, one project per workspace), `npm run lint`, `npm run format`. Run a single test file with `npx vitest run <path>`. If npm times out on this network, use `NODE_OPTIONS=--dns-result-order=ipv4first npm install --maxsockets=4`.
 
 ## Documentation map
 

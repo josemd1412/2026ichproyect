@@ -38,3 +38,9 @@
 **`CLAUDE.md`:** mapa con la PC3, la guía de voz y el plan de evaluación, y regla de coherencia del alcance del 80 %.
 
 **Verificación:** grafo acíclico y tabla = diagrama; 13 diagramas Mermaid válidos; todos los enlaces `.md` resuelven; RF-01–28, RNF-01–20 y HU-01–26 presentes en §4, la matriz, §5 y `propuesta.md`.
+
+## Prompt 2 – Ejecución del grafo por olas con subagentes
+- Decisiones del usuario: arrancar la construcción sin esperar la PC2 (se ignora la arista de calendario M1 → B1), *commits* y *merges* locales, *push* solo al final previa consulta, LLM con Ollama (modelo pendiente de descarga; mientras tanto, `mock`).
+- **W0 – B1 🟢:** monorepo con npm workspaces, TypeScript, ESLint + Prettier, Vitest, LICENSE MIT, README y `.env.example`. Verificado en `main` (`build`, `test` y `lint` en verde). PC6 marcado 🟢 (el repositorio ya existía).
+- `grafo.md`: estados de PC6 y B1; archivo de Vitest corregido (`vitest.config.ts` con `test.projects`).
+- `CLAUDE.md`: comandos reales del proyecto y solución para los *timeouts* de npm.

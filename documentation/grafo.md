@@ -244,7 +244,7 @@ Cada fila es el *brief* que recibe el agente:
 
 | Nodo | Depende de | Entrega | Archivos propios | Bandera verde |
 | :--- | :--- | :--- | :--- | :--- |
-| **B1** Monorepo + tooling | PC6 | npm workspaces (`frontend`, `backend`, `shared`), `tsconfig` base, Vitest, scripts `dev/build/start/test`, `.env.example`, `LICENSE` MIT, ESLint + Prettier (`npm run lint`) | `package.json`, `tsconfig*.json`, `.env.example`, `LICENSE`, `vitest.workspace.ts`, `eslint.config.*`, `.prettierrc` | `npm install`, `npm test` (vacío) y `npm run lint` pasan |
+| **B1** Monorepo + tooling | PC6 | npm workspaces (`frontend`, `backend`, `shared`), `tsconfig` base, Vitest, scripts `dev/build/start/test`, `.env.example`, `LICENSE` MIT, ESLint + Prettier (`npm run lint`) | `package.json`, `tsconfig*.json`, `.env.example`, `LICENSE`, `vitest.config.ts` (raíz, con `test.projects`), `eslint.config.*`, `.prettierrc` | `npm install`, `npm test` (vacío) y `npm run lint` pasan |
 | **B2** `shared/` | B1 | Esquemas Zod y tipos: enums (tipo de riesgo, severidad, estado), `TriageResult`, **contrato de la API REST** (incluido `/telemetry`) y eventos WebSocket (arquitectura §5 y §8) | `shared/src/**` | Tipos compilan y los tests de los esquemas pasan |
 | **B3** Backend base | B1 | Fastify + `fastify-type-provider-zod` + plugins `@fastify/*`, Socket.IO, `config/env.ts`, `/api/health` y **registro automático de módulos** (cada módulo exporta un plugin, sin editar `server.ts`) | `backend/src/server.ts`, `backend/src/config/**`, `backend/src/plugins/**` | `/api/health` responde 200 |
 | **B4** Prisma | B1 | `schema.prisma` **completo** según el modelo de datos (arquitectura §7), migración inicial y seed mínimo (zonas, turnos, 1 usuario por rol) | `backend/prisma/**` | `prisma migrate dev` y seed mínimo sin errores |
@@ -381,12 +381,12 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | PC3 | 👤 | — | ⬜ | | |
 | PC4 | 👤 | — | ⬜ | | |
 | PC5 | 👤 | — | ⬜ | | |
-| PC6 | 🤖 | — | ⬜ | | |
+| PC6 | 🤖 | — | 🟢 | orquestador | Repo en GitHub (origin) + README y LICENSE creados en B1 |
 | PC7 | 👤 | PC5 | ⬜ | | |
 | PC8 | 👤 | PC1, PC2, PC3, PC4, PC7 | ⬜ | | |
 | PC9 | 👤 | PC1, PC2, PC3, PC4, PC7 | ⬜ | | |
 | M1 | 🏁 | PC6, PC8, PC9 | ⬜ | | |
-| B1 | 🤖 | PC6 (+ M1 calendario) | ⬜ | | |
+| B1 | 🤖 | PC6 (+ M1 calendario) | 🟢 | agente W0 | Arista de calendario ignorada por decisión del equipo. TS 6, Vitest 5, ESLint 10, Vite 8, Zod 4, Fastify 5, Prisma 7 |
 | B2 | 🤖 | B1 | ⬜ | | |
 | B3 | 🤖 | B1 | ⬜ | | |
 | B4 | 🤖 | B1 | ⬜ | | |

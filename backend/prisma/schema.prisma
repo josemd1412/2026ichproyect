@@ -1,0 +1,363 @@
+// Esquema completo de SafeMine Hands-Free (nodo B4). Fuente: documentation/desing/arquitectura.md §7.
+//
+// Reglas de diseño:
+// - SQLite ahora, PostgreSQL después sin cambiar código (D5): solo se usan tipos y características
+//   que ambos proveedores soportan (enums, Json, índices compuestos, cuid). Para migrar basta con
+//   cambiar `provider` y el *driver adapter*, y regenerar las migraciones.
+// - Listas y objetos (insignias, emociones, pasos del protocolo, etc.) usan `Json`, que Prisma
+//   soporta en SQLite desde la 6.2 (se guarda como TEXT) y en PostgreSQL como JSONB.
+// - SQLite no valida los valores de un enum en la base; los valida Prisma Client.
+// - Los reportes NO se borran (RNF-08): se anulan con estado ANULADO. Por eso toda relación hacia
+//   Report usa `onDelete: Restrict`.
+// - Identificadores en inglés; los campos de dominio que define §7 van en español.
+// - B4 es el único dueño de este archivo (grafo §4.3). Cualquier cambio posterior lo serializa el
+//   orquestador.
+
+generator client {
+  provider     = "prisma-client"
+  output       = "../src/db/generated"
+  moduleFormat = "esm"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+/// Rol del usuario (RF-01). Los valores coinciden con los de @safemine/shared.
+enum Role {
+  operario
+  supervisor
+  hse
+  admin
+}
+
+/// Semáforo de severidad (RF-06). Mismos valores que `TriageResult.severidad`.
+enum Severity {
+  verde
+  ambar
+  rojo
+}
+
+/// Estados del reporte: BORRADOR → ENVIADO → RECIBIDO → EN_ATENCION → CERRADO, y ANULADO desde
+/// cualquier estado distinto de CERRADO (arquitectura §7).
+enum ReportStatus {
+  BORRADOR
+  ENVIADO
+  RECIBIDO
+  EN_ATENCION
+  CERRADO
+  ANULADO
+}
+
+/// Estado de una acción correctiva asignada por el supervisor (RF-12).
+enum ActionStatus {
+  PENDIENTE
+  EN_CURSO
+  HECHA
+}
+
+/// Tema visual (RNF-03, HU-24): oscuro, claro o sol directo.
+enum Theme {
+  oscuro
+  claro
+  sol
+}
+
+// ---------------------------------------------------------------------------
+// Organización: área, zonas, turnos y salas (RF-13)
+// ---------------------------------------------------------------------------
+
+model Area {
+  id       String      @id @default(cuid())
+  nombre   String      @unique
+  zonas    Zone[]
+  usuarios User[]
+  vocab    VocabTerm[]
+  creadoEn DateTime    @default(now())
+}
+
+model Zone {
+  id            String    @id @default(cuid())
+  nombre        String
+  areaId        String
+  area          Area      @relation(fields: [areaId], references: [id], onDelete: Restrict)
+  salas         Room[]
+  reportes      Report[]
+  perfilesHabit Profile[] @relation("ZonaHabitual")
+  creadoEn      DateTime  @default(now())
+
+  @@unique([areaId, nombre])
+}
+
+model Shift {
+  id         String    @id @default(cuid())
+  nombre     String    @unique
+  /// Hora local de inicio y fin en formato HH:mm (el turno noche cruza la medianoche).
+  horaInicio String
+  horaFin    String
+  salas      Room[]
+  perfiles   Profile[]
+}
+
+/// Sala de tiempo real = zona × turno. El canal de Socket.IO es `room:{slug}`.
+model Room {
+  id       String   @id @default(cuid())
+  /// Identificador legible y estable, por ejemplo `zona-1-dia`.
+  slug     String   @unique
+  zonaId   String
+  zona     Zone     @relation(fields: [zonaId], references: [id], onDelete: Restrict)
+  turnoId  String
+  turno    Shift    @relation(fields: [turnoId], references: [id], onDelete: Restrict)
+  usuarios User[]
+  reportes Report[]
+
+  @@unique([zonaId, turnoId])
+}
+
+// ---------------------------------------------------------------------------
+// Usuarios y perfil (RF-01, RF-02, RF-16, RF-17, RF-18)
+// ---------------------------------------------------------------------------
+
+model User {
+  id      String  @id @default(cuid())
+  /// Código del fotocheck (legible). El login por PIN recibe `{ userId, pin }`.
+  codigo  String  @unique
+  nombre  String
+  /// Hash del PIN de 4 dígitos (formato `scrypt$N$r$p$salt$hash`, ver src/db/pin.ts).
+  pinHash String
+  /// Token que codifica el QR del fotocheck (login alternativo, RF-01).
+  qrToken String? @unique
+  rol     Role
+  activo  Boolean @default(true)
+  areaId  String?
+  area    Area?   @relation(fields: [areaId], references: [id], onDelete: SetNull)
+  /// Sala actual (la del turno en curso).
+  roomId  String?
+  sala    Room?   @relation(fields: [roomId], references: [id], onDelete: SetNull)
+
+  perfil          Profile?
+  reportes        Report[]           @relation("AutorReporte")
+  eventos         ReportEvent[]      @relation("ActorEvento")
+  accionesAsign   CorrectiveAction[] @relation("AsignadaPor")
+  reconocimientos Recognition[]      @relation("Reconocido")
+  reconocDados    Recognition[]      @relation("Reconocedor")
+
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  @@index([rol])
+  @@index([roomId])
+}
+
+model Profile {
+  userId            String      @id
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Preferencias de voz (RF-02, HU-24).
+  ttsRate           Float       @default(1)
+  ttsVolume         Float       @default(1)
+  /// Zona y turno habituales (RF-02); con ellos se une automáticamente a su sala (RF-13).
+  zonaHabitualId    String?
+  zonaHabitual      Zone?       @relation("ZonaHabitual", fields: [zonaHabitualId], references: [id], onDelete: SetNull)
+  turnoId           String?
+  turno             Shift?      @relation(fields: [turnoId], references: [id], onDelete: SetNull)
+  /// Modo silencio: solo pantalla y vibración (RF-02).
+  modoSilencio      Boolean     @default(false)
+  tema              Theme       @default(oscuro)
+  adaptarEmocion    Boolean     @default(true)
+  anonimoPorDefecto Boolean     @default(false)
+  /// Velocidad de habla medida (RF-16); null hasta tener muestras.
+  palabrasPorMinuto Float?
+  /// Reportes válidos consecutivos (RF-18).
+  racha             Int         @default(0)
+  /// Lista de insignias obtenidas: `[{ "id": "...", "en": "ISO-8601" }]` (RF-18).
+  insignias         Json        @default("[]")
+  /// Estados emocionales declarados o inferidos: `[{ "emocion": "...", "fuente": "declarada|inferida", "en": "ISO-8601" }]`.
+  /// Opcionales y borrables (RNF-09, RF-17).
+  emociones         Json        @default("[]")
+  /// Uso por hora del día, `{ "07": 3, "14": 1 }` (RF-16: horario de mayor uso).
+  horasUso          Json        @default("{}")
+  /// Consentimiento granular de P00 (RNF-09), por ejemplo `{ "microfono": true, "emociones": false }`.
+  consentimientos   Json        @default("{}")
+  /// Vocabulario personal (correcciones habituales, RF-16).
+  vocab             VocabTerm[]
+  actualizadoEn     DateTime    @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Reportes y su ciclo de vida (RF-05 a RF-12, RF-20, RF-25, RF-27, RNF-08)
+// ---------------------------------------------------------------------------
+
+model Report {
+  id                String       @id @default(cuid())
+  /// Identificador generado en el celular; hace idempotente la sincronización de la cola offline (RF-20).
+  clientId          String?      @unique
+  autorId           String
+  autor             User         @relation("AutorReporte", fields: [autorId], references: [id], onDelete: Restrict)
+  zonaId            String?
+  zona              Zone?        @relation(fields: [zonaId], references: [id], onDelete: Restrict)
+  /// Sala (zona × turno) que recibe la alerta (RF-11).
+  roomId            String?
+  sala              Room?        @relation(fields: [roomId], references: [id], onDelete: Restrict)
+  /// Tipo de riesgo; valores de `TriageResult.tipo` en @safemine/shared (se valida con Zod).
+  tipo              String?
+  ubicacion         String?
+  descripcion       String
+  transcripcion     String
+  personasAfectadas Int?
+  equipo            String?
+  severidadIA       Severity?
+  /// Severidad vigente: la de la IA o la que fijó el supervisor (RF-12).
+  severidadFinal    Severity?
+  confianza         Float?
+  /// Origen de la clasificación: `llm` o `reglas` (respaldo del rules-classifier).
+  fuenteTriage      String?
+  emocionInferida   String?
+  /// Clasificado por el respaldo de reglas o con datos incompletos; el supervisor debe revisarlo.
+  provisional       Boolean      @default(false)
+  emergencia        Boolean      @default(false)
+  /// Anónimo para la sala, visible solo para HSE (RF-27).
+  anonimo           Boolean      @default(false)
+  estado            ReportStatus @default(BORRADOR)
+  /// Protocolo sugerido por el triage (RF-07).
+  protocoloId       String?
+  protocolo         Protocol?    @relation(fields: [protocoloId], references: [id], onDelete: Restrict)
+  /// Foto opcional (RF-22): ruta o URL del archivo, nunca el binario.
+  fotoUrl           String?
+  creadoEn          DateTime     @default(now())
+  enviadoEn         DateTime?
+  cerradoEn         DateTime?
+  actualizadoEn     DateTime     @updatedAt
+
+  eventos         ReportEvent[]
+  acciones        CorrectiveAction[]
+  reconocimientos Recognition[]
+  telemetria      TelemetryEvent[]
+
+  // Dashboard del supervisor: reportes de la sala por estado y antigüedad (RF-14).
+  @@index([roomId, estado, creadoEn])
+  // Analítica HSE por rango de fechas (RF-24).
+  @@index([estado, creadoEn])
+  @@index([zonaId, creadoEn])
+  // "Mis reportes" del operario (RF-15).
+  @@index([autorId, creadoEn])
+}
+
+/// Bitácora de transiciones de estado (RNF-08). Solo se insertan filas.
+model ReportEvent {
+  id       String        @id @default(cuid())
+  reportId String
+  report   Report        @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  /// null cuando la transición la hace el sistema (por ejemplo, ENVIADO automático).
+  actorId  String?
+  actor    User?         @relation("ActorEvento", fields: [actorId], references: [id], onDelete: SetNull)
+  deEstado ReportStatus?
+  aEstado  ReportStatus
+  nota     String?
+  en       DateTime      @default(now())
+
+  @@index([reportId, en])
+}
+
+/// Catálogo de protocolos (RF-07, RF-26). Lo carga BE5; el LLM nunca lo genera.
+model Protocol {
+  id              String   @id @default(cuid())
+  /// Identificador que la respuesta cita, por ejemplo `P-DER-01`.
+  codigo          String   @unique
+  /// Tipo de riesgo al que aplica (mismos valores que `Report.tipo`).
+  tipo            String
+  titulo          String
+  /// Pasos inmediatos como arreglo de textos (se leen como máximo 3).
+  pasosInmediatos Json     @default("[]")
+  detalle         String
+  activo          Boolean  @default(true)
+  reportes        Report[]
+  creadoEn        DateTime @default(now())
+  actualizadoEn   DateTime @updatedAt
+
+  @@index([tipo, activo])
+}
+
+model CorrectiveAction {
+  id            String       @id @default(cuid())
+  reportId      String
+  report        Report       @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  /// Responsable en texto libre (persona o cuadrilla), como en §7.
+  responsable   String
+  accion        String
+  estado        ActionStatus @default(PENDIENTE)
+  plazo         DateTime?
+  asignadaPorId String?
+  asignadaPor   User?        @relation("AsignadaPor", fields: [asignadaPorId], references: [id], onDelete: SetNull)
+  creadoEn      DateTime     @default(now())
+  actualizadoEn DateTime     @updatedAt
+
+  @@index([reportId])
+  @@index([estado])
+}
+
+// ---------------------------------------------------------------------------
+// Vocabulario, reconocimiento y telemetría
+// ---------------------------------------------------------------------------
+
+/// Término técnico del área (areaId) o personal del usuario (profileId). Exactamente uno de los dos.
+model VocabTerm {
+  id            String   @id @default(cuid())
+  termino       String
+  normalizado   String
+  frecuencia    Int      @default(1)
+  areaId        String?
+  area          Area?    @relation(fields: [areaId], references: [id], onDelete: Cascade)
+  profileId     String?
+  profile       Profile? @relation(fields: [profileId], references: [userId], onDelete: Cascade)
+  creadoEn      DateTime @default(now())
+  actualizadoEn DateTime @updatedAt
+
+  @@unique([areaId, termino])
+  @@unique([profileId, termino])
+}
+
+/// Reconocimiento positivo (RF-18): agradecimiento, racha, insignia o botón "Reconocer" del supervisor.
+model Recognition {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation("Reconocido", fields: [userId], references: [id], onDelete: Cascade)
+  /// `agradecimiento` | `racha` | `insignia` | `supervisor`.
+  tipo     String
+  /// Quién reconoce; null si lo otorga el sistema.
+  deUserId String?
+  deUser   User?    @relation("Reconocedor", fields: [deUserId], references: [id], onDelete: SetNull)
+  reportId String?
+  report   Report?  @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  mensaje  String?
+  en       DateTime @default(now())
+
+  @@index([userId, en])
+}
+
+/// Telemetría conversacional anonimizada (D14, RNF-19, RNF-20). Sin datos personales: no hay userId.
+model TelemetryEvent {
+  id             String   @id @default(cuid())
+  reportId       String?
+  report         Report?  @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  /// Identificador aleatorio de sesión, no vinculable al usuario (RNF-09).
+  sesionAnonima  String
+  /// Etapa del pipeline VUI: `asr`, `llm`, `logica`, `tts`, `barge_in`, etc.
+  etapa          String
+  fallo          Boolean  @default(false)
+  latenciaMs     Int?
+  /// Número de turno dentro del diálogo.
+  turno          Int?
+  confianza      Float?
+  /// El operario interrumpió al asistente en este turno (RF-28).
+  bargeIn        Boolean?
+  /// Acento y género declarados, solo en sesiones de auditoría (RNF-20).
+  grupoAuditoria String?
+  en             DateTime @default(now())
+
+  @@index([etapa, en])
+  @@index([sesionAnonima])
+}

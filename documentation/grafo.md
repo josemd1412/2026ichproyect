@@ -393,7 +393,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | B5 | 🤖 | B1 | 🟢 | agente W1 | PWA (manifest + SW), shells, router con `import.meta.glob`, 3 temas (`oscuro`, `claro`, `sol`) con contraste ≥ 7:1 probado. **Pendiente:** Lighthouse y prueba en un celular real (se verifican en EVF) |
 | G1 | 🏁 | B2, B3, B4, B5 | 🟢 | orquestador | 128 tests en verde en `main` |
 | BE1 | 🤖 | B2, B3, B4 | 🟢 | agente W2 | PIN/QR con JWT de 12 h, bloqueo tras 3 fallos (en memoria), perfil con modo silencio y consentimientos, rol `brigada` (BRI001/5555), health `db`. Sin *refresh token* |
-| BE2 | 🤖 | BE1 | ⬜ | | |
+| BE2 | 🤖 | BE1 | 🟢 | agente W3 | `room:join` con autorización por rol, presencia, cambio de zona, `emitToRoom`/`emitToBrigade`/`emitToUser`. Canal `room:{slug}` (p. ej. `room:zona-1-dia`); el cliente debe enviar `room:join` y tomar la sala del ack |
 | BE3 | 🤖 | B2, B3 | 🟢 | agente W2 | `app.llm` con mock/Ollama/Anthropic, *timeout* 8 s. ⚠️ Ollama `qwen2.5:3b` en CPU: 13–18 s con el modelo cargado (bajo carga) |
 | BE4 | 🤖 | B2 | 🟢 | agente W2 | `classifyByRules` en `shared`. 100 % de tipo y severidad en el set de 30 frases (optimista: set y diccionario escritos juntos; 3 fallos corregidos con frases nuevas). 18 tests |
 | BE5 | 🤖 | B4 | 🟢 | agente W2 | 28 protocolos (todos los tipos), `findProtocol`, `formatCitation`, genérico `P-GEN-00`, seed `10-protocols.ts` |

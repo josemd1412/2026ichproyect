@@ -395,7 +395,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | BE1 | 🤖 | B2, B3, B4 | ⬜ | | |
 | BE2 | 🤖 | BE1 | ⬜ | | |
 | BE3 | 🤖 | B2, B3 | ⬜ | | |
-| BE4 | 🤖 | B2 | ⬜ | | |
+| BE4 | 🤖 | B2 | 🟢 | agente W2 | `classifyByRules` en `shared`. 100 % de tipo y severidad en el set de 30 frases (optimista: set y diccionario escritos juntos; 3 fallos corregidos con frases nuevas). 18 tests |
 | BE5 | 🤖 | B4 | ⬜ | | |
 | BE6 | 🤖 | BE3, BE4, BE5 | ⬜ | | |
 | BE7 | 🤖 | BE6, BE1 | ⬜ | | |

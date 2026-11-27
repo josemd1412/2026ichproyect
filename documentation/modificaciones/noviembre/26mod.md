@@ -56,3 +56,4 @@
 - **W1 – B4 🟢:** esquema Prisma completo (alineado con los campos de B2), migración inicial, seed modular (`backend/prisma/seed/NN-*.ts`, idempotente) y `src/db` (`getPrisma`, `checkDb`, `hashPin`/`verifyPin`). Prisma 7 exige *driver adapter* (`@prisma/adapter-better-sqlite3`) y `prisma.config.ts`. `.prettierignore` excluye el cliente generado.
 - **G1 🟢 (base lista):** 128 tests, `build`, `lint` y `format:check` en verde.
 - Lanzados: **BE1** (auth + perfil; agrega el rol `brigada` en `shared` y en Prisma como único cambio de esquema de esta ventana) y **BE5** (catálogo de protocolos y su seed).
+- **W2 – BE4 🟢:** clasificador por reglas en `shared/` (`classifyByRules`, vocabulario extra, negaciones, errores típicos de ASR, zona y personas afectadas). Precisión del 100 % en el set de 30 frases; el agente advierte que es optimista porque el set y el diccionario se escribieron juntos, así que se volverá a medir en EV2 con frases reales. Total en `main`: 146 tests.

@@ -247,7 +247,7 @@ Cada fila es el *brief* que recibe el agente:
 | **B1** Monorepo + tooling | PC6 | npm workspaces (`frontend`, `backend`, `shared`), `tsconfig` base, Vitest, scripts `dev/build/start/test`, `.env.example`, `LICENSE` MIT, ESLint + Prettier (`npm run lint`) | `package.json`, `tsconfig*.json`, `.env.example`, `LICENSE`, `vitest.config.ts` (raíz, con `test.projects`), `eslint.config.*`, `.prettierrc` | `npm install`, `npm test` (vacío) y `npm run lint` pasan |
 | **B2** `shared/` | B1 | Esquemas Zod y tipos: enums (tipo de riesgo, severidad, estado), `TriageResult`, **contrato de la API REST** (incluido `/telemetry`) y eventos WebSocket (arquitectura §5 y §8) | `shared/src/**` | Tipos compilan y los tests de los esquemas pasan |
 | **B3** Backend base | B1 | Fastify + `fastify-type-provider-zod` + plugins `@fastify/*`, Socket.IO, `config/env.ts`, `/api/health` y **registro automático de módulos** (cada módulo exporta `src/modules/<m>/routes.ts`, sin editar `server.ts`) | `backend/src/server.ts`, `backend/src/app.ts`, `backend/src/config/**`, `backend/src/plugins/**`, `backend/tsup.config.ts` | `/api/health` responde 200 |
-| **B4** Prisma | B1 | `schema.prisma` **completo** según el modelo de datos (arquitectura §7), migración inicial y seed mínimo (zonas, turnos, 1 usuario por rol) | `backend/prisma/**` | `prisma migrate dev` y seed mínimo sin errores |
+| **B4** Prisma | B1 | `schema.prisma` **completo** según el modelo de datos (arquitectura §7), migración inicial y seed mínimo (zonas, turnos, 1 usuario por rol) | `backend/prisma/**`, `backend/prisma.config.ts`, `backend/src/db/**` | `prisma migrate dev` y seed mínimo sin errores |
 | **B5** Frontend base | B1 | Vite + `vite-plugin-pwa`, `MobileShell` / `DesktopShell`, router por rol y plataforma con **registro de rutas por feature**, tokens de diseño y 3 temas, HTTPS con `mkcert` | `frontend/vite.config.ts`, `frontend/src/app/**`, `frontend/src/layouts/**`, `frontend/src/design-system/**` | La PWA abre en un celular por HTTPS y Lighthouse la marca instalable |
 
 ### 3.2 Fase 3 – Backend
@@ -389,9 +389,9 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | B1 | 🤖 | PC6 (+ M1 calendario) | 🟢 | agente W0 | Arista de calendario ignorada por decisión del equipo. TS 6, Vitest 5, ESLint 10, Vite 8, Zod 4, Fastify 5, Prisma 7 |
 | B2 | 🤖 | B1 | 🟢 | agente W1 | 32 endpoints en `apiContract`, eventos WS tipados, `confirmationMode`, `canTransition`. 52 tests |
 | B3 | 🤖 | B1 | 🟢 | agente W1 | Cargador propio de módulos (`src/modules/<m>/routes.ts`) en lugar de `@fastify/autoload` (falla en Vitest). Decoradores `authenticate`, `requireRole`, `io`, `health.register`. 18 tests |
-| B4 | 🤖 | B1 | ⬜ | | |
+| B4 | 🤖 | B1 | 🟢 | agente W1 | Prisma 7 + `@prisma/adapter-better-sqlite3`, `prisma.config.ts`, migración `init` (con corrección manual de *defaults* Json), seed modular `seed/NN-*.ts`. Usuarios demo OP001/1111, SUP001/2222, HSE001/3333, ADM001/4444 |
 | B5 | 🤖 | B1 | 🟢 | agente W1 | PWA (manifest + SW), shells, router con `import.meta.glob`, 3 temas (`oscuro`, `claro`, `sol`) con contraste ≥ 7:1 probado. **Pendiente:** Lighthouse y prueba en un celular real (se verifican en EVF) |
-| G1 | 🏁 | B2, B3, B4, B5 | ⬜ | | |
+| G1 | 🏁 | B2, B3, B4, B5 | 🟢 | orquestador | 128 tests en verde en `main` |
 | BE1 | 🤖 | B2, B3, B4 | ⬜ | | |
 | BE2 | 🤖 | BE1 | ⬜ | | |
 | BE3 | 🤖 | B2, B3 | ⬜ | | |

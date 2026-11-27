@@ -53,3 +53,6 @@
 - Pendiente para BE1: unificar roles. B3 usa localmente `brigada`, que no está en el enum `Role` de `shared/`; se agregará a `shared/` (la brigada recibe alertas rojas, D-C4).
 - **W1 – B5 🟢:** PWA con manifest y *service worker*, `MobileShell`/`DesktopShell` elegidos por rol y ancho, router con registro automático (`src/features/<f>/routes.tsx`), *tokens* y 3 temas con contraste ≥ 7:1 verificado por test, `Button` y `StatusShape`, HTTPS opcional con mkcert. Lighthouse y prueba en celular real quedan para EVF. Total en `main`: 122 tests.
 - Lanzados en paralelo: **BE3** (LLM gateway) y **BE4** (clasificador por reglas), y luego **FE1** (núcleo de voz), apenas sus dependencias quedaron en 🟢.
+- **W1 – B4 🟢:** esquema Prisma completo (alineado con los campos de B2), migración inicial, seed modular (`backend/prisma/seed/NN-*.ts`, idempotente) y `src/db` (`getPrisma`, `checkDb`, `hashPin`/`verifyPin`). Prisma 7 exige *driver adapter* (`@prisma/adapter-better-sqlite3`) y `prisma.config.ts`. `.prettierignore` excluye el cliente generado.
+- **G1 🟢 (base lista):** 128 tests, `build`, `lint` y `format:check` en verde.
+- Lanzados: **BE1** (auth + perfil; agrega el rol `brigada` en `shared` y en Prisma como único cambio de esquema de esta ventana) y **BE5** (catálogo de protocolos y su seed).

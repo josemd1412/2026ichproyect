@@ -8,3 +8,4 @@ CLAUDE.md
 *.pdf
 *.db
 .claude
+backend/src/db/generated

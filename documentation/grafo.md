@@ -413,7 +413,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | FE6 | 🤖 | FE3, BE4 | 🟢 | agente W6 | Cola IndexedDB, borrador local por reglas, sincronización con emergencias primero (≤ 10 s), *Background Sync*, contador de pendientes, SW con `NavigationRoute`. `/reports/emergency` aún sin `clientId` |
 | FE7 | 🤖 | FE3, FE4, BE9, BE10 | ⬜ | | |
 | FE8 | 🤖 | FE4 | 🟢 | agente W7 | Vista de 3 zonas desde 1280 px (filtros en la URL, grupos por zona, panel de detalle), teclado completo (↑↓, Enter, R/A/C, Esc), foco atrapado en S02, región `aria-live`. Patrón `SupervisorPlatformView` para FE9 |
-| FE9 | 🤖 | FE8, BE11 | ⬜ | | |
+| FE9 | 🤖 | FE8, BE11 | 🟢 | agente W8 | H01 en `/hse` (desktop): tarjetas, barras/serie/matriz en SVG propio con tabla alternativa, exportar CSV con filtros, calidad de la conversación con equidad de WER. Con el seed: 64 reportes, precisión IA 77,8 % |
 | EVF | 🤝 | FE3, FE4 | ⬜ | | Se divide en EVF.n |
 | G3 | 🏁 | FE4, FE5, FE6, FE7, BE12, BE13, EVF | ⬜ | | 80 % PC3 |
 | PQ1 | 🤖 | G3 | ⬜ | | |

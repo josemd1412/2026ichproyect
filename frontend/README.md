@@ -55,7 +55,15 @@ export const routes: FeatureRoute[] = [
 | Supervisor, HSE | < 1280 px  | `MobileShell`  |
 | Supervisor, HSE | ≥ 1280 px  | `DesktopShell` |
 
-Por ahora el rol, la zona y el turno vienen de `SessionProvider` (`src/app/session.tsx`), que es temporal: FE2 lo conectará con el inicio de turno y el _store_ de sesión.
+El rol, la zona y el turno vienen de `useSession()` (`src/app/session.tsx`), que lee el _store_ de sesión real (FE2). Sin sesión, el rol vale `operario`.
+
+## Sesión, API y rutas de FE2
+
+- **Cliente HTTP** (`src/core/api`): `api.call(nombre, { body, params, query })` usa método, ruta y esquemas de `apiContract`, valida la respuesta con Zod, agrega `Authorization: Bearer` y convierte cualquier `ApiError` en `ApiRequestError { status, code, mensaje, detalles }` con un `mensaje` amable (`detailNumber('intentosRestantes')`, `detailFlag('ofrecerQr')`). Un 401 con token cierra la sesión como vencida. `createApiClient({ fetch, getToken, onUnauthorized })` permite clientes propios.
+- **_Store_ de sesión** (`src/core/store`, Zustand persistido en `localStorage` con la clave `safemine.session`): `token`, `expiraEn`, `user`, `profile`, `sala`, `consentAccepted`, `pendingConsents`, `lastUserCode`, `endedReason`. Acciones: `loginWithPin`, `loginWithQr`, `savePreferences(patch)` (aplica al instante y envía el `PATCH`), `acceptConsents`, `logout`; utilidades `getAuthToken`, `isSessionActive`, `toAppRole` (brigada → interfaz de supervisor, admin → HSE) y `getSessionTelemetry()` (telemetría con el token del _store_).
+- **`SessionProvider`** aplica el tema y la voz del perfil (HU-24) cada vez que cambia y cierra la sesión cuando vence el token. **`<RequireSession>`** protege una pantalla: sin sesión lleva a P01 (o a P00 en el primer uso). Las features lo usan alrededor de sus pantallas.
+- **Raíz `/`**: primer uso → `/bienvenida` (P00); sin sesión → `/ingreso` (P01); con sesión → el inicio del rol (`/operario`, `/supervisor`, `/hse`) si su feature ya lo registró, o un inicio temporal.
+- **Rutas de `features/operario`** (FE2): `/bienvenida` (P00), `/ingreso` (P01), `/perfil` (P09). `components/MicIndicator.tsx` es el indicador de micrófono activo reutilizable.
 
 ## Design system
 

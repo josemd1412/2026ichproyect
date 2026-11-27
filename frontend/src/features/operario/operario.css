@@ -1,0 +1,392 @@
+/*
+ * Estilos de la feature operario (FE2: P00, P01, P09 y el indicador de micrófono).
+ * Solo usan tokens: objetivos ≥ --touch-min (76 px ≈ 20 mm) separados por --touch-gap
+ * (32 px ≈ 8 mm), RNF-01; colores del tema activo, RNF-03.
+ */
+
+/* ---------- Avisos ---------- */
+.sm-notice {
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-notice p {
+  margin: 0;
+}
+
+.sm-notice p + p {
+  margin-top: var(--space-2);
+}
+
+.sm-notice--quiet {
+  border-color: var(--color-border);
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-regular);
+}
+
+.sm-notice__countdown strong {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-status);
+  color: var(--color-accent-text);
+}
+
+/* ---------- Campo de texto grande ---------- */
+.sm-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sm-field__label {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-label);
+}
+
+.sm-field__input {
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--color-text);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.08em;
+}
+
+.sm-field__input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ---------- P01: teclado numérico gigante ---------- */
+.sm-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(var(--touch-min), 1fr));
+  gap: var(--touch-gap);
+}
+
+.sm-keypad__key {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  border: var(--border-width) solid var(--color-text);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-status);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.sm-keypad__key--aux,
+.sm-keypad__key--submit {
+  font-size: var(--font-size-label);
+  text-transform: uppercase;
+}
+
+.sm-keypad__key--submit {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-on-accent);
+}
+
+.sm-keypad__key:active {
+  transform: translateY(2px);
+}
+
+.sm-keypad__key:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  background: var(--color-surface);
+  color: var(--color-text-muted);
+}
+
+.sm-keypad__key:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sm-login__prefixes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(var(--touch-min), 1fr));
+  gap: var(--touch-gap);
+}
+
+/* En 360 px no caben 4 objetivos de 76 px con 32 px de separación: pasan a 2 columnas. */
+@media (max-width: 439px) {
+  .sm-login__prefixes {
+    grid-template-columns: repeat(2, minmax(var(--touch-min), 1fr));
+  }
+}
+
+.sm-login__code {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--touch-gap);
+  font-size: var(--font-size-label);
+}
+
+.sm-pin {
+  display: flex;
+  justify-content: center;
+  gap: var(--space-6);
+  font-size: var(--font-size-status);
+  line-height: 1;
+}
+
+.sm-pin__dot {
+  color: var(--color-text-muted);
+}
+
+.sm-pin__dot--filled {
+  color: var(--color-text);
+}
+
+/* ---------- QR ---------- */
+.sm-qr,
+.sm-qr__manual {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+.sm-qr h2 {
+  margin: 0;
+}
+
+.sm-qr__video {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius);
+  background: #000;
+}
+
+/* ---------- P00: consentimiento ---------- */
+.sm-consent__facts {
+  margin: 0;
+  padding-left: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  font-size: var(--font-size-label);
+}
+
+.sm-consent__choices {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+.sm-check {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-4);
+  min-height: var(--touch-min);
+  cursor: pointer;
+}
+
+.sm-check__box {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+
+.sm-check__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sm-check__label,
+.sm-switch-row__label {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-label);
+}
+
+.sm-check__detail {
+  color: var(--color-text-muted);
+}
+
+/* ---------- P09: perfil ---------- */
+.sm-profile fieldset {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+.sm-stepper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sm-stepper__label {
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-label);
+}
+
+.sm-stepper__controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--touch-gap);
+}
+
+.sm-stepper__value {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-switch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.sm-switch-row__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  flex: 1 1 12rem;
+}
+
+.sm-switch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-width: calc(var(--touch-min) * 2);
+  min-height: var(--touch-min);
+  padding: 0 var(--space-4);
+  border: var(--border-width) solid var(--color-text);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.sm-switch--on {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-on-accent);
+}
+
+.sm-switch:focus-visible,
+.sm-theme-option:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sm-theme-options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+.sm-theme-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: var(--touch-min);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sm-theme-option--selected {
+  border-color: var(--color-accent);
+  border-width: 5px;
+}
+
+.sm-theme-option__preview {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  height: 56px;
+  border: 2px solid;
+  border-radius: 8px;
+}
+
+.sm-theme-option__preview span {
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-learned h2 {
+  margin: 0 0 var(--space-2);
+}
+
+/* ---------- Indicador de micrófono ---------- */
+.sm-mic {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: 999px;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-muted);
+}
+
+.sm-mic--on {
+  border-style: solid;
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.sm-mic__icon {
+  font-size: 1.25em;
+}
+
+.sm-mic__dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-on-accent);
+  animation: sm-mic-pulse 1s ease-in-out infinite;
+}
+
+@keyframes sm-mic-pulse {
+  50% {
+    transform: scale(0.6);
+    opacity: 0.5;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-mic__dot {
+    animation: none;
+  }
+}

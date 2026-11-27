@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
 import { RouterProvider, createMemoryRouter } from 'react-router-dom';
+import { seedSession } from '../../core/store/testing';
 import { ThemeProvider } from '../../design-system';
 import type { RegisteredRoute } from '../featureRoutes';
 import type { Role } from '../platform';
@@ -14,7 +15,10 @@ export function setViewportWidth(width: number): void {
 
 interface RenderAppOptions {
   routes?: readonly RegisteredRoute[];
-  role?: Role;
+  /** Rol de la sesión simulada. `null`: sin sesión (P00 ya aceptado). */
+  role?: Role | null;
+  /** Si es `false`, no toca el *store* de sesión (el test lo prepara). */
+  seed?: boolean;
   width?: number;
   path?: string;
 }
@@ -23,16 +27,19 @@ interface RenderAppOptions {
 export function renderApp({
   routes = [],
   role = 'operario',
+  seed = true,
   width = 390,
   path = '/',
 }: RenderAppOptions = {}) {
   setViewportWidth(width);
+  if (seed) seedSession(role ?? undefined);
   const router = createMemoryRouter(buildAppRoutes(routes), { initialEntries: [path] });
-  return render(
+  const view = render(
     <ThemeProvider>
-      <SessionProvider initialRole={role}>
+      <SessionProvider>
         <RouterProvider router={router} />
       </SessionProvider>
     </ThemeProvider>,
   );
+  return { ...view, router };
 }

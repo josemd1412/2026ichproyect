@@ -185,14 +185,14 @@ export const apiContract = {
   listProtocols: endpoint({
     method: 'GET',
     path: '/api/protocols',
-    access: HSE,
+    access: 'todos',
     query: S.ProtocolListQuery,
     response: S.ProtocolListResponse,
   }),
   getProtocol: endpoint({
     method: 'GET',
     path: '/api/protocols/:id',
-    access: HSE,
+    access: 'todos',
     params: S.IdParams,
     response: S.ProtocolResponse,
   }),

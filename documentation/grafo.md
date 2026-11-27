@@ -398,7 +398,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | BE4 | 🤖 | B2 | 🟢 | agente W2 | `classifyByRules` en `shared`. 100 % de tipo y severidad en el set de 30 frases (optimista: set y diccionario escritos juntos; 3 fallos corregidos con frases nuevas). 18 tests |
 | BE5 | 🤖 | B4 | 🟢 | agente W2 | 28 protocolos (todos los tipos), `findProtocol`, `formatCitation`, genérico `P-GEN-00`, seed `10-protocols.ts` |
 | BE6 | 🤖 | BE3, BE4, BE5 | 🟢 | agente W3 | `triage(texto, contexto, deps)` nunca lanza; reintento por esquema, respaldo por reglas, RAG con cita, red de seguridad de reglas sobre la severidad del LLM. Ollama en caliente: 12–16 s y tiende a subestimar la severidad (lo corrige la red de seguridad) |
-| BE7 | 🤖 | BE6, BE1 | ⬜ | | |
+| BE7 | 🤖 | BE6, BE1 | 🟢 | agente W4 | draft/PATCH/confirm/GET, idempotencia por `clientId`, bus `onReportEvent`, `transitionReport` transaccional. Pendiente en `shared`: `clientId` en `DraftRequest` y `EmptyBody` → `nullish` |
 | BE8 | 🤖 | BE7, BE2 | ⬜ | | |
 | BE9 | 🤖 | BE7 | ⬜ | | |
 | BE10 | 🤖 | BE8 | ⬜ | | |

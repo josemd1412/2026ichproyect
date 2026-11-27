@@ -82,3 +82,6 @@
 - **W5 – BE11 🟢** (indicadores HSE y CSV), **BE9 🟢** (vocabulario aprendido, emociones con consentimiento, ritmo de habla, `/me/vocab`) y **BE13 🟢** (telemetría anónima y resumen con WER por grupo). Total en `main`: 479 tests.
 - Pendientes de alineación en `shared` (se harán al cerrar la W5): acceso de `admin` en `/analytics` y `/telemetry/summary`, `AnalyticsQuery` con fechas opcionales y `turnoId`, y campos extra del resumen de telemetría.
 - Pendiente señalado por BE9: con `adaptarEmocion` desactivado, el triage todavía guarda `Report.emocionInferida` (HU-12.4 al pie de la letra requiere ajustar BE7).
+- **W5 – BE8 🟢:** alertas a la sala y a la brigada, gestión del supervisor con acuse al autor, deshacer y falsa alarma, cancelación de borradores, emergencia directa sin LLM, escalamiento a los 30 s y aviso de ayuda (`help:request`). Total en `main`: 503 tests.
+- `shared` alineado: `/analytics`, `/analytics/export.csv` y `/telemetry/summary` admiten `hse` y `admin`; `AnalyticsQuery` con fechas opcionales y `turnoId`.
+- Lanzados de la W6: **BE10** (reconocimiento), **BE12** (seed completo + simulate) y **FE4** (supervisor en el celular). FE5 y FE6 esperan a FE3.

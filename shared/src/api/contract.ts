@@ -33,6 +33,8 @@ export interface EndpointDef {
 const endpoint = <const T extends EndpointDef>(def: T): T => def;
 
 const HSE = ['hse'] as const;
+/** Indicadores y telemetría: HSE y administrador (la ruta del backend admite ambos). */
+const HSE_ADMIN = ['hse', 'admin'] as const;
 const OPERARIO = ['operario'] as const;
 const SUPERVISOR = ['supervisor'] as const;
 /** Gestión de alertas (BE8): el supervisor y el ingeniero HSE. */
@@ -241,14 +243,14 @@ export const apiContract = {
   analytics: endpoint({
     method: 'GET',
     path: '/api/analytics',
-    access: HSE,
+    access: HSE_ADMIN,
     query: S.AnalyticsQuery,
     response: S.AnalyticsResponse,
   }),
   analyticsExportCsv: endpoint({
     method: 'GET',
     path: '/api/analytics/export.csv',
-    access: HSE,
+    access: HSE_ADMIN,
     query: S.AnalyticsQuery,
     response: S.CsvResponse,
     responseContentType: 'text/csv',
@@ -350,7 +352,7 @@ export const apiContract = {
   telemetrySummary: endpoint({
     method: 'GET',
     path: '/api/telemetry/summary',
-    access: HSE,
+    access: HSE_ADMIN,
     query: S.TelemetrySummaryQuery,
     response: S.TelemetrySummaryResponse,
   }),

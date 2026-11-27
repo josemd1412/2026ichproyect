@@ -233,10 +233,12 @@ export type RecognizeResponse = z.infer<typeof RecognizeResponse>;
 
 // ── Analytics (RF-24, HSE) ─────────────────────────────────────────────────
 
+/** Sin `from`/`to`, el backend usa los últimos 30 días (hora del sitio, UTC−5). */
 export const AnalyticsQuery = z.object({
-  from: z.iso.date(),
-  to: z.iso.date(),
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
   zonaId: Id.optional(),
+  turnoId: Id.optional(),
 });
 export type AnalyticsQuery = z.infer<typeof AnalyticsQuery>;
 

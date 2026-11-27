@@ -399,7 +399,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | BE5 | 🤖 | B4 | 🟢 | agente W2 | 28 protocolos (todos los tipos), `findProtocol`, `formatCitation`, genérico `P-GEN-00`, seed `10-protocols.ts` |
 | BE6 | 🤖 | BE3, BE4, BE5 | 🟢 | agente W3 | `triage(texto, contexto, deps)` nunca lanza; reintento por esquema, respaldo por reglas, RAG con cita, red de seguridad de reglas sobre la severidad del LLM. Ollama en caliente: 12–16 s y tiende a subestimar la severidad (lo corrige la red de seguridad) |
 | BE7 | 🤖 | BE6, BE1 | 🟢 | agente W4 | draft/PATCH/confirm/GET, idempotencia por `clientId`, bus `onReportEvent`, `transitionReport` transaccional. Pendiente en `shared`: `clientId` en `DraftRequest` y `EmptyBody` → `nullish` |
-| BE8 | 🤖 | BE7, BE2 | ⬜ | | |
+| BE8 | 🤖 | BE7, BE2 | 🟢 | agente W5 | ack/assign/close/void, `GET /rooms/:id/reports` ordenado, undo (10 s; rojo → falsa alarma), cancel, emergencia sin LLM + `PATCH /reports/:id/emergency`, escalamiento 30 s (×3), `help:request` |
 | BE9 | 🤖 | BE7 | 🟢 | agente W5 | Vocabulario aprendido tras el mismo par en 2 reportes (con consentimiento), emociones declaradas/inferidas, horas de uso y ppm (`duracionAudioMs`), `GET/DELETE /me/vocab` |
 | BE10 | 🤖 | BE8 | ⬜ | | |
 | BE11 | 🤖 | BE7 | 🟢 | agente W5 | `/analytics` (conteos, tiempos de acuse y cierre, precisión IA con matriz 3×3, serie diaria) y CSV (BOM, `;`, anti-fórmulas). Hora del sitio UTC−5 |

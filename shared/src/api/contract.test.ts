@@ -72,9 +72,9 @@ describe('apiContract', () => {
   });
 
   it('restringe los catálogos, analytics y el resumen de telemetría a HSE', () => {
-    expect(apiContract.analytics.access).toEqual(['hse']);
+    expect(apiContract.analytics.access).toEqual(['hse', 'admin']);
     expect(apiContract.createProtocol.access).toEqual(['hse']);
-    expect(apiContract.telemetrySummary.access).toEqual(['hse']);
+    expect(apiContract.telemetrySummary.access).toEqual(['hse', 'admin']);
     expect(apiContract.health.access).toBe('publico');
   });
 });

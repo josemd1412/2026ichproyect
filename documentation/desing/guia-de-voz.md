@@ -97,7 +97,7 @@ Para un proyecto académico no hace falta una base de datos vectorial: el catál
 | :--- | :--- | :--- |
 | **Verde** (bajo riesgo) | **Implícita:** "Listo, observación en zona 3. Lo envío." + deshacer 10 s | **Explícita:** "¿Es una observación en zona 3? ¿La envío?" |
 | **Ámbar** | **Explícita:** "Derrame en zona 3, severidad media. ¿Lo envío?" | **Explícita + clarificación:** "¿Derrame de aceite o de agua?" |
-| **Rojo** | **Explícita breve:** "Peligro en zona 3. ¿Envío la alerta?" | **Explícita breve** |
+| **Rojo** | **Explícita breve:** "Peligro en zona 3. ¿Envío la alerta?" | **Explícita breve** (si la confianza es < 0.6 o faltan datos: **aclaración** breve, como en cualquier severidad) |
 | **Emergencia** | **Sin confirmación** (envía al instante; luego permite marcar "falsa alarma") | **Sin confirmación** |
 
 La emergencia es la única excepción a la regla "más riesgo = más confirmación": ahí el costo de retrasar la ayuda es mayor que el de una falsa alarma.

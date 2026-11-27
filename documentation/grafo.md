@@ -387,7 +387,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | PC9 | 👤 | PC1, PC2, PC3, PC4, PC7 | ⬜ | | |
 | M1 | 🏁 | PC6, PC8, PC9 | ⬜ | | |
 | B1 | 🤖 | PC6 (+ M1 calendario) | 🟢 | agente W0 | Arista de calendario ignorada por decisión del equipo. TS 6, Vitest 5, ESLint 10, Vite 8, Zod 4, Fastify 5, Prisma 7 |
-| B2 | 🤖 | B1 | ⬜ | | |
+| B2 | 🤖 | B1 | 🟢 | agente W1 | 32 endpoints en `apiContract`, eventos WS tipados, `confirmationMode`, `canTransition`. 52 tests |
 | B3 | 🤖 | B1 | ⬜ | | |
 | B4 | 🤖 | B1 | ⬜ | | |
 | B5 | 🤖 | B1 | ⬜ | | |

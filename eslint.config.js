@@ -13,7 +13,13 @@ export default tseslint.config(
       '**/coverage/**',
       'documentation/**',
       'backend/prisma/migrations/**',
+      '.claude/**',
     ],
+  },
+  {
+    languageOptions: {
+      parserOptions: { tsconfigRootDir: import.meta.dirname },
+    },
   },
   js.configs.recommended,
   ...tseslint.configs.recommended,

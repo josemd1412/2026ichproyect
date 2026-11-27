@@ -44,3 +44,8 @@
 - **W0 – B1 🟢:** monorepo con npm workspaces, TypeScript, ESLint + Prettier, Vitest, LICENSE MIT, README y `.env.example`. Verificado en `main` (`build`, `test` y `lint` en verde). PC6 marcado 🟢 (el repositorio ya existía).
 - `grafo.md`: estados de PC6 y B1; archivo de Vitest corregido (`vitest.config.ts` con `test.projects`).
 - `CLAUDE.md`: comandos reales del proyecto y solución para los *timeouts* de npm.
+- Ollama: modelo `qwen2.5:3b` descargado y probado (JSON válido; ~7 s por clasificación con el modelo cargado, por encima de la meta de 4 s de RNF-05: se mitiga con *backchannel*, *keep-alive* y respaldo por reglas). `.env.example` → `LLM_MODEL=qwen2.5:3b`; `.env` local con `LLM_PROVIDER=ollama` (ignorado por git).
+- **W1 – B2 🟢:** `shared/` con enums, `TriageResult`, entidades, contrato de la API (32 endpoints), eventos WebSocket tipados, `canTransition` y `confirmationMode`; 52 tests. Campos agregados que B4 debe reflejar en Prisma: `provisional`, `protocoloId`, `codigo` del protocolo, `modoSilencio`, `zonaHabitualId`, `bargeIn`, `mensaje`.
+- Los *worktrees* de W1 partieron de un commit anterior a B1; se avisó a B3, B4 y B5 para que fusionen `main`.
+- ESLint y Prettier ignoran `.claude/` (los *worktrees* de los agentes rompían el *lint*).
+- `guia-de-voz.md` §4: rojo con confianza < 0.6 → aclaración (coherente con la arquitectura y con `confirmationMode`).

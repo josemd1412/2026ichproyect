@@ -12,6 +12,7 @@ describe('eventos WebSocket', () => {
     expect(Object.keys(serverToClientSchemas).sort()).toEqual(
       [
         'alert:emergency',
+        'help:request',
         'recognition:new',
         'report:new',
         'report:updated',

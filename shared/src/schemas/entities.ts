@@ -170,6 +170,21 @@ export const TelemetryEventInput = z.strictObject({
   grupoAuditoria: z.string().min(1).nullable(),
   /** El usuario interrumpió al asistente (RF-28). */
   bargeIn: z.boolean().optional(),
+  /**
+   * WER ya calculado por el cliente para una frase guionada (0 = perfecto; puede pasar de 1 con
+   * inserciones). Solo en eventos `asr` de sesiones de auditoría (`grupoAuditoria` no nulo, RNF-20).
+   */
+  wer: z.number().min(0).max(10).optional(),
+  /**
+   * Alternativa a `wer`: la frase guionada de la auditoría y lo que reconoció el ASR. El servidor
+   * calcula el WER y **descarta los textos** (no se guardan, RNF-09). Mismas reglas que `wer`.
+   */
+  werMuestra: z
+    .strictObject({
+      referencia: z.string().min(1).max(500),
+      hipotesis: z.string().max(500),
+    })
+    .optional(),
   en: IsoDateTime,
 });
 export type TelemetryEventInput = z.infer<typeof TelemetryEventInput>;

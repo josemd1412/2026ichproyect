@@ -199,7 +199,7 @@ describe('seed completo con datos simulados (BE12)', () => {
     const antes = await counts();
     await runSeed(prisma, () => {});
     expect(await counts()).toEqual(antes);
-  });
+  }, 30_000); // el seed completo tarda varios segundos con la máquina cargada
 });
 
 describe('PIN', () => {

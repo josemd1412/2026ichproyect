@@ -36,6 +36,7 @@ describe('apiContract', () => {
       'POST /api/reports/:id/undo',
       'POST /api/reports/emergency',
       'GET /api/reports',
+      'GET /api/zones',
       'GET /api/rooms/:id/reports',
       'POST /api/reports/:id/ack',
       'POST /api/reports/:id/assign',

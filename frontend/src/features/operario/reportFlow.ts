@@ -449,7 +449,13 @@ export function discardReport(): void {
   const { draft } = useReportFlow.getState();
   addTurn();
   trackDialog(draft?.report.id ?? null);
-  // La anulación en el servidor la agrega BE8; por ahora el borrador queda sin enviar.
+  // FE5: el borrador queda ANULADO en el servidor (`POST /reports/:id/cancel`, CU-02 paso 9b).
+  // No se espera la respuesta: sin red el borrador solo queda sin enviar (la cola es de FE6).
+  if (draft && draft.report.estado === 'BORRADOR') {
+    void api
+      .call('cancelReport', { params: { id: draft.report.id }, body: {} })
+      .catch(() => undefined);
+  }
   backToStart(DISCARDED_MESSAGE);
   void deps.output().speak(DISCARDED_MESSAGE);
 }
@@ -462,9 +468,9 @@ export function leaveAsDraft(): void {
   void deps.output().speak(LEFT_AS_DRAFT_MESSAGE);
 }
 
-/** Cierra P05 y vuelve a P02. */
-export function finishReport(): void {
-  backToStart(null);
+/** Cierra P05 y vuelve a P02 (con un aviso opcional, p. ej. "Reporte anulado" de FE5). */
+export function finishReport(notice: string | null = null): void {
+  backToStart(notice);
 }
 
 /** Marca una repregunta por silencio. */

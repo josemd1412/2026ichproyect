@@ -1,0 +1,194 @@
+/* FE5: botón de emergencia de P02, P06 Emergencia, P07 Mis reportes y avisos de P05. */
+
+/* ---------- Mantener 2 s (HU-07, criterios 1 y 2) ---------- */
+.sm-hold {
+  position: relative;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-height: calc(var(--touch-min) * 1.5);
+  -webkit-touch-callout: none;
+}
+
+.sm-hold__ring {
+  width: 3.5rem;
+  height: 3.5rem;
+  transform: rotate(-90deg);
+}
+
+.sm-hold__ring text {
+  transform: rotate(90deg);
+  transform-origin: 50% 50%;
+  fill: currentColor;
+  font-size: 40px;
+  font-weight: 900;
+}
+
+.sm-hold__track,
+.sm-hold__fill {
+  fill: none;
+  stroke-width: 10;
+}
+
+.sm-hold__track {
+  stroke: currentColor;
+  opacity: 0.35;
+}
+
+.sm-hold__fill {
+  stroke: currentColor;
+  stroke-linecap: round;
+}
+
+.sm-hold--holding {
+  outline: var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.sm-hold-note {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+}
+
+/* ---------- P06 Emergencia ---------- */
+.sm-p06 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  min-height: 100%;
+  padding: var(--space-4);
+  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+  background: var(--color-peligro);
+  color: var(--color-on-peligro);
+  text-align: center;
+}
+
+.sm-p06 .sm-status--full {
+  min-height: auto;
+  padding: var(--space-4) 0;
+}
+
+.sm-p06 .sm-status--full .sm-status__shape {
+  width: min(45vw, 11rem);
+  height: min(45vw, 11rem);
+}
+
+.sm-p06 h1 {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-status);
+  font-stretch: condensed;
+  line-height: 1.1;
+}
+
+.sm-p06__say {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-p06__steps {
+  margin: 0;
+  padding-left: 1.5em;
+  text-align: left;
+  font-size: var(--font-size-label);
+}
+
+.sm-p06__ack {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid currentColor;
+  border-radius: var(--radius);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-p06__ack--waiting {
+  border-style: dashed;
+}
+
+.sm-p06__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+/* Sobre el fondo rojo, los botones secundarios mantienen su contraste propio. */
+.sm-p06 .sm-button--secondary {
+  border-color: var(--color-on-peligro);
+}
+
+/* ---------- P05: aviso del deshacer ---------- */
+.sm-p05__undo-message {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) dashed currentColor;
+  border-radius: var(--radius);
+  font-weight: var(--font-weight-bold);
+}
+
+/* ---------- P07 Mis reportes ---------- */
+.sm-p07__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sm-p07__card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.sm-p07__card--updated {
+  border-color: var(--color-accent);
+}
+
+.sm-p07__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+  font-size: var(--font-size-label);
+}
+
+.sm-p07__meta dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.sm-p07__meta dd {
+  margin: 0;
+}
+
+.sm-p07__state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-p07__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-hold__fill {
+    transition: none;
+  }
+}

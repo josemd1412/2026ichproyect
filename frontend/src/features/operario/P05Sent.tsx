@@ -1,8 +1,16 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { Button } from '../../design-system';
+import type { PushToTalkResult } from '../../core/voice';
+import { MicIndicator } from './components/MicIndicator';
+import { TalkButton } from './components/TalkButton';
+import { UNDO_NOTHING } from './emergencyCopy';
 import { EMERGENCY_SENT_MESSAGE } from './reportCopy';
-import { finishReport, useReportFlow } from './reportFlow';
-import { useFlowRoute } from './useFlowRoute';
+import { finishReport, getReportFlowDeps, registerUndoHandler, useReportFlow } from './reportFlow';
+import { resetUndo, undoSentReport, useUndo } from './undo';
+import { EXTERNAL_PATHS, useFlowRoute } from './useFlowRoute';
+import { useReportTalk } from './useReportTalk';
+import './emergency.css';
 import './report.css';
 
 /** P05 vuelve sola a P02 al terminar el plazo de deshacer, y nunca antes de este mínimo. */
@@ -25,6 +33,9 @@ function secondsLeft(until: string | null): number {
  */
 export function SentScreen() {
   useFlowRoute();
+  const navigate = useNavigate();
+  const undoMessage = useUndo((s) => s.message);
+  const undoBusy = useUndo((s) => s.busy);
   const sent = useReportFlow((s) => s.sent);
   const emergencia = useReportFlow((s) => s.emergencia);
   const undoHandler = useReportFlow((s) => s.undoHandler);
@@ -44,6 +55,32 @@ export function SentScreen() {
       clearTimeout(back);
     };
   }, [until]);
+
+  // FE5: "Deshacer" llama a `POST /api/reports/:id/undo` (HU-08).
+  useEffect(() => {
+    resetUndo();
+    return registerUndoHandler((reportId) => undoSentReport(reportId).then(() => undefined));
+  }, []);
+
+  // "cancelar" por voz también deshace (HU-08, criterio 1); el servidor decide si aún se puede.
+  const ptt = useReportTalk({
+    disabled: undoBusy,
+    onResult: ({ comando }: PushToTalkResult) => {
+      const current = useReportFlow.getState().sent;
+      const output = getReportFlowDeps().output();
+      if (comando.intencion === 'cancelar' || comando.intencion === 'negar') {
+        if (current && !useReportFlow.getState().emergencia) void undoSentReport(current.report.id);
+        else void output.speak(UNDO_NOTHING);
+        return;
+      }
+      if (comando.intencion === 'emergencia') {
+        output.cancel();
+        navigate(EXTERNAL_PATHS.emergency);
+        return;
+      }
+      void output.speak('Puedes decir: cancelar, para deshacer el envío.');
+    },
+  });
 
   if (!sent) return null;
 
@@ -72,7 +109,7 @@ export function SentScreen() {
           variant="secondary"
           fullWidth
           data-slot="deshacer"
-          disabled={!undoHandler}
+          disabled={!undoHandler || undoBusy}
           onClick={() => {
             if (undoHandler) void undoHandler(sent.report.id);
           }}
@@ -81,9 +118,25 @@ export function SentScreen() {
         </Button>
       ) : null}
 
+      {undoMessage ? (
+        <p className="sm-p05__undo-message" role="alert">
+          {undoMessage}
+        </p>
+      ) : null}
+
+      {emergencia ? (
+        // Emergencia detectada por el triage: en P06 se ve el acuse y "falsa alarma" (HU-07, HU-08).
+        <Button variant="danger" fullWidth onClick={() => navigate(EXTERNAL_PATHS.emergency)}>
+          Ver la alerta
+        </Button>
+      ) : null}
+
       <Button variant="primary" fullWidth onClick={() => finishReport()}>
         Listo
       </Button>
+
+      <MicIndicator active={ptt.state === 'escuchando'} hideWhenOff />
+      <TalkButton state={ptt.state} bind={ptt.bind} size="compact" busy={undoBusy} />
     </section>
   );
 }

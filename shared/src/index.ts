@@ -12,3 +12,4 @@ export * from './schemas/entities.js';
 export * from './api/schemas.js';
 export * from './api/contract.js';
 export * from './realtime/events.js';
+export * from './rules-classifier/index.js';

@@ -1,10 +1,13 @@
 import type { Report } from '@safemine/shared';
+import { canRecognize, RecognizeButton } from './RecognizeButton';
+import './recognize.css';
 
 /**
- * Espacio reservado en S03 para el botón "Reconocer" (HU-18, CU-08). Lo implementa FE7
- * (`features/supervisor/Recognize*`) con `POST /api/reports/:id/recognize` (BE10): basta con
- * reemplazar el contenido de este componente, que ya recibe el reporte mostrado.
+ * Espacio de S03 para el botón "Reconocer" (HU-18, CU-08), implementado por FE7 con
+ * `POST /api/reports/:id/recognize` (BE10). Solo aparece en reportes enviados o posteriores
+ * (no en borradores ni anulados).
  */
 export function RecognizeSlot({ report }: { report: Report }) {
-  return <div className="sm-s03__recognize" data-slot="reconocer" data-report-id={report.id} />;
+  if (!canRecognize(report)) return null;
+  return <RecognizeButton report={report} />;
 }

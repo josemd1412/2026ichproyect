@@ -25,6 +25,12 @@ function splitCode(code: string): { prefix: string; digits: string } {
   return { prefix: match[1] ?? '', digits: match[2] ?? '' };
 }
 
+/** Estado de navegación de P01: origen protegido y, al cerrar sesión, el resumen del turno. */
+export interface LoginLocationState {
+  from?: string;
+  shiftSummary?: string | null;
+}
+
 /**
  * P01 – Inicio de turno (RF-01, HU-01; informe §10.1). 📱 💻
  *
@@ -39,7 +45,8 @@ export function LoginScreen() {
   const lastUserCode = useSessionStore((s) => s.lastUserCode);
   const endedReason = useSessionStore((s) => s.endedReason);
   const location = useLocation();
-  const from = (location.state as { from?: string } | null)?.from;
+  const locationState = location.state as LoginLocationState | null;
+  const from = locationState?.from;
 
   const [code, setCode] = useState(lastUserCode ?? '');
   const [step, setStep] = useState<'codigo' | 'pin'>(lastUserCode ? 'pin' : 'codigo');
@@ -139,6 +146,13 @@ export function LoginScreen() {
   return (
     <section className="sm-page sm-login" aria-labelledby="titulo-ingreso">
       <h1 id="titulo-ingreso">Inicio de turno</h1>
+
+      {/* FE7: resumen del turno leído al cerrar sesión, también como texto (RNF-02). */}
+      {locationState?.shiftSummary ? (
+        <p className="sm-notice sm-notice--quiet" role="status" data-testid="resumen-turno">
+          {locationState.shiftSummary}
+        </p>
+      ) : null}
 
       {endedReason === 'expired' ? (
         <p className="sm-notice" role="status">

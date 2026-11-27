@@ -14,6 +14,9 @@ import { renderApp } from '../../../app/__tests__/renderApp';
 import { discoverFeatureRoutes } from '../../../app/featureRoutes';
 import { BACKCHANNEL_VARIANTS } from '../../../content/microcopy/backchannel';
 import type { TelemetryClient } from '../../../core/telemetry';
+import { resetRealtime } from '../../../core/realtime';
+import { installFakeRealtime } from '../../../core/realtime/testing';
+import type { FakeRealtime } from '../../../core/realtime/testing';
 import { useSessionStore } from '../../../core/store';
 import { makeProfile } from '../../../core/store/testing';
 import { getSpeechOutput, SpeechOutput, TOO_SHORT_MESSAGE } from '../../../core/voice';
@@ -56,6 +59,8 @@ class FakeInput implements SpeechInput {
 }
 
 let input: FakeInput;
+/** Tiempo real simulado: P02 abre la conexión compartida de los acuses (FE7). */
+let realtime: FakeRealtime;
 let clock: number;
 let spoken: string[];
 let unsubscribe: () => void;
@@ -226,6 +231,7 @@ async function reachSemaphore(options: Backend = {}) {
 beforeEach(() => {
   resetReportFlow();
   resetSpokenText();
+  realtime = installFakeRealtime();
   input = new FakeInput();
   clock = 0;
   feedback.vibrate.mockClear();
@@ -251,6 +257,8 @@ beforeEach(() => {
 afterEach(() => {
   unsubscribe();
   cleanup();
+  resetRealtime();
+  realtime.restore();
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();

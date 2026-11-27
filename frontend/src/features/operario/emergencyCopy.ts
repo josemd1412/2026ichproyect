@@ -1,5 +1,5 @@
 import type { ReportState, RiskType } from '@safemine/shared';
-import { RISK_LABELS } from './reportCopy';
+import { RISK_LABELS, EMERGENCY_SENT_MESSAGE } from './reportCopy';
 
 /**
  * Textos de la emergencia (P06), el deshacer (P05) y "Mis reportes" (P07). Guía de voz §4 y §7:
@@ -12,10 +12,11 @@ export const EMERGENCY_HOLD_LABEL = 'Emergencia';
 export const EMERGENCY_HOLD_HINT = 'Mantén presionado 2 segundos para enviar la alerta.';
 export const EMERGENCY_HOLD_RELEASED = 'No se envió. Mantén 2 segundos para enviar la alerta.';
 
-export const EMERGENCY_HEADING = 'AYUDA EN CAMINO';
+/** Se ve en mayúsculas por CSS; el texto va en minúsculas para lectores de pantalla (RNF-10). */
+export const EMERGENCY_HEADING = 'Ayuda en camino';
 export const EMERGENCY_SENDING = 'Enviando la alerta…';
-export const EMERGENCY_SELF_PROTECTION = 'Alerta enviada. Primero ponte a salvo.';
-export const EMERGENCY_OFFLINE_HEADING = 'SIN SEÑAL';
+export const EMERGENCY_SELF_PROTECTION = EMERGENCY_SENT_MESSAGE;
+export const EMERGENCY_OFFLINE_HEADING = 'Sin señal';
 export const EMERGENCY_OFFLINE = 'Busca a tu supervisor o usa la radio.';
 export const EMERGENCY_RETRYING = 'Sigo intentando enviar la alerta.';
 export const EMERGENCY_WAITING_ACK = 'Esperando que la reciban…';

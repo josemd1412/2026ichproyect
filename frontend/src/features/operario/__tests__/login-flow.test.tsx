@@ -237,10 +237,17 @@ describe('sesión vencida → P01', () => {
 
   it('un 401 del servidor con token cierra la sesión', async () => {
     seedSession('operario');
-    mockFetch(() => ({
-      status: 401,
-      body: { error: 'no_autenticado', mensaje: 'Tu sesión terminó.' },
-    }));
+    // P09 también carga lo aprendido e insignias (FE7); el 401 llega al guardar la preferencia.
+    mockFetch((call) =>
+      call.method === 'PATCH'
+        ? { status: 401, body: { error: 'no_autenticado', mensaje: 'Tu sesión terminó.' } }
+        : {
+            body:
+              call.url === '/api/me/vocab'
+                ? { terms: [] }
+                : { racha: 0, insignias: [], reconocimientos: [] },
+          },
+    );
     renderApp({ routes: appRoutes(), seed: false, width: WIDTH, path: '/perfil' });
     await screen.findByRole('heading', { name: 'Mi perfil' });
     press('Hablar más rápido');

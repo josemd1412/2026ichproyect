@@ -29,7 +29,10 @@ import { DISCARDED_MESSAGE } from '../reportCopy';
 import { configureReportFlow, knownZones, resetReportFlow } from '../reportFlow';
 import { resetSpokenText } from '../spokenText';
 import { resetUndo } from '../undo';
-import { configureOperatorAcks, resetOperatorAcks } from '../useOperatorAcks';
+import { resetOperatorAcks } from '../useOperatorAcks';
+import { resetRealtime } from '../../../core/realtime';
+import { installFakeRealtime } from '../../../core/realtime/testing';
+import type { FakeRealtime } from '../../../core/realtime/testing';
 import { resetZoneCatalog } from '../zoneCatalog';
 import { mockFetch } from './helpers';
 import type { MockReply, RecordedCall } from './helpers';
@@ -61,21 +64,9 @@ class FakeInput implements SpeechInput {
   });
 }
 
-/** Socket simulado: el test emite `report:updated` como lo haría el backend. */
-class FakeSocket {
-  listeners = new Map<string, (payload: unknown) => void>();
-  disconnect = vi.fn();
-  on(event: string, listener: (payload: unknown) => void) {
-    this.listeners.set(event, listener);
-    return this;
-  }
-  emit(event: string, payload: unknown) {
-    this.listeners.get(event)?.(payload);
-  }
-}
-
 let input: FakeInput;
-let socket: FakeSocket;
+/** Tiempo real simulado de `core/realtime` (FE7 migró los acuses a la conexión compartida). */
+let fake: FakeRealtime;
 let clock: number;
 let spoken: string[];
 let unsubscribe: () => void;
@@ -268,7 +259,7 @@ function update(report: Report, deEstado: Report['estado'], aEstado: Report['est
     aEstado,
     nota: null,
   };
-  act(() => socket.emit('report:updated', payload));
+  act(() => fake.socket.serverEmit('report:updated', payload));
 }
 
 beforeEach(() => {
@@ -279,8 +270,7 @@ beforeEach(() => {
   resetZoneCatalog();
   resetUndo();
   resetOperatorAcks();
-  socket = new FakeSocket();
-  configureOperatorAcks({ socketFactory: () => socket });
+  fake = installFakeRealtime();
   input = new FakeInput();
   clock = 0;
   feedback.vibrate.mockClear();
@@ -306,6 +296,8 @@ afterEach(() => {
   cleanup();
   resetEmergency();
   resetOperatorAcks();
+  resetRealtime();
+  fake.restore();
   vi.useRealTimers();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
@@ -335,7 +327,7 @@ describe('P02 → P06: emergencia (HU-07)', () => {
     // Criterio 1: se mantiene 2 s → alerta roja sin confirmación.
     fireEvent.pointerDown(emergencyButton(), { button: 0, pointerId: 3 });
     await advance(EMERGENCY_HOLD_MS);
-    await screen.findByRole('heading', { name: 'AYUDA EN CAMINO' });
+    await screen.findByRole('heading', { name: 'Ayuda en camino' });
     const sent = calls(net.calls, '/api/reports/emergency');
     expect(sent).toHaveLength(1);
     expect(sent[0]!.body).toEqual({ zonaActual: 'z3' });
@@ -354,7 +346,7 @@ describe('P02 → P06: emergencia (HU-07)', () => {
     const net = backend();
     await openMain();
     await say('Emergencia, compañero atrapado en zona 3');
-    await screen.findByRole('heading', { name: 'AYUDA EN CAMINO' });
+    await screen.findByRole('heading', { name: 'Ayuda en camino' });
     const sent = calls(net.calls, '/api/reports/emergency');
     expect(sent).toHaveLength(1);
     expect(sent[0]!.body).toEqual({
@@ -370,7 +362,7 @@ describe('P02 → P06: emergencia (HU-07)', () => {
     await say('Reporto derrame de aceite cerca del chute, zona 4');
     await screen.findByRole('heading', { name: 'Resultado del reporte' });
     await say('Emergencia');
-    await screen.findByRole('heading', { name: 'AYUDA EN CAMINO' });
+    await screen.findByRole('heading', { name: 'Ayuda en camino' });
     expect(calls(net.calls, '/api/reports/emergency')).toHaveLength(1);
     expect(calls(net.calls, '/api/reports/r1/confirm')).toHaveLength(0);
   });
@@ -379,7 +371,7 @@ describe('P02 → P06: emergencia (HU-07)', () => {
     backend();
     await openMain();
     await say('Emergencia');
-    await screen.findByRole('heading', { name: 'AYUDA EN CAMINO' });
+    await screen.findByRole('heading', { name: 'Ayuda en camino' });
     feedback.vibrate.mockClear();
 
     update(EMERGENCY_REPORT, 'ENVIADO', 'RECIBIDO');
@@ -397,7 +389,7 @@ describe('P02 → P06: emergencia (HU-07)', () => {
     });
     await openMain();
     await say('Emergencia');
-    await screen.findByRole('heading', { name: 'AYUDA EN CAMINO' });
+    await screen.findByRole('heading', { name: 'Ayuda en camino' });
     estado = 'RECIBIDO';
     await advance(5000);
     await waitFor(() =>
@@ -409,7 +401,7 @@ describe('P02 → P06: emergencia (HU-07)', () => {
     const net = backend();
     await openMain();
     await say('Emergencia');
-    await screen.findByRole('heading', { name: 'AYUDA EN CAMINO' });
+    await screen.findByRole('heading', { name: 'Ayuda en camino' });
 
     await say('Se cayó una roca sobre el pie de Pedro');
     await waitFor(() =>
@@ -441,13 +433,13 @@ describe('P02 → P06: emergencia (HU-07)', () => {
     });
     await openMain();
     await say('Emergencia');
-    await screen.findByRole('heading', { name: 'SIN SEÑAL' });
+    await screen.findByRole('heading', { name: 'Sin señal' });
     expect(screen.getByRole('alert').textContent).toContain(EMERGENCY_OFFLINE);
     expect(spoken).toContain(EMERGENCY_OFFLINE);
 
     online = true;
     await advance(EMERGENCY_RETRY_MS);
-    await screen.findByRole('heading', { name: 'AYUDA EN CAMINO' });
+    await screen.findByRole('heading', { name: 'Ayuda en camino' });
     expect(calls(net.calls, '/api/reports/emergency')).toHaveLength(2);
   });
 });

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../design-system';
 import type { PushToTalkResult } from '../../core/voice';
+import { BadgeReveal } from './BadgeReveal';
 import { MicIndicator } from './components/MicIndicator';
 import { TalkButton } from './components/TalkButton';
 import { UNDO_NOTHING } from './emergencyCopy';
@@ -102,6 +103,8 @@ export function SentScreen() {
       {sent.reconocimiento.racha > 0 ? (
         <p className="sm-page__lead">Racha: {sent.reconocimiento.racha}</p>
       ) : null}
+      {/* FE7: insignia nueva con microanimación sobria y vibración doble (HU-13, criterio 2). */}
+      <BadgeReveal names={sent.reconocimiento.insigniasNuevas} />
 
       {canUndo ? (
         // Hueco para FE5: sin acción registrada, el botón se ve pero espera.

@@ -1,0 +1,113 @@
+/*
+ * P08 – Ayuda contextual (HU-14; informe §10.1, §10.3 Flujo 4). Mobile-first (360 px).
+ * Tarjetas ≥ 76 px (20 mm) con separación ≥ 32 px (8 mm) para usar con guantes (RNF-01).
+ */
+
+.sm-p08 h1 {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-title);
+}
+
+.sm-p08__ai {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.sm-p08__lead {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-p08__examples {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.sm-p08__examples li {
+  padding: var(--space-3) var(--space-4);
+  border-left: var(--border-width) solid var(--color-accent);
+  background: var(--color-surface);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-p08__cards {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--touch-gap);
+}
+
+.sm-p08__card {
+  width: 100%;
+  min-height: var(--touch-min);
+  min-width: var(--touch-min);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.sm-p08__card:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.sm-p08__card:active {
+  border-color: var(--color-accent);
+}
+
+.sm-p08__card--talk {
+  border-color: var(--color-accent);
+}
+
+.sm-p08__icon {
+  width: 2.75rem;
+  height: 2.75rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 3.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sm-p08__offer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+  padding: var(--space-4);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius);
+}
+
+.sm-p08__offer p,
+.sm-p08__result,
+.sm-p08__speech {
+  margin: 0;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-p08__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}

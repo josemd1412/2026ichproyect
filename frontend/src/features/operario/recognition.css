@@ -1,0 +1,179 @@
+/*
+ * Reconocimiento del operario (FE7; HU-13, HU-18; informe §8.3, nivel reflexivo de Norman).
+ * Animaciones sobrias (≤ 600 ms, sin rebotes ni confeti) y sin ellas con prefers-reduced-motion.
+ */
+
+/* ---------- Insignia nueva en P05 ---------- */
+.sm-badges-new {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  width: 100%;
+}
+
+.sm-badge-new {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  text-align: left;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: sm-badge-in 0.45s 0.9s ease-out forwards;
+}
+
+.sm-badge-new__shield {
+  flex: none;
+  width: 3rem;
+  height: 3.5rem;
+  fill: none;
+  stroke: var(--color-accent);
+  stroke-width: 3.5;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.sm-badge-new__shield path:first-child {
+  stroke-dasharray: 150;
+  stroke-dashoffset: 150;
+  animation: sm-badge-draw 0.6s 1s ease-out forwards;
+}
+
+.sm-badge-new__check {
+  stroke-dasharray: 32;
+  stroke-dashoffset: 32;
+  animation: sm-badge-draw 0.3s 1.5s ease-out forwards;
+}
+
+.sm-badge-new__text {
+  display: flex;
+  flex-direction: column;
+}
+
+.sm-badge-new__label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-body);
+}
+
+.sm-badge-new strong {
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-title);
+}
+
+@keyframes sm-badge-in {
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes sm-badge-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Aviso de reconocimiento (recognition:new) ---------- */
+.sm-recognition-toast {
+  position: fixed;
+  inset: var(--space-4) var(--space-4) auto;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  animation: sm-toast-in 0.3s ease-out;
+}
+
+.sm-recognition-toast p {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-recognition-toast__mark {
+  color: var(--color-accent-text);
+  font-size: var(--font-size-title);
+}
+
+.sm-recognition-toast__close {
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font-size: var(--font-size-title);
+  cursor: pointer;
+}
+
+@keyframes sm-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-badge-new,
+  .sm-badge-new__shield path,
+  .sm-recognition-toast {
+    animation: none;
+    opacity: 1;
+    transform: none;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- P09: lo aprendido, insignias y emociones ---------- */
+.sm-learned,
+.sm-badges,
+.sm-emotions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sm-learned h2,
+.sm-badges h2,
+.sm-emotions h2 {
+  margin: 0;
+  font-size: var(--font-size-label);
+}
+
+.sm-learned__list,
+.sm-badges__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+.sm-learned__item,
+.sm-badges__item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.sm-badges__item {
+  justify-content: flex-start;
+}
+
+.sm-badges__streak {
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}

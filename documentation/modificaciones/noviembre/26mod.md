@@ -67,3 +67,5 @@
 - Lanzada **W3**: BE2 (salas en tiempo real), BE6 (triage) y FE2 (login y perfil).
 - **Decisión del usuario sobre Ollama:** se mantiene `qwen2.5:3b` y se sube el límite a `LLM_TIMEOUT_MS=15000` en el `.env` local (`.env.example` documenta la variable con 8000 por defecto). RNF-05 registra la desviación: ~7–15 s en CPU; los 4 s se cumplen con Anthropic o GPU.
 - **W3 – BE2 🟢:** salas en tiempo real con autorización por rol, presencia y servicio de emisión para BE8/BE10. Canales `room:{slug}` (más legibles que `roomName(zonaId, turnoId)` con ids cuid). Total en `main`: 342 tests.
+- **W3 – BE6 🟢:** triage con prompt corto, validación Zod, reintento, respaldo por reglas, RAG ligero con cita, modo de confirmación y mensaje según la guía de voz. **Red de seguridad agregada:** las reglas impiden que el LLM rebaje un disparador rojo y fuerzan confirmación explícita si el LLM dice verde y las reglas ven más riesgo. Con Ollama en caliente: 12–16 s por reporte, JSON válido a la primera, pero confianza casi siempre 1 y severidad subestimada. Total en `main`: 370 tests.
+- Lanzado **BE7** (API de reportes, W4).

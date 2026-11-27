@@ -18,7 +18,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed/index.ts",
     "seed": "npm run db:seed",
-    "simulate": "node -e \"console.log('pendiente: lo implementa BE12')\""
+    "simulate": "tsx scripts/simulate.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.14.0",

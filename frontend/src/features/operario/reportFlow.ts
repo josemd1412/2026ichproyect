@@ -10,6 +10,7 @@ import type {
 } from '@safemine/shared';
 import { api, toFriendlyMessage } from '../../core/api';
 import { createFeedback } from '../../core/feedback';
+import { draftOrQueue } from '../../core/offline';
 import type { Feedback } from '../../core/feedback';
 import { getSessionTelemetry, useSessionStore } from '../../core/store';
 import type { TelemetryClient } from '../../core/telemetry';
@@ -287,9 +288,11 @@ export async function submitReport(texto: string): Promise<DraftResponse | null>
   let response: DraftResponse;
   try {
     const sala = useSessionStore.getState().sala;
-    response = await api.call('createDraft', {
-      body: { texto, clientId, zonaActual: sala?.zonaId ?? null },
-    });
+    // Sin señal (FE6): clasifica por reglas, encola y devuelve un borrador local "Pendiente".
+    response = await draftOrQueue(
+      { texto, clientId, zonaActual: sala?.zonaId ?? null },
+      { actual: currentZone(), resolve: resolveZone },
+    );
   } catch (failure) {
     deps.telemetry().trackLatency('llm', deps.now() - startedAt, { fallo: true, turno: 1 });
     if (useReportFlow.getState().clientId !== clientId) return null;

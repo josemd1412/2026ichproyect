@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { PendingReports } from '../core/offline';
 import { NetworkStatus } from './NetworkStatus';
 import './layouts.css';
 
@@ -30,6 +31,7 @@ export function MobileShell({ children, zone, shift, fullScreen = false }: Mobil
             </div>
           </dl>
           <NetworkStatus />
+          <PendingReports />
         </header>
       )}
       <main className={`sm-shell__main${fullScreen ? ' sm-shell__main--full' : ''}`} id="contenido">

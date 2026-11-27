@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Button, StatusShape } from '../../design-system';
 import type { ParsedCommand, PushToTalkResult } from '../../core/voice';
 import { parseCommand } from '../../core/voice';
+import { OFFLINE_SAVED_MESSAGE, PendingTag, useOfflineQueue } from '../../core/offline';
 import { MicIndicator } from './components/MicIndicator';
 import { TalkButton } from './components/TalkButton';
 import {
@@ -31,6 +32,7 @@ import {
   correctReport,
   countTurn,
   discardReport,
+  finishReport,
   getReportFlowDeps,
   leaveAsDraft,
   markUserActed,
@@ -128,8 +130,36 @@ export function SemaphoreScreen() {
   const userActed = useReportFlow((s) => s.userActed);
   const spoken = useSpokenText();
   const [correcting, setCorrecting] = useState(false);
+  // Guardado sin señal (FE6): ya está en la cola; solo queda "Listo" o cancelarlo.
+  const offline = useOfflineQueue();
+  const pending = offline.isPending(draft?.report.id);
+
+  function cancelPending(): void {
+    if (draft) void offline.remove(draft.report.id);
+    discardReport();
+  }
+
+  async function handlePendingCommand(comando: ParsedCommand): Promise<void> {
+    switch (comando.intencion) {
+      case 'confirmar':
+        finishReport();
+        return;
+      case 'negar':
+      case 'cancelar':
+        cancelPending();
+        return;
+      case 'emergencia':
+        getReportFlowDeps().output().cancel();
+        navigate(EXTERNAL_PATHS.emergency);
+        return;
+      default:
+        countTurn();
+        await speakPrompt(OFFLINE_SAVED_MESSAGE);
+    }
+  }
 
   async function handleCommand(comando: ParsedCommand): Promise<void> {
+    if (pending) return handlePendingCommand(comando);
     const output = getReportFlowDeps().output();
     switch (comando.intencion) {
       case 'confirmar':
@@ -205,6 +235,7 @@ export function SemaphoreScreen() {
   };
   const waitingAnswer =
     !!draft &&
+    !pending &&
     phase === 'semaforo' &&
     !busy &&
     ptt.state === 'inactivo' &&
@@ -237,7 +268,7 @@ export function SemaphoreScreen() {
       <StatusShape status={status} size="full" className="sm-p04__status" />
 
       <div className="sm-p04__tags">
-        <span className="sm-tag">Sugerido por IA</span>
+        {pending ? <PendingTag /> : <span className="sm-tag">Sugerido por IA</span>}
         {draft.provisional || report.provisional ? (
           <span className="sm-tag sm-tag--provisional">Clasificación provisional</span>
         ) : null}
@@ -301,44 +332,55 @@ export function SemaphoreScreen() {
         </div>
       ) : null}
 
-      <div className="sm-p04__actions">
-        <Button
-          variant="primary"
-          icon="✓"
-          fullWidth
-          disabled={busy || sending}
-          onClick={() => {
-            markUserActed();
-            countTurn();
-            void confirmReport();
-          }}
-        >
-          {sending ? 'Enviando…' : 'Enviar'}
-        </Button>
-        <Button
-          variant="secondary"
-          icon="✎"
-          fullWidth
-          disabled={busy || sending}
-          onClick={() => {
-            markUserActed();
-            countTurn();
-            setCorrecting(true);
-            void speakPrompt(CORRECT_PROMPT);
-          }}
-        >
-          Corregir
-        </Button>
-        <Button
-          variant="secondary"
-          icon="✕"
-          fullWidth
-          disabled={sending}
-          onClick={() => discardReport()}
-        >
-          Cancelar
-        </Button>
-      </div>
+      {pending ? (
+        <div className="sm-p04__actions">
+          <Button variant="primary" icon="✓" fullWidth onClick={() => finishReport()}>
+            Listo
+          </Button>
+          <Button variant="secondary" icon="✕" fullWidth onClick={() => cancelPending()}>
+            Cancelar
+          </Button>
+        </div>
+      ) : (
+        <div className="sm-p04__actions">
+          <Button
+            variant="primary"
+            icon="✓"
+            fullWidth
+            disabled={busy || sending}
+            onClick={() => {
+              markUserActed();
+              countTurn();
+              void confirmReport();
+            }}
+          >
+            {sending ? 'Enviando…' : 'Enviar'}
+          </Button>
+          <Button
+            variant="secondary"
+            icon="✎"
+            fullWidth
+            disabled={busy || sending}
+            onClick={() => {
+              markUserActed();
+              countTurn();
+              setCorrecting(true);
+              void speakPrompt(CORRECT_PROMPT);
+            }}
+          >
+            Corregir
+          </Button>
+          <Button
+            variant="secondary"
+            icon="✕"
+            fullWidth
+            disabled={sending}
+            onClick={() => discardReport()}
+          >
+            Cancelar
+          </Button>
+        </div>
+      )}
 
       <MicIndicator active={ptt.state === 'escuchando'} hideWhenOff />
       <TalkButton

@@ -82,11 +82,16 @@ export default defineConfig(({ mode }) => {
           ],
         },
         workbox: {
-          // Caché del app shell: la PWA abre sin red. La cola offline de reportes la agrega FE6.
+          // Caché del app shell: la PWA abre sin red (HU-10, criterio 1). Las pantallas del
+          // operario van en el bundle precacheado y cualquier ruta (/operario, /operario/semaforo…)
+          // cae en index.html. La API nunca se cachea: sin red la reemplaza la cola offline (FE6).
           globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
           navigateFallback: '/index.html',
           navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//],
           cleanupOutdatedCaches: true,
+          clientsClaim: true,
+          // Background Sync de la cola offline (FE6): avisa a la app al volver la señal.
+          importScripts: ['sw-sync.js'],
         },
         devOptions: { enabled: false },
       }),

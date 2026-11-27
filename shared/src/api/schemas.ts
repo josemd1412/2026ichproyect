@@ -1,0 +1,332 @@
+import { z } from 'zod';
+import {
+  ConfirmationMode,
+  ReportState,
+  RiskType,
+  Severity,
+  TelemetryStage,
+  VoidReason,
+} from '../domain/enums.js';
+import {
+  CorrectiveAction,
+  Id,
+  IsoDateTime,
+  Profile,
+  ProfilePreferences,
+  Protocol,
+  Recognition,
+  Report,
+  TelemetryEventInput,
+  User,
+  VocabTerm,
+} from '../schemas/entities.js';
+import { TriageResult } from '../schemas/triage.js';
+
+/**
+ * Esquemas de request y response de la API REST (arquitectura §8).
+ * El objeto `apiContract` (en `contract.ts`) relaciona cada método + ruta con estos esquemas.
+ */
+
+const optionalNote = z.string().max(500).optional();
+/** Convierte `"1"`, `"true"`, `"0"` y `"false"` de la query string en booleano. */
+const queryBoolean = z
+  .enum(['1', '0', 'true', 'false'])
+  .transform((v) => v === '1' || v === 'true');
+const atLeastOneField = (value: object) => Object.keys(value).length > 0;
+
+// ── Comunes ────────────────────────────────────────────────────────────────
+
+export const IdParams = z.object({ id: Id });
+export type IdParams = z.infer<typeof IdParams>;
+
+export const EmptyBody = z.object({}).optional();
+
+export const ApiError = z.object({
+  error: z.string(),
+  mensaje: z.string(),
+  detalles: z.unknown().optional(),
+});
+export type ApiError = z.infer<typeof ApiError>;
+
+export const ReportResponse = z.object({ report: Report });
+export type ReportResponse = z.infer<typeof ReportResponse>;
+
+export const ReportListResponse = z.object({ reports: z.array(Report) });
+export type ReportListResponse = z.infer<typeof ReportListResponse>;
+
+// ── Auth (RF-01) ───────────────────────────────────────────────────────────
+
+export const AuthPinRequest = z.object({
+  userId: Id,
+  pin: z.string().regex(/^\d{4}$/, 'El PIN tiene 4 dígitos'),
+});
+export type AuthPinRequest = z.infer<typeof AuthPinRequest>;
+
+export const AuthQrRequest = z.object({ qrToken: z.string().min(1) });
+export type AuthQrRequest = z.infer<typeof AuthQrRequest>;
+
+export const AuthResponse = z.object({
+  token: z.string().min(1),
+  user: User,
+  profile: Profile,
+});
+export type AuthResponse = z.infer<typeof AuthResponse>;
+
+// ── Perfil (RF-02, HU-24) ──────────────────────────────────────────────────
+
+export const ProfileResponse = z.object({ user: User, profile: Profile });
+export type ProfileResponse = z.infer<typeof ProfileResponse>;
+
+export const ProfilePatchRequest = ProfilePreferences.partial()
+  .extend({ borrarEmociones: z.literal(true).optional() }) // RNF-09: emociones borrables
+  .refine(atLeastOneField, 'Indica al menos un campo');
+export type ProfilePatchRequest = z.infer<typeof ProfilePatchRequest>;
+
+// ── Reportes del operario (RF-05 a RF-10, RF-15, RF-25, RF-27) ────────────
+
+export const DraftRequest = z.object({
+  texto: z.string().trim().min(1).max(2000),
+  zonaActual: Id.nullable().optional(),
+  anonimo: z.boolean().optional(),
+});
+export type DraftRequest = z.infer<typeof DraftRequest>;
+
+export const DraftResponse = z.object({
+  report: Report,
+  triage: TriageResult,
+  protocolo: Protocol.nullable(),
+  /** Mensaje del asistente (resumen) que se lee por TTS. */
+  mensaje: z.string(),
+  confirmacion: ConfirmationMode,
+  /** true si se usó el `rules-classifier` en lugar del LLM. */
+  provisional: z.boolean(),
+});
+export type DraftResponse = z.infer<typeof DraftResponse>;
+
+/** Corrección de campos por voz ("la zona es 4", RF-09). Al menos un campo. */
+export const ReportPatchRequest = z
+  .object({
+    tipo: RiskType,
+    zonaId: Id,
+    ubicacion: z.string().max(200).nullable(),
+    descripcion: z.string().min(1).max(500),
+    personasAfectadas: z.number().int().min(0).nullable(),
+    anonimo: z.boolean(),
+  })
+  .partial()
+  .refine(atLeastOneField, 'Indica al menos un campo');
+export type ReportPatchRequest = z.infer<typeof ReportPatchRequest>;
+
+export const ReportPatchResponse = z.object({
+  report: Report,
+  mensaje: z.string(),
+  confirmacion: ConfirmationMode,
+});
+export type ReportPatchResponse = z.infer<typeof ReportPatchResponse>;
+
+export const ConfirmResponse = z.object({
+  report: Report,
+  reconocimiento: z.object({
+    mensaje: z.string(),
+    racha: z.number().int().min(0),
+    insigniasNuevas: z.array(z.string()),
+  }),
+  /** Momento hasta el que se puede deshacer (RF-25). */
+  deshacerHasta: IsoDateTime,
+});
+export type ConfirmResponse = z.infer<typeof ConfirmResponse>;
+
+export const EmergencyRequest = z.object({
+  texto: z.string().max(2000).optional(),
+  zonaActual: Id.nullable().optional(),
+  ubicacion: z.string().max(200).nullable().optional(),
+});
+export type EmergencyRequest = z.infer<typeof EmergencyRequest>;
+
+export const EmergencyResponse = z.object({
+  report: Report,
+  protocolo: Protocol.nullable(),
+  /** Instrucciones de autoprotección (RF-10). */
+  instrucciones: z.array(z.string()).min(1),
+});
+export type EmergencyResponse = z.infer<typeof EmergencyResponse>;
+
+export const MyReportsQuery = z.object({
+  mine: queryBoolean.optional(),
+  estado: ReportState.optional(),
+});
+export type MyReportsQuery = z.infer<typeof MyReportsQuery>;
+
+// ── Supervisor (RF-11 a RF-14, RF-18) ─────────────────────────────────────
+
+export const RoomIdParams = z.object({ id: z.string().min(1) });
+export type RoomIdParams = z.infer<typeof RoomIdParams>;
+
+export const RoomReportsQuery = z.object({
+  estado: ReportState.optional(),
+  severidad: Severity.optional(),
+  tipo: RiskType.optional(),
+  zonaId: Id.optional(),
+});
+export type RoomReportsQuery = z.infer<typeof RoomReportsQuery>;
+
+export const AckRequest = z
+  .object({ nota: optionalNote, severidadFinal: Severity.optional() })
+  .optional();
+export type AckRequest = z.infer<typeof AckRequest>;
+
+export const AssignRequest = z.object({
+  responsable: z.string().min(1).max(120),
+  accion: z.string().min(1).max(500),
+  nota: optionalNote,
+});
+export type AssignRequest = z.infer<typeof AssignRequest>;
+
+export const AssignResponse = z.object({ report: Report, accion: CorrectiveAction });
+export type AssignResponse = z.infer<typeof AssignResponse>;
+
+export const CloseRequest = z
+  .object({ nota: optionalNote, severidadFinal: Severity.optional() })
+  .optional();
+export type CloseRequest = z.infer<typeof CloseRequest>;
+
+export const VoidRequest = z.object({ motivo: VoidReason, nota: optionalNote });
+export type VoidRequest = z.infer<typeof VoidRequest>;
+
+export const RecognizeRequest = z.object({ mensaje: z.string().max(280).optional() }).optional();
+export type RecognizeRequest = z.infer<typeof RecognizeRequest>;
+
+export const RecognizeResponse = z.object({ recognition: Recognition });
+export type RecognizeResponse = z.infer<typeof RecognizeResponse>;
+
+// ── Analytics (RF-24, HSE) ─────────────────────────────────────────────────
+
+export const AnalyticsQuery = z.object({
+  from: z.iso.date(),
+  to: z.iso.date(),
+  zonaId: Id.optional(),
+});
+export type AnalyticsQuery = z.infer<typeof AnalyticsQuery>;
+
+const CountBy = <K extends z.ZodType<string>>(key: K) =>
+  z.array(z.object({ clave: key, total: z.number().int().min(0) }));
+
+export const AnalyticsResponse = z.object({
+  desde: z.iso.date(),
+  hasta: z.iso.date(),
+  total: z.number().int().min(0),
+  porSeveridad: CountBy(Severity),
+  porTipo: CountBy(RiskType),
+  porZona: CountBy(z.string()),
+  porTurno: CountBy(z.string()),
+  porEstado: CountBy(ReportState),
+  emergencias: z.number().int().min(0),
+  /** Tiempo medio desde ENVIADO hasta RECIBIDO, en segundos. */
+  tiempoMedioAcuseS: z.number().min(0).nullable(),
+  /** Tiempo medio desde ENVIADO hasta CERRADO, en minutos. */
+  tiempoMedioCierreMin: z.number().min(0).nullable(),
+});
+export type AnalyticsResponse = z.infer<typeof AnalyticsResponse>;
+
+/** El CSV se devuelve como texto (`text/csv`). */
+export const CsvResponse = z.string();
+
+// ── Catálogos (RF-26, HSE) ─────────────────────────────────────────────────
+
+export const ProtocolCreateRequest = Protocol.omit({ id: true });
+export type ProtocolCreateRequest = z.infer<typeof ProtocolCreateRequest>;
+
+export const ProtocolUpdateRequest = ProtocolCreateRequest.partial().refine(
+  atLeastOneField,
+  'Indica al menos un campo',
+);
+export type ProtocolUpdateRequest = z.infer<typeof ProtocolUpdateRequest>;
+
+export const ProtocolListQuery = z.object({
+  tipo: RiskType.optional(),
+  activo: queryBoolean.optional(),
+});
+export type ProtocolListQuery = z.infer<typeof ProtocolListQuery>;
+
+export const ProtocolResponse = z.object({ protocol: Protocol });
+export const ProtocolListResponse = z.object({ protocols: z.array(Protocol) });
+
+export const VocabCreateRequest = VocabTerm.omit({ id: true, frecuencia: true }).extend({
+  frecuencia: z.number().int().min(0).optional(),
+});
+export type VocabCreateRequest = z.infer<typeof VocabCreateRequest>;
+
+export const VocabUpdateRequest = VocabCreateRequest.partial().refine(
+  atLeastOneField,
+  'Indica al menos un campo',
+);
+export type VocabUpdateRequest = z.infer<typeof VocabUpdateRequest>;
+
+export const VocabListQuery = z.object({ areaId: Id.optional() });
+export type VocabListQuery = z.infer<typeof VocabListQuery>;
+
+export const VocabResponse = z.object({ term: VocabTerm });
+export const VocabListResponse = z.object({ terms: z.array(VocabTerm) });
+
+export const DeletedResponse = z.object({ ok: z.literal(true) });
+
+// ── Voz: STT opcional con Whisper ──────────────────────────────────────────
+
+/** El audio llega como `multipart/form-data` (campo `audio`); no se persiste (RNF-09). */
+export const SttResponse = z.object({
+  texto: z.string(),
+  confianza: z.number().min(0).max(1).nullable(),
+});
+export type SttResponse = z.infer<typeof SttResponse>;
+
+// ── Telemetría (D14, HU-26, RNF-19, RNF-20) ────────────────────────────────
+
+export const TelemetryRequest = z.object({
+  eventos: z.array(TelemetryEventInput).min(1).max(100),
+});
+export type TelemetryRequest = z.infer<typeof TelemetryRequest>;
+
+export const TelemetryResponse = z.object({ aceptados: z.number().int().min(0) });
+export type TelemetryResponse = z.infer<typeof TelemetryResponse>;
+
+export const TelemetrySummaryQuery = z.object({
+  from: z.iso.date().optional(),
+  to: z.iso.date().optional(),
+});
+export type TelemetrySummaryQuery = z.infer<typeof TelemetrySummaryQuery>;
+
+export const TelemetrySummaryResponse = z.object({
+  totalEventos: z.number().int().min(0),
+  totalDialogos: z.number().int().min(0),
+  fallosPorEtapa: z.array(
+    z.object({
+      etapa: TelemetryStage,
+      fallos: z.number().int().min(0),
+      total: z.number().int().min(0),
+    }),
+  ),
+  turnosPromedioPorDialogo: z.number().min(0).nullable(),
+  latenciaP90Ms: z.array(z.object({ etapa: TelemetryStage, p90: z.number().min(0).nullable() })),
+  werPorGrupo: z.array(
+    z.object({
+      grupo: z.string(),
+      wer: z.number().min(0),
+      muestras: z.number().int().min(0),
+    }),
+  ),
+  bargeIns: z.number().int().min(0),
+});
+export type TelemetrySummaryResponse = z.infer<typeof TelemetrySummaryResponse>;
+
+// ── Health ─────────────────────────────────────────────────────────────────
+
+export const HealthResponse = z.object({
+  status: z.enum(['ok', 'degradado']),
+  db: z.boolean(),
+  llm: z.object({
+    provider: z.enum(['anthropic', 'ollama', 'mock']),
+    ok: z.boolean(),
+  }),
+  version: z.string().optional(),
+});
+export type HealthResponse = z.infer<typeof HealthResponse>;

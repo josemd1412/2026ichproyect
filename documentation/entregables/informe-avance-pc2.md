@@ -212,13 +212,13 @@ Prioridad según MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | ID | Requerimiento | Prioridad |
 | :--- | :--- | :--- |
 | RF-01 | El sistema debe permitir iniciar sesión con un PIN numérico de 4 dígitos o con el escaneo de un código QR del fotocheck, y asignar el rol (operario, supervisor, HSE o administrador). | M |
-| RF-02 | El sistema debe mantener un perfil de usuario con nombre, rol, área, zona habitual, turno, preferencias de voz (velocidad y volumen) y tema visual. | M |
+| RF-02 | El sistema debe mantener un perfil de usuario con nombre, rol, área, zona habitual, turno, preferencias de voz (velocidad y volumen), **modo silencio** (solo pantalla y vibración) y tema visual. | M |
 | RF-03 | El sistema debe iniciar la captura de voz al mantener presionado el botón principal (*push-to-talk*) o el botón físico de volumen, y al decir la palabra de activación opcional "Safe, reporto". | M |
 | RF-04 | El sistema debe transcribir el audio a texto en español y mostrar la transcripción en tiempo real. | M |
 | RF-05 | El sistema debe estructurar la transcripción con un LLM en los campos: tipo de riesgo, zona, ubicación específica, descripción, personas afectadas y equipo involucrado. | M |
 | RF-06 | El sistema debe clasificar la severidad en tres niveles (verde = bajo, ámbar = medio, rojo = alto o emergencia) y mostrarla como semáforo a pantalla completa con color, forma y texto. | M |
-| RF-07 | El sistema debe sugerir el protocolo o las acciones inmediatas correspondientes al tipo de riesgo, a partir de un catálogo de protocolos de la empresa. | M |
-| RF-08 | El sistema debe leer en voz alta (TTS) un resumen del reporte y pedir confirmación ("sí / enviar" o "corregir / cancelar"), con vibración distinta para cada estado. | M |
+| RF-07 | El sistema debe sugerir el protocolo o las acciones inmediatas correspondientes al tipo de riesgo, a partir de un catálogo de protocolos de la empresa. El protocolo se **recupera** del catálogo (no lo genera el LLM) y la respuesta **cita su identificador** (por ejemplo, "según el protocolo P-DER-01"). | M |
+| RF-08 | El sistema debe leer en voz alta (TTS) un resumen del reporte y aplicar una **confirmación según el riesgo**: *implícita* para reportes verdes con confianza ≥ 0.8 ("Listo, lo envío", con deshacer de 10 s) y *explícita* para reportes ámbar o rojos, o con confianza baja ("¿Lo envío?", que acepta "sí / enviar" o "corregir / cancelar"). Cada estado tiene una vibración distinta. | M |
 | RF-09 | El sistema debe permitir corregir un campo por voz ("la zona es 4") sin repetir todo el reporte. | S |
 | RF-10 | El sistema debe ofrecer un modo emergencia, activado con la palabra "emergencia" o manteniendo presionado el botón 2 s, que envía la alerta roja sin confirmación previa e indica instrucciones de autoprotección. | M |
 | RF-11 | El sistema debe enviar en tiempo real la alerta a los supervisores de la sala (zona + turno) y, si es roja, también a la brigada de emergencia. | M |
@@ -229,7 +229,7 @@ Prioridad según MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | RF-16 | El sistema debe actualizar continuamente el perfil: vocabulario técnico frecuente del área, correcciones habituales, velocidad de habla, horario de mayor uso y preferencias de respuesta. | M |
 | RF-17 | El sistema debe registrar el estado emocional declarado ("estoy nervioso") o inferido (palabras de estrés, repeticiones) y adaptar el tono, la longitud y la velocidad de las respuestas del asistente. | S |
 | RF-18 | El sistema debe dar reconocimiento positivo: agradecimiento personalizado, racha de reportes, insignias de cultura de seguridad y reconocimiento del supervisor (botón "Reconocer"). | M |
-| RF-19 | El sistema debe brindar ayuda contextual por voz ("ayuda", "¿qué puedo decir?") y en pantalla, según la pantalla y el estado actual. | M |
+| RF-19 | El sistema debe brindar ayuda contextual por voz ("ayuda", "¿qué puedo decir?") y en pantalla, según la pantalla y el estado actual. Tras 2 fallos seguidos o si detecta frustración, ofrece **derivar al supervisor** ("¿Quieres que avise a tu supervisor?"). | M |
 | RF-20 | El sistema debe guardar los reportes en una cola local cuando no hay conexión y sincronizarlos automáticamente al recuperarla, indicando el estado "pendiente de envío". | S |
 | RF-21 | El sistema debe incluir un generador y un conjunto de datos simulados (usuarios, zonas, turnos, protocolos y al menos 60 reportes) para la demostración. | M |
 | RF-22 | El operario debe poder adjuntar opcionalmente una foto al reporte. | C |
@@ -238,6 +238,7 @@ Prioridad según MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | RF-25 | El operario debe poder cancelar un reporte enviado durante 10 s ("deshacer"). | S |
 | RF-26 | El ingeniero HSE debe poder administrar el catálogo de protocolos y el vocabulario técnico por área. | C |
 | RF-27 | El operario debe poder enviar un reporte en modo anónimo para el resto de la sala (visible solo para HSE). | C |
+| RF-28 | El sistema debe permitir **interrumpir al asistente** (*barge-in*): si el operario presiona el botón de hablar o dice un comando mientras el TTS está hablando, el TTS se detiene de inmediato y se abre el micrófono. | M |
 
 ### 4.3 Requerimientos no funcionales (RNF)
 
@@ -247,11 +248,11 @@ Prioridad según MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | RNF-02 | Accesibilidad | La información no debe transmitirse solo por color ni solo por sonido. | Cada estado tiene color + forma + texto + patrón de vibración. Cumple WCAG 2.2 nivel AA en todas las pantallas. |
 | RNF-03 | Accesibilidad / percepción | Alto contraste y legibilidad. | Contraste ≥ 7:1 en la pantalla del operario y texto de estado ≥ 32 pt. Tres temas: oscuro (por defecto), claro y sol directo. |
 | RNF-04 | Robustez | Reconocimiento de voz en ambientes ruidosos. | WER ≤ 15 % con ruido de fondo de 85 dB y *push-to-talk*. |
-| RNF-05 | Rendimiento | Latencia del ciclo voz → semáforo. | ≤ 4 s (p90) desde que se suelta el botón hasta que se muestra la severidad. Alerta al supervisor ≤ 2 s tras confirmar. |
+| RNF-05 | Rendimiento | Latencia del ciclo voz → semáforo. | Retroalimentación local ≤ 300 ms. **Primera respuesta audible** (*backchannel*, "Entendido…") ≤ 700 ms tras soltar el botón. Severidad en pantalla ≤ 4 s (p90). Alerta al supervisor ≤ 2 s tras confirmar. |
 | RNF-06 | Disponibilidad | Funcionamiento sin conexión. | La app abre offline, encola los reportes y aplica una clasificación por reglas locales cuando no hay LLM. |
 | RNF-07 | Seguridad | Comunicación cifrada y control de acceso por roles. | HTTPS obligatorio (también lo exige el micrófono en una PWA), JWT con expiración y verificación de rol en cada endpoint. |
 | RNF-08 | Trazabilidad | Historial auditable. | Cada cambio de estado guarda el usuario y la marca de tiempo. Los reportes no se borran, solo se cierran o anulan. |
-| RNF-09 | Privacidad | Minimizar datos sensibles. | El audio no se almacena por defecto, solo la transcripción. Hay consentimiento informado al primer uso y los datos emocionales solo se usan para adaptar el tono. |
+| RNF-09 | Privacidad | Minimizar datos sensibles y cumplir la **Ley N.° 29733** (Protección de Datos Personales, Perú). | El audio no se almacena por defecto, solo la transcripción. Consentimiento informado y granular en el primer uso. Indicador visible siempre que el micrófono está activo. *Opt-out* de la adaptación emocional y borrado del vocabulario y las emociones registradas. Registros (*logs*) anonimizados. Los datos emocionales solo se usan para adaptar el tono. |
 | RNF-10 | Diseño emocional | Tono del asistente no punitivo, claro y calmado. | Sin palabras como "error", "inválido" o "fatal" en mayúsculas (pautas de Shneiderman). Revisión del *microcopy* con lista de verificación. |
 | RNF-11 | Transparencia IA | El usuario sabe que la clasificación la hace una IA y que un humano la valida. | Etiqueta "Sugerido por IA" visible. El supervisor puede modificar la severidad (*human-in-the-loop*). |
 | RNF-12 | Idioma | Español peruano coloquial y técnico. | Diccionario de ≥ 100 términos de minería y construcción en los datos simulados. |
@@ -260,7 +261,9 @@ Prioridad según MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | RNF-15 | Escalabilidad (demo) | Soporte multiusuario concurrente. | ≥ 50 usuarios conectados en ≥ 5 salas sin degradar la latencia de RNF-05. |
 | RNF-16 | Consumo | Uso moderado de la batería. | El micrófono solo se activa con *push-to-talk*. Sin escucha continua salvo que el usuario active la palabra de activación. |
 | RNF-17 | Documentación y licencia | Repositorio entregable. | README, guía de instalación, diagrama C4, datos simulados y archivo LICENSE (MIT). |
-| RNF-18 | Fiabilidad de la IA | Evitar alucinaciones en la clasificación. | El LLM responde en JSON validado contra un esquema. Si la confianza es baja o el JSON es inválido, se pide una aclaración al usuario. Los protocolos salen solo del catálogo, nunca son inventados. |
+| RNF-18 | Fiabilidad de la IA | Evitar alucinaciones en la clasificación. | El LLM responde en JSON validado contra un esquema. Si la confianza es baja o el JSON es inválido, se pide una aclaración al usuario. Los protocolos salen solo del catálogo, nunca son inventados. El triage usa temperatura 0 (o semilla fija) para respuestas consistentes. |
+| RNF-19 | Observabilidad conversacional | Registrar los fallos de la conversación por etapa para poder evaluarlos y mejorarlos. | Cada interacción registra, de forma anonimizada: etapa del fallo (ASR, comprensión/LLM, lógica de negocio), turnos por diálogo, latencias por etapa y confianza. Disponible para el equipo y el ingeniero HSE. |
+| RNF-20 | Equidad del reconocimiento de voz | Evitar que el ASR funcione peor según el acento o el género. | Auditoría con hablantes de al menos 3 acentos peruanos (costa, sierra, selva) y ambos géneros: la diferencia de WER entre grupos es ≤ 5 puntos porcentuales. |
 
 ---
 
@@ -275,7 +278,7 @@ Las historias completas, con criterios de aceptación en formato *Dado / Cuando 
 | HU-03 | Operario | Que el sistema entienda y ordene mi reporte | M | RF-05, RNF-18 |
 | HU-04 | Operario | Ver un semáforo gigante con la severidad | M | RF-06, RNF-02, RNF-03 |
 | HU-05 | Operario | Recibir el protocolo a seguir | M | RF-07, RNF-18 |
-| HU-06 | Operario | Escuchar el resumen y confirmar o corregir por voz | M | RF-08, RF-09 |
+| HU-06 | Operario | Escuchar el resumen y confirmar o corregir por voz | M | RF-08, RF-09, RF-28 |
 | HU-07 | Operario | Reportar una emergencia con una sola palabra | M | RF-10, RF-11, RNF-05 |
 | HU-08 | Operario | Deshacer un envío equivocado | S | RF-25 |
 | HU-09 | Operario | Saber qué pasó con mi reporte | S | RF-12, RF-15 |
@@ -295,6 +298,7 @@ Las historias completas, con criterios de aceptación en formato *Dado / Cuando 
 | HU-23 | Operario | Reportar de forma anónima | C | RF-27, RNF-09 |
 | HU-24 | Operario | Personalizar voz y tema | M | RF-02, RNF-03 |
 | HU-25 | Operario | Adjuntar foto | C | RF-22 |
+| HU-26 | Equipo / evaluador | Analizar los fallos de la conversación por etapa | S | RNF-19, RNF-20 |
 
 ---
 
@@ -305,13 +309,13 @@ Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (in
 | ID Req | Descripción del Requerimiento | Tipo (FR/NFR) | Prioridad | Historia(s) de Usuario que lo cubre(n) | ID HU | Estado | Evidencia / Criterio de Aceptación |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | RF-01 | Inicio de sesión con PIN o QR y rol | FR | Alta (M) | Iniciar turno y unirme a mi sala | HU-01 | Diseñado | Con PIN válido, ingresa en ≤ 10 s. Tras 3 PIN fallidos, se ofrece QR. Pantalla P01. |
-| RF-02 | Perfil de usuario persistente | FR | Alta (M) | Personalizar voz y tema | HU-24 | Diseñado | Las preferencias persisten tras cerrar la app. Pantalla P09. |
+| RF-02 | Perfil de usuario persistente | FR | Alta (M) | Personalizar voz y tema | HU-24 | Diseñado | Las preferencias (incluido el modo silencio) persisten tras cerrar la app. Pantalla P09. |
 | RF-03 | Captura de voz *push-to-talk* / palabra de activación | FR | Alta (M) | Reportar hablando | HU-02 | Diseñado | Al mantener presionado, el borde pulsa y se oye un "bip". Al soltar, se detiene. Pantalla P02→P03. |
 | RF-04 | Transcripción STT en español | FR | Alta (M) | Reportar hablando | HU-02 | Diseñado | La transcripción aparece en vivo y el WER ≤ 15 % en la prueba con ruido. |
 | RF-05 | Estructuración del reporte con LLM | FR | Alta (M) | Que el sistema entienda mi reporte | HU-03 | Especificado | JSON válido con tipo, zona y descripción. Si falta la zona, el asistente la pregunta. |
 | RF-06 | Clasificación de severidad en semáforo | FR | Alta (M) | Ver semáforo gigante | HU-04 | Diseñado | Color + forma + texto a pantalla completa. Coincidencia ≥ 80 % con el experto HSE en los datos simulados. Pantalla P04. |
-| RF-07 | Sugerencia de protocolo | FR | Alta (M) | Recibir el protocolo | HU-05 | Diseñado | El protocolo pertenece al catálogo. Se leen como máximo 3 pasos. Pantalla P04. |
-| RF-08 | Resumen TTS y confirmación | FR | Alta (M) | Confirmar o corregir por voz | HU-06 | Diseñado | Lee el resumen y acepta "sí / enviar / corregir / cancelar". Vibración diferente para cada estado. |
+| RF-07 | Sugerencia de protocolo | FR | Alta (M) | Recibir el protocolo | HU-05 | Diseñado | El protocolo pertenece al catálogo y la respuesta cita su identificador. Se leen como máximo 3 pasos. Pantalla P04. |
+| RF-08 | Resumen TTS y confirmación | FR | Alta (M) | Confirmar o corregir por voz | HU-06 | Diseñado | Verde con confianza ≥ 0.8 → confirmación implícita con deshacer. Ámbar, rojo o confianza baja → confirmación explícita ("sí / enviar / corregir / cancelar"). Vibración diferente para cada estado. |
 | RF-09 | Corrección de campos por voz | FR | Media (S) | Confirmar o corregir por voz | HU-06 | Especificado | "La zona es 4" actualiza solo la zona y vuelve a leer el resumen. |
 | RF-10 | Modo emergencia | FR | Alta (M) | Reportar emergencia con una palabra | HU-07 | Diseñado | "Emergencia" o mantener presionado 2 s envía la alerta roja sin confirmación. Pantalla P06. |
 | RF-11 | Alerta en tiempo real a la sala y la brigada | FR | Alta (M) | Reportar emergencia; recibir alertas | HU-07, HU-15 | Diseñado | El supervisor recibe la alerta en ≤ 2 s con sonido y vibración. Pantalla S02. |
@@ -322,7 +326,7 @@ Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (in
 | RF-16 | Personalización continua (vocabulario, ritmo, correcciones) | FR | Alta (M) | Que aprenda mi vocabulario; administrar vocabulario | HU-11, HU-20 | Especificado | Después de 2 correcciones del mismo término, se agrega al vocabulario personal y no vuelve a fallar en la prueba. |
 | RF-17 | Emoción declarada o inferida y adaptación del tono | FR | Media (S) | Que se adapte a cómo me siento | HU-12 | Especificado | "Estoy nervioso" → respuestas más cortas, voz más lenta y mensaje de calma. Se registra en el perfil. |
 | RF-18 | Reconocimiento positivo | FR | Alta (M) | Recibir reconocimiento; reconocer a operario | HU-13, HU-18 | Diseñado | Tras confirmar, mensaje personalizado y racha. Insignia al 5.º reporte. Pantalla P05. |
-| RF-19 | Ayuda contextual | FR | Alta (M) | Pedir ayuda por voz | HU-14 | Diseñado | "Ayuda" lee 3 ejemplos según la pantalla actual. Pantalla P08. |
+| RF-19 | Ayuda contextual | FR | Alta (M) | Pedir ayuda por voz | HU-14 | Diseñado | "Ayuda" lee 3 ejemplos según la pantalla actual. Tras 2 fallos ofrece avisar al supervisor. Pantalla P08. |
 | RF-20 | Cola offline y sincronización | FR | Media (S) | Reportar sin señal | HU-10 | Especificado | Sin red, muestra "Pendiente de envío" y sincroniza en ≤ 10 s tras reconectar. |
 | RF-21 | Datos simulados | FR | Alta (M) | Cargar datos simulados | HU-22 | Pendiente | `npm run seed` carga ≥ 60 reportes, 3 zonas, 2 turnos y 10 usuarios. |
 | RF-22 | Adjuntar foto | FR | Baja (C) | Adjuntar foto | HU-25 | Pendiente | Botón de cámara opcional después de confirmar. |
@@ -331,15 +335,16 @@ Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (in
 | RF-25 | Deshacer envío (10 s) | FR | Media (S) | Deshacer envío | HU-08 | Diseñado | El botón y el comando "cancelar" están activos 10 s. La alerta se retira del supervisor. |
 | RF-26 | Administrar protocolos y vocabulario | FR | Baja (C) | Administrar protocolos | HU-20 | Pendiente | CRUD de protocolos por tipo de riesgo. |
 | RF-27 | Reporte anónimo | FR | Baja (C) | Reportar anónimamente | HU-23 | Especificado | La sala ve "Operario anónimo" y solo HSE ve la identidad. |
+| RF-28 | Interrumpir al asistente (*barge-in*) | FR | Alta (M) | Confirmar o corregir por voz | HU-06 | Especificado | Al presionar el botón mientras habla el TTS, el audio se detiene en ≤ 200 ms y se abre el micrófono. |
 | RNF-01 | Uso con guantes (objetivos ≥ 20 mm) | NFR | Alta | Reportar hablando | HU-02 | Diseñado | Medición sobre el prototipo: todos los objetivos del operario ≥ 20 mm, separados ≥ 8 mm. Ningún flujo exige gestos finos. |
 | RNF-02 | No solo color ni solo sonido | NFR | Alta | Ver semáforo gigante | HU-04 | Diseñado | Revisión: cada estado tiene 4 canales (color, forma, texto, vibración). Simulación de daltonismo aprobada. |
 | RNF-03 | Contraste ≥ 7:1, texto ≥ 32 pt, temas | NFR | Alta | Ver semáforo; personalizar tema | HU-04, HU-24 | Diseñado | Verificador de contraste WCAG sobre la paleta de los 3 temas. |
 | RNF-04 | WER ≤ 15 % con ruido de 85 dB | NFR | Alta | Reportar hablando | HU-02 | Pendiente | Prueba con 30 frases grabadas sobre ruido de maquinaria. |
-| RNF-05 | Latencia ≤ 4 s y alerta ≤ 2 s | NFR | Alta | Reportar emergencia; recibir alertas | HU-07, HU-15 | Pendiente | Medición p90 en la demo con 50 clientes simulados. |
+| RNF-05 | Latencia: local ≤ 300 ms, primer audio ≤ 700 ms, severidad ≤ 4 s, alerta ≤ 2 s | NFR | Alta | Reportar hablando; reportar emergencia; recibir alertas | HU-02, HU-07, HU-15 | Pendiente | Medición p90 por etapa (telemetría RNF-19) en la demo con 50 clientes simulados. |
 | RNF-06 | Funcionamiento offline | NFR | Media | Reportar sin señal | HU-10 | Pendiente | Prueba en modo avión. |
 | RNF-07 | HTTPS, JWT y roles | NFR | Alta | Iniciar turno | HU-01 | Especificado | Un endpoint sin token responde 401 y uno con rol incorrecto, 403. |
 | RNF-08 | Historial auditable | NFR | Alta | Confirmar, asignar y cerrar | HU-16 | Especificado | La tabla `report_events` registra cada transición. |
-| RNF-09 | Privacidad (sin audio guardado, consentimiento) | NFR | Alta | Reportar anónimamente; iniciar turno | HU-23, HU-01 | Diseñado | Pantalla de consentimiento en el primer uso. No hay audio en la base de datos. |
+| RNF-09 | Privacidad y Ley N.° 29733 | NFR | Alta | Reportar anónimamente; iniciar turno; que se adapte a cómo me siento | HU-23, HU-01, HU-12 | Diseñado | Consentimiento granular en el primer uso. No hay audio en la base de datos. Indicador de micrófono activo. *Opt-out* y borrado probados. *Logs* sin datos personales. |
 | RNF-10 | Tono no punitivo (Shneiderman) | NFR | Alta | Adaptación emocional; reconocimiento | HU-12, HU-13 | Diseñado | Revisión del catálogo de mensajes con la lista de verificación del curso. |
 | RNF-11 | Transparencia IA y *human-in-the-loop* | NFR | Alta | Confirmar, asignar y cerrar | HU-16 | Diseñado | Etiqueta "Sugerido por IA" y el supervisor puede cambiar la severidad. |
 | RNF-12 | Español peruano y vocabulario técnico | NFR | Media | Que aprenda mi vocabulario | HU-11 | Especificado | Diccionario con ≥ 100 términos en los datos simulados. |
@@ -348,7 +353,9 @@ Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (in
 | RNF-15 | ≥ 50 usuarios en ≥ 5 salas | NFR | Media | Recibir alertas | HU-15 | Pendiente | Script de carga con clientes Socket.IO simulados. |
 | RNF-16 | Uso moderado de la batería | NFR | Media | Reportar hablando | HU-02 | Especificado | Micrófono inactivo fuera de *push-to-talk*. |
 | RNF-17 | Repositorio documentado y con licencia | NFR | Alta | Cargar datos simulados | HU-22 | Especificado | README, C4, guía de instalación y LICENSE MIT presentes. |
-| RNF-18 | Salida del LLM validada (anti-alucinación) | NFR | Alta | Que entienda mi reporte; recibir protocolo | HU-03, HU-05 | Especificado | JSON validado con esquema. Si no es válido, se reintenta una vez y luego se usa el clasificador por reglas. |
+| RNF-18 | Salida del LLM validada (anti-alucinación) | NFR | Alta | Que entienda mi reporte; recibir protocolo | HU-03, HU-05 | Especificado | JSON validado con esquema. Si no es válido, se reintenta una vez y luego se usa el clasificador por reglas. Temperatura 0 en el triage. |
+| RNF-19 | Observabilidad conversacional por etapa | NFR | Media | Analizar los fallos de la conversación | HU-26 | Especificado | Cada fallo queda registrado con su etapa (ASR / LLM / lógica), turnos y latencias, sin datos personales. |
+| RNF-20 | Equidad del ASR por acento y género | NFR | Media | Analizar los fallos de la conversación; reportar hablando | HU-26, HU-02 | Pendiente | Diferencia de WER entre grupos ≤ 5 p.p. en la auditoría de sesgo. |
 
 ---
 
@@ -385,8 +392,12 @@ Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (in
 | **Satisfacción** | Puntaje SUS (System Usability Scale) | ≥ 75 | Cuestionario post-prueba |
 | **Utilidad** | Operarios que dicen que preferirían usarlo antes que el papel o WhatsApp | ≥ 70 % | Entrevista post-prueba |
 | **Accesibilidad** | Tareas completadas en las 4 condiciones priorizadas de §2.3: con guantes, con TTS silenciado (hipoacusia), con simulación de baja visión (lentes empañados / sol directo) y con simulación de daltonismo | 100 % | Prueba con condiciones simuladas |
+| **Eficiencia conversacional** (Lecciones 10–11) | Turnos por diálogo en un reporte normal | ≤ 3 turnos (hablar → confirmar → listo) | Telemetría (RNF-19) |
+| **Éxito conversacional** | Reportes terminados sin abandonar ni pedir ayuda humana | ≥ 85 % | Telemetría + prueba de usabilidad |
+| **Carga cognitiva** (Lección 13) | Índice NASA-TLX tras la prueba | ≤ 40 / 100 | Cuestionario NASA-TLX |
+| **Latencia percibida** | Tiempo hasta la primera respuesta audible | ≤ 700 ms | Telemetría (RNF-05) |
 
-### 8.2 Principios de diseño aplicados (Lecciones 1, 2 y 3)
+### 8.2 Principios de diseño aplicados (Lecciones 1, 2, 3, 4, 10 y 11)
 
 | Principio | Aplicación concreta |
 | :--- | :--- |
@@ -401,6 +412,13 @@ Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (in
 | **Gestalt (proximidad, similitud)** | En el dashboard, las alertas se agrupan por zona y tienen el mismo tratamiento visual según la severidad. |
 | **Atención dividida** | Jerarquía visual fuerte en el dashboard: rojo arriba y con animación breve, y el resto estático. |
 | **Patrones de IA conversacional (Lección 4)** | Respuesta jerárquica (primero lo esencial y luego el detalle si se pide), *backchannel* ("Entendido…"), aviso de que es una IA y reparación de fallas ("No entendí la zona, ¿me la repites?"). |
+| **Confirmaciones según riesgo (Lecciones 10–11)** | Implícita para verde con confianza alta; explícita para ámbar, rojo o confianza baja (RF-08). La emergencia es la excepción: no se confirma, porque la velocidad pesa más que el error (con "falsa alarma" posterior). |
+| **Revelación progresiva** | El protocolo se lee en ≤ 3 pasos; "más detalles" amplía. La ayuda ofrece 3 ejemplos, no la lista completa de comandos. |
+| ***Barge-in*** | El operario puede interrumpir al asistente en cualquier momento (RF-28). |
+| **Prevención de errores > corrección** | *Defaults* inteligentes (zona habitual del perfil), clarificación proactiva con opciones cerradas ("¿Zona 3 o 4?") y corrección por campo. |
+| **Personalidad coherente** | Personalidad y tono definidos en la [guía de voz](../desing/guia-de-voz.md) (modelos OCEAN y de ecualización) con variedad conversacional. |
+| **Arquitectura híbrida y RAG** | Comandos críticos ("emergencia", "cancelar", "sí") por reglas deterministas; el lenguaje libre va al LLM. Los protocolos se recuperan del catálogo y se citan (RF-07). |
+| **Supervisión humana (marco de Wharton)** | Situación 2, "IA con supervisión humana": la IA clasifica y el supervisor valida o corrige la severidad (RNF-11). |
 
 ### 8.3 Objetivos de experiencia de usuario y diseño emocional (Norman, Lección 5)
 
@@ -655,9 +673,15 @@ gantt
     Capa LLM (adaptadores + esquemas)         :         c4, after c1, 7d
     Personalización y diseño emocional        :         c5, after c4, 6d
     Datos simulados y dashboard               :         c6, after c3, 5d
+    Telemetría conversacional                 :         c8, after c3, 3d
+
+    section PC3 (avance 80 %)
+    Evaluación formativa (heurística + axe)   :         p1, after c2, 2d
+    Informe PC3, capturas y video             :         p2, after c5, 2d
+    Entrega PC3                               :milestone, m3, after p2, 0d
 
     section 4. Evaluación
-    Pruebas de usabilidad (materiales)        :         e1, after c6, 5d
+    Pruebas de usabilidad (plan DECIDE)       :         e1, after c6, 5d
     Iteración de mejoras                      :         e2, after e1, 5d
     Documentación final, README, C4, LICENSE  :         e3, after e2, 3d
     Entrega final                             :milestone, m2, after e3, 0d

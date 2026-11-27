@@ -70,11 +70,11 @@ flowchart LR
 | Campo | Detalle |
 | :--- | :--- |
 | Actores | Operario (principal); Servicio STT/TTS, Servicio LLM, Supervisor (receptor) |
-| HU / RF | HU-02 a HU-06, HU-13 / RF-03 a RF-08, RF-11, RF-16, RF-18 |
+| HU / RF | HU-02 a HU-06, HU-13 / RF-03 a RF-08, RF-11, RF-16, RF-18, RF-28 |
 | Precondiciones | CU-01 completado. Permiso de micrófono concedido. |
 | Disparador | El operario mantiene presionado el botón principal o el botón de volumen. |
-| Flujo principal | 1. El sistema abre el micrófono y da retroalimentación (bip, vibración y borde pulsante). 2. El operario describe el riesgo. 3. El sistema transcribe en vivo. 4. El operario suelta el botón y el sistema cierra el micrófono. 5. El sistema envía al backend la transcripción + perfil (vocabulario, zona y emoción). 6. El backend solicita al LLM el JSON estructurado y lo valida con el esquema. 7. El backend asocia el protocolo del catálogo. 8. El sistema muestra el semáforo (P04) y el TTS lee el resumen. 9. El operario dice "sí". 10. El sistema guarda el reporte, emite `report:new` a la sala y muestra P05 con reconocimiento y "Deshacer (10 s)". 11. Se ejecuta CU-12 (actualizar perfil). |
-| Flujos alternos | **4a.** Audio < 1 s → indicación "Mantén presionado mientras hablas"; fin. **6a.** Falta la zona → P04b pregunta la zona; continúa en 7. **6b.** JSON inválido → reintento; si vuelve a fallar, clasificador por reglas con "clasificación provisional". **6c.** El LLM detecta emergencia → CU-04. **9a.** "Corregir…" → CU-03. **9b.** "Cancelar" → se descarta y vuelve a P02. **9c.** Sin respuesta 15 s → repregunta y luego queda como borrador. **10a.** Sin conexión → CU-13. **10b.** "Deshacer" < 10 s → se anula y se retira del dashboard. |
+| Flujo principal | 1. El sistema abre el micrófono y da retroalimentación (bip, vibración y borde pulsante). 2. El operario describe el riesgo. 3. El sistema transcribe en vivo. 4. El operario suelta el botón y el sistema cierra el micrófono. 5. El sistema envía al backend la transcripción + perfil (vocabulario, zona y emoción). 6. El backend solicita al LLM el JSON estructurado y lo valida con el esquema. 7. El backend asocia el protocolo del catálogo. 8. El sistema muestra el semáforo (P04) y el TTS lee el resumen con **confirmación explícita** ("¿Lo envío?") porque el reporte es ámbar o rojo o la confianza es < 0.8. 9. El operario dice "sí". 10. El sistema guarda el reporte, emite `report:new` a la sala y muestra P05 con reconocimiento y "Deshacer (10 s)". 11. Se ejecuta CU-12 (actualizar perfil). |
+| Flujos alternos | **4a.** Audio < 1 s → indicación "Mantén presionado mientras hablas"; fin. **6a.** Falta la zona → P04b pregunta la zona; continúa en 7. **6b.** JSON inválido → reintento; si vuelve a fallar, clasificador por reglas con "clasificación provisional". **6c.** El LLM detecta emergencia → CU-04. **9a.** "Corregir…" → CU-03. **9b.** "Cancelar" → se descarta y vuelve a P02. **9c.** Sin respuesta 15 s → repregunta y luego queda como borrador. **10a.** Sin conexión → CU-13. **10b.** "Deshacer" < 10 s → se anula y se retira del dashboard. **8a.** Reporte verde con confianza ≥ 0.8 → **confirmación implícita** ("Listo, lo envío"): se salta al paso 10 con "Deshacer (10 s)". **8b.** El operario presiona el botón mientras habla el TTS (*barge-in*) → el TTS se detiene y se vuelve al paso 1 con el contexto del reporte actual. |
 | Postcondiciones | Reporte persistido en estado `ENVIADO`, alerta en la sala y perfil actualizado. |
 | Reglas de negocio | Severidad: rojo = riesgo inminente para la vida o una emergencia; ámbar = riesgo que puede causar lesión si no se actúa en el turno; verde = condición menor u observación. El protocolo siempre sale del catálogo. |
 
@@ -113,7 +113,7 @@ flowchart LR
 | Actores | Operario |
 | HU / RF | HU-14 / RF-19 |
 | Flujo principal | 1. El operario dice "ayuda" o toca "?". 2. El sistema identifica la pantalla y el estado actual. 3. Lee 3 ejemplos de comandos para ese contexto. 4. Muestra P08 con la cuadrícula de tarjetas de riesgo. |
-| Flujos alternos | **1a.** 2 comandos no entendidos seguidos → el sistema inicia la ayuda automáticamente. **4a.** El operario elige una tarjeta → CU-02 desde el paso 6 con el tipo preseleccionado. |
+| Flujos alternos | **1a.** 2 comandos no entendidos seguidos → el sistema inicia la ayuda automáticamente. **4a.** El operario elige una tarjeta → CU-02 desde el paso 6 con el tipo preseleccionado. **4b.** Vuelve a fallar tras la ayuda o se detecta frustración → el sistema ofrece avisar al supervisor; si el operario acepta, se envía el aviso a la sala (derivación a una persona). |
 
 ## CU-07 – Gestionar alerta (supervisor)
 | Campo | Detalle |

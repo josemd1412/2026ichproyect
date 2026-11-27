@@ -4,6 +4,7 @@ Grafo acíclico dirigido construido a partir de [`roadmap.md`](roadmap.md). Cada
 
 - Los nodos sin dependencias pendientes se pueden asignar **en paralelo** a distintos agentes.
 - Cuando un agente termina su nodo y cumple el criterio de bandera verde (§4), el orquestador lo marca 🟢 en la tabla de estado (§5) y lanza los nodos que quedaron desbloqueados.
+- La compuerta **G3** marca el **80 % para la PC3** (interfaz celular completa); de ella salen los entregables de la PC3 ([`labpc3.md`](entregables/labpc3.md)).
 
 **Leyenda de ejecutores:** 🤖 = lo puede hacer un agente · 👤 = requiere personas (entrevistas, Figma, video, entrega) · 🤝 = mixto (un agente prepara y una persona ejecuta o valida) · 🏁 = compuerta o hito (no tiene trabajo, solo espera a sus dependencias).
 
@@ -59,6 +60,7 @@ flowchart LR
         BE10["BE10 🤖 Reconocimiento"]
         BE11["BE11 🤖 Analytics + CSV"]
         BE12["BE12 🤖 Seed completo<br/>+ simulate"]
+        BE13["BE13 🤖 Telemetría<br/>conversacional"]
     end
 
     %% ---------- Fase 3: Frontend ----------
@@ -86,6 +88,7 @@ flowchart LR
     BE8 --> BE10
     BE7 --> BE11
     BE8 & BE5 --> BE12
+    BE7 --> BE13
 
     B2 & B5 --> FE1
     B5 & BE1 --> FE2
@@ -97,9 +100,26 @@ flowchart LR
     FE4 --> FE8
     FE8 & BE11 --> FE9
 
+    subgraph FPC3["Entrega PC3 – avance 80 %"]
+        EVF["EVF 🤝 Evaluación formativa<br/>heurística + axe-core"]
+        G3{{"🏁 G3 80 %: celular completo"}}
+        PQ1["PQ1 🤖 Capturas 360 px<br/>+ enlaces al código"]
+        PQ2["PQ2 🤝 Informe PC3"]
+        PQ3["PQ3 👤 Video 3 min c/u"]
+        PQ4["PQ4 👤 mi-aporte.doc"]
+        M3{{"🏁 M3 Entrega PC3"}}
+        EVF --> G3
+        G3 --> PQ1
+        PQ1 --> PQ2
+        PQ2 --> PQ4
+        G3 --> PQ3
+        PQ2 & PQ3 & PQ4 --> M3
+    end
+    FE3 & FE4 --> EVF
+    FE4 & FE5 & FE6 & FE7 & BE12 & BE13 --> G3
+
     G2{{"🏁 G2 MVP (todas las Must)"}}
-    G1 --> G2
-    FE5 & FE6 & FE7 & FE9 & BE12 --> G2
+    G1 & G3 & FE9 --> G2
 
     subgraph OPT["Opcionales (Could) – no bloquean G2"]
         OP1["OP1 🤖 H02 protocolos<br/>y vocabulario"]
@@ -144,9 +164,9 @@ flowchart LR
     classDef mixed fill:#c7d2fe,stroke:#4338ca,color:#000
     classDef gate fill:#1f2937,stroke:#000,color:#fff
     classDef opt fill:#e5e7eb,stroke:#6b7280,color:#000,stroke-dasharray: 4 3
-    class PC1,PC3,PC4,PC5,PC7,PC8,PC9,EV3,EN5 human
-    class PC2,EV2,EV4,IT2 mixed
-    class M1,G1,G2,M2 gate
+    class PC1,PC3,PC4,PC5,PC7,PC8,PC9,EV3,EN5,PQ3,PQ4 human
+    class PC2,EV2,EV4,IT2,EVF,PQ2 mixed
+    class M1,G1,G2,G3,M2,M3 gate
     class OP1,OP2,OP3 opt
 ```
 
@@ -167,7 +187,7 @@ Cada ola contiene los nodos cuyas dependencias ya tienen 🟢 cuando terminó la
 | 1-C | PC8, PC9 | personas |
 | 1-D | 🏁 M1 | — |
 
-**Fases 2 y 3** (construcción, aquí rinde el paralelismo de agentes):
+**Fases 2 y 3 + PC3** (construcción, aquí rinde el paralelismo de agentes):
 
 | Ola | Nodos en paralelo | Máx. agentes |
 | :---: | :--- | :---: |
@@ -176,11 +196,14 @@ Cada ola contiene los nodos cuyas dependencias ya tienen 🟢 cuando terminó la
 | W2 | BE1, BE3, BE4, BE5, FE1 · 🏁 G1 | 5 |
 | W3 | BE2, BE6, FE2 | 3 |
 | W4 | BE7 | 1 ⚠️ cuello de botella |
-| W5 | BE8, BE9, BE11, FE3 | 4 |
+| W5 | BE8, BE9, BE11, BE13, FE3 | 5 |
 | W6 | BE10, BE12, FE4, FE5, FE6 · OP3 | 5 (+1 opc.) |
-| W7 | FE7, FE8 · OP2 | 2 (+1 opc.) |
-| W8 | FE9 | 1 |
-| W9 | 🏁 G2 · OP1 | — (+1 opc.) |
+| W7 | FE7, FE8, EVF 🤝 · OP2 | 3 (+1 opc.) |
+| W8 | FE9 · 🏁 **G3 (80 %, PC3)** | 1 |
+| W9 | PQ1, PQ3 👤 · 🏁 G2 · OP1 | 1 + personas (+1 opc.) |
+| W10 | PQ2 🤝 (en paralelo con EV1–EV4) | 1 |
+| W11 | PQ4 👤 | personas |
+| W12 | 🏁 **M3 Entrega PC3** | — |
 
 **Fases 4 a 6:**
 
@@ -193,14 +216,19 @@ Cada ola contiene los nodos cuyas dependencias ya tienen 🟢 cuando terminó la
 | E5 | EN1, EN2, EN3, EN4 | 4 |
 | E6 | EN5 → 🏁 M2 | personas |
 
-### Camino crítico
+### Caminos críticos
 
-El camino más largo de la construcción tiene **10 olas** (W0–W9) y fija la duración mínima. Conviene asignarle los agentes más capaces y no retrasarlo:
+Hay dos metas con caminos críticos distintos (calculados sobre el grafo):
 
-`B1 → {B2 → BE4 | B3 → BE3 | B4 → BE5} → BE6 → BE7 → BE8 → FE4 → FE8 → FE9 → G2`
+| Meta | Camino crítico | Olas |
+| :--- | :--- | :---: |
+| **G3 – 80 % para la PC3** | `B1 → {B2 → BE4 \| B3 → BE3 \| B4 → BE5} → BE6 → BE7 → BE8 → BE10 → FE7 → G3` | W0–W8 |
+| **G2 – MVP** | `B1 → {…} → BE6 → BE7 → BE8 → FE4 → FE8 → FE9 → G2` | W0–W9 |
 
-- Las tres ramas entre llaves tienen la misma longitud: las tres son críticas y deben terminar en W2 para que BE6 arranque en W3.
-- La rama de FE7 (`BE8 → BE10 → FE7 → G2`) tiene **1 ola de holgura**. La rama de BE12 y la de FE5 / FE6 tienen 2 olas.
+- **Para la PC3 lo crítico es la rama emocional:** BE10 (reconocimiento) → FE7 (emocional + ayuda). Si se retrasa, se retrasa la PC3. Conviene asignarle los agentes más capaces cuando BE8 tenga 🟢.
+- La rama desktop (FE8 → FE9) es crítica para el MVP, pero **no** para la PC3: puede correr en paralelo sin bloquearla.
+- EVF corre en W7 junto a FE7, así que las correcciones con *S* ≥ 4 deben terminar antes de G3.
+- Entre llaves: las tres ramas tienen la misma longitud y deben terminar en W2 para que BE6 arranque en W3.
 
 **BE7 (Reports API)** es el cuello de botella: 4 nodos dependen directamente de él (BE8, BE9, BE11, FE3) y, a través de ellos, todo el resto de la construcción. Para reducir el riesgo, su contrato (rutas y esquemas en `shared/`) queda definido desde **B2**, y así FE3 puede maquetar las pantallas contra ese contrato mientras espera.
 
@@ -216,8 +244,8 @@ Cada fila es el *brief* que recibe el agente:
 
 | Nodo | Depende de | Entrega | Archivos propios | Bandera verde |
 | :--- | :--- | :--- | :--- | :--- |
-| **B1** Monorepo + tooling | PC6 | npm workspaces (`frontend`, `backend`, `shared`), `tsconfig` base, Vitest, scripts `dev/build/start/test`, `.env.example`, `LICENSE` MIT | `package.json`, `tsconfig*.json`, `.env.example`, `LICENSE`, `vitest.workspace.ts` | `npm install` y `npm test` (vacío) pasan |
-| **B2** `shared/` | B1 | Esquemas Zod y tipos: enums (tipo de riesgo, severidad, estado), `TriageResult`, **contrato de la API REST** y eventos WebSocket (arquitectura §5 y §8) | `shared/src/**` | Tipos compilan y los tests de los esquemas pasan |
+| **B1** Monorepo + tooling | PC6 | npm workspaces (`frontend`, `backend`, `shared`), `tsconfig` base, Vitest, scripts `dev/build/start/test`, `.env.example`, `LICENSE` MIT, ESLint + Prettier (`npm run lint`) | `package.json`, `tsconfig*.json`, `.env.example`, `LICENSE`, `vitest.workspace.ts`, `eslint.config.*`, `.prettierrc` | `npm install`, `npm test` (vacío) y `npm run lint` pasan |
+| **B2** `shared/` | B1 | Esquemas Zod y tipos: enums (tipo de riesgo, severidad, estado), `TriageResult`, **contrato de la API REST** (incluido `/telemetry`) y eventos WebSocket (arquitectura §5 y §8) | `shared/src/**` | Tipos compilan y los tests de los esquemas pasan |
 | **B3** Backend base | B1 | Fastify + `fastify-type-provider-zod` + plugins `@fastify/*`, Socket.IO, `config/env.ts`, `/api/health` y **registro automático de módulos** (cada módulo exporta un plugin, sin editar `server.ts`) | `backend/src/server.ts`, `backend/src/config/**`, `backend/src/plugins/**` | `/api/health` responde 200 |
 | **B4** Prisma | B1 | `schema.prisma` **completo** según el modelo de datos (arquitectura §7), migración inicial y seed mínimo (zonas, turnos, 1 usuario por rol) | `backend/prisma/**` | `prisma migrate dev` y seed mínimo sin errores |
 | **B5** Frontend base | B1 | Vite + `vite-plugin-pwa`, `MobileShell` / `DesktopShell`, router por rol y plataforma con **registro de rutas por feature**, tokens de diseño y 3 temas, HTTPS con `mkcert` | `frontend/vite.config.ts`, `frontend/src/app/**`, `frontend/src/layouts/**`, `frontend/src/design-system/**` | La PWA abre en un celular por HTTPS y Lighthouse la marca instalable |
@@ -231,25 +259,26 @@ Cada fila es el *brief* que recibe el agente:
 | **BE3** LLM gateway | B2, B3 | HU-21 · RF-23, RNF-14 | Interfaz `LlmProvider`, fábrica por `.env`, `MockProvider`, `AnthropicProvider`, `OllamaProvider`, *timeout* de 8 s | `backend/src/modules/llm-gateway/**` | Tests con `mock`. Cambiar `LLM_PROVIDER` no toca el código de negocio |
 | **BE4** Reglas | B2 | HU-03, HU-10 · RNF-06, RNF-18 | Clasificador por palabras clave en `shared/` (se usa en el backend y offline en el cliente) | `shared/src/rules-classifier/**` | Clasifica correctamente ≥ 80 % de un set de 30 frases de prueba |
 | **BE5** Protocolos | B4 | HU-05 · RF-07 | Módulo de catálogo por tipo de riesgo (lectura) y ≥ 20 protocolos semilla | `backend/src/modules/protocols/**`, `backend/prisma/seed/protocols*` | Cada tipo de riesgo tiene protocolo. Sin protocolo, se devuelve la instrucción genérica |
-| **BE6** Triage | BE3, BE4, BE5 | HU-03, HU-04, HU-05 · RF-05, RF-06, RF-07, RNF-18 | *Prompt*, validación Zod, reintento, respaldo por reglas, asociación del protocolo, `faltantes` y `confianza` | `backend/src/modules/triage/**` | Criterios de HU-03 (1–3) con `mock`. Nunca devuelve un protocolo fuera del catálogo |
+| **BE6** Triage | BE3, BE4, BE5 | HU-03, HU-04, HU-05 · RF-05, RF-06, RF-07, RNF-18 | *Prompt*, temperatura 0, validación Zod, reintento, respaldo por reglas, **RAG ligero** (recupera el protocolo del catálogo y cita su identificador), `faltantes` y `confianza` | `backend/src/modules/triage/**` | Criterios de HU-03 (1–3) y HU-05 (4) con `mock`. Nunca devuelve un protocolo fuera del catálogo |
 | **BE7** Reports API | BE6, BE1 | HU-02, HU-06 · RF-05, RF-08, RF-09 | `/reports/draft`, `PATCH /reports/:id`, `/confirm`, máquina de estados, `report_events` | `backend/src/modules/reports/**` | Borrador → corrección → confirmado probado. Cada transición se registra |
 | **BE8** Alertas y supervisor | BE7, BE2 | HU-07, HU-08, HU-15, HU-16 · RF-10, RF-11, RF-12, RF-25, RNF-05, RNF-08, RNF-11 | Eventos `report:new`, `alert:emergency`, `report:updated`, `report:voided`; ack, asignar, cerrar, anular, `/undo` (10 s), `/reports/emergency`, escalamiento a los 30 s, severidad original vs final | `backend/src/modules/alerts/**`, `modules/reports/supervisor*` | Emisión ≤ 2 s en test. Criterios de HU-16 (1–4) y HU-08 (1–3) |
 | **BE9** Personalización | BE7 | HU-11, HU-12 · RF-16, RF-17 | CU-12: vocabulario tras 2 correcciones, palabras por minuto, emoción declarada o inferida, opción para desactivarla, ver y borrar términos | `backend/src/modules/profile/personalization/**` | Criterios de HU-11 (1–4) y HU-12 (1, 4) |
 | **BE10** Reconocimiento | BE8 | HU-13, HU-18 · RF-18 | Racha, insignias, `/reports/:id/recognize`, `recognition:new`, resumen del turno | `backend/src/modules/recognition/**` | Criterios de HU-13 (2–4) y HU-18 (1–2) |
 | **BE11** Analytics | BE7 | HU-19 · RF-24 | `/analytics`, `/analytics/export.csv`, precisión de la IA (severidad original vs final) | `backend/src/modules/analytics/**` | CSV con todos los campos. Indicadores correctos sobre datos de prueba |
 | **BE12** Seed + simulate | BE8, BE5 | HU-22 · RF-21, RNF-12 | `npm run seed` (≥ 10 usuarios, 3 zonas, 2 turnos, ≥ 60 reportes, ≥ 100 términos) y `npm run simulate` | `backend/prisma/seed/**` (excepto protocolos), `backend/scripts/simulate*` | Criterios de HU-22 (1–2) |
+| **BE13** Telemetría | BE7 | HU-26 · RNF-05, RNF-19, RNF-20 | Módulo `telemetry`: `POST /telemetry` (eventos anónimos del cliente), registro por etapa (ASR, LLM, lógica), turnos, latencias y `GET /telemetry/summary` (D14) | `backend/src/modules/telemetry/**` | Criterios de HU-26 (1–2). Ningún evento contiene datos personales |
 
 ### 3.3 Fase 3 – Frontend (celular primero)
 
 | Nodo | Depende de | HU / RF | Entrega | Archivos propios | Bandera verde |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **FE1** Voz core | B2, B5 | HU-02 · RF-03, RF-04, RNF-02, RNF-16 | `SpeechInput` (Web Speech y Whisper), `SpeechOutput` (TTS 0.8×–1.3×), `CommandParser` (sí, corregir, cancelar, ayuda, emergencia), patrones de vibración (corta, doble, larga) | `frontend/src/core/voice/**`, `frontend/src/core/feedback/**` | Tests del parser. Demo en el celular: bip y vibración en ≤ 300 ms |
-| **FE2** Login y perfil | B5, BE1 | HU-01, HU-24 · RF-01, RF-02, RNF-09 | P00 consentimiento, P01 PIN o QR, P09 preferencias (voz, tema), cliente API, *store* de sesión | `frontend/src/features/operario/{P00,P01,P09}*`, `frontend/src/core/{api,store}/**` | Criterios de HU-01 (1–4) y HU-24 (1–3) en 360 px |
-| **FE3** Reporte por voz | FE1, FE2, BE7 | HU-02 a HU-06 · RF-03 a RF-09, RNF-01 a RNF-03 | P02 *push-to-talk*, P03, P04 semáforo (color + forma + texto), P04b, P05, corrección por voz | `frontend/src/features/operario/{P02..P05,P04b}*` | Flujo 1 (§10.3) completo con `mock`. Objetivos ≥ 20 mm y contraste ≥ 7:1 |
+| **FE1** Voz core | B2, B5 | HU-02, HU-06 · RF-03, RF-04, RF-28, RNF-02, RNF-05, RNF-16 | `SpeechInput` (Web Speech y Whisper), `SpeechOutput` (TTS 0.8×–1.3×, `cancel()` para *barge-in*), **capa de control híbrida** (`CommandParser` determinista: emergencia, sí, corregir, cancelar, ayuda; funciona sin red), *backchannel* local, patrones de vibración (corta, doble, larga) y envío de eventos de telemetría | `frontend/src/core/voice/**`, `frontend/src/core/feedback/**` | Tests del parser. Demo en el celular: bip y vibración en ≤ 300 ms, *backchannel* ≤ 700 ms, *barge-in* ≤ 200 ms |
+| **FE2** Login y perfil | B5, BE1 | HU-01, HU-24 · RF-01, RF-02, RNF-09 | P00 consentimiento granular (Ley 29733), P01 PIN o QR, P09 preferencias (voz, modo silencio, tema), indicador de micrófono activo, cliente API, *store* de sesión | `frontend/src/features/operario/{P00,P01,P09}*`, `frontend/src/core/{api,store}/**` | Criterios de HU-01 (1–4) y HU-24 (1–3) en 360 px |
+| **FE3** Reporte por voz | FE1, FE2, BE7 | HU-02 a HU-06 · RF-03 a RF-09, RNF-01 a RNF-03 | P02 *push-to-talk*, P03, P04 semáforo (color + forma + texto), P04b, P05, corrección por voz y **confirmación según riesgo** (guía de voz §4) | `frontend/src/features/operario/{P02..P05,P04b}*` | Flujo 1 (§10.3) completo con `mock`. Criterios de HU-06 (1–7). Objetivos ≥ 20 mm y contraste ≥ 7:1 |
 | **FE4** Supervisor celular | FE2, BE8 | HU-15, HU-16, HU-17 (compacto) · RF-11, RF-12, RF-14 | Cliente Socket.IO, S01 compacto, S02 *overlay*, S03 (Recibido, Asignar, Cerrar, Anular, etiqueta "Sugerido por IA") | `frontend/src/core/realtime/**`, `frontend/src/features/supervisor/**` (vista móvil) | Criterios de HU-15 (1–5) y HU-16 en 360 px |
 | **FE5** Emergencia y más | FE3, BE8 | HU-07, HU-08, HU-09 · RF-10, RF-15, RF-25 | P06, mantener presionado 2 s, comando "emergencia", P07 mis reportes, acuses, deshacer 10 s | `frontend/src/features/operario/{P06,P07}*`, `EmergencyHold*` | Flujo 2 (§10.3) completo. Criterios de HU-07, HU-08 y HU-09 |
 | **FE6** Offline | FE3, BE4 | HU-10 · RF-20, RNF-06 | Cola en IndexedDB, *background sync*, clasificador por reglas en el cliente, indicadores "Sin señal" y "Pendiente" | `frontend/src/core/offline/**`, `frontend/src/sw*` | Flujo 3 (§10.3) en modo avión. Criterios de HU-10 (1–3) |
-| **FE7** Emocional y ayuda | FE3, FE4, BE9, BE10 | HU-11 a HU-14, HU-18 · RF-16 a RF-19, RNF-10 | Mensajes de reconocimiento en P05, P08 ayuda + tarjetas de riesgo, vocabulario y emoción en P09, botón "Reconocer" en S03, catálogo de *microcopy* revisado | `frontend/src/features/operario/{P08}*`, `frontend/src/content/microcopy*`, `features/supervisor/Recognize*` | Flujo 4 (§10.3). *Microcopy* sin términos prohibidos (RNF-10) |
+| **FE7** Emocional y ayuda | FE3, FE4, BE9, BE10 | HU-11 a HU-14, HU-18 · RF-16 a RF-19, RNF-10 | Mensajes de reconocimiento en P05, P08 ayuda + tarjetas de riesgo + derivación al supervisor, vocabulario y emoción en P09 (con *opt-out* y borrado), botón "Reconocer" en S03, catálogo de *microcopy* según la [guía de voz](desing/guia-de-voz.md) (≥ 3 variantes por intención) | `frontend/src/features/operario/{P08}*`, `frontend/src/content/microcopy*`, `features/supervisor/Recognize*` | Flujo 4 (§10.3). Criterios de HU-14 (1–4). *Microcopy* sin términos prohibidos (RNF-10) |
 | **FE8** Desktop shell | FE4 | HU-17 · RF-14, RNF-13 | `DesktopShell` con varias columnas (lista + detalle), filtros, navegación por teclado | `frontend/src/features/supervisor/desktop/**` | Criterios de HU-17 (1–4) en 1280 px. Navegación por teclado (WCAG 2.2 AA) |
 | **FE9** HSE H01 | FE8, BE11 | HU-19 · RF-24 | H01: gráficos, filtros por rango y exportación CSV | `frontend/src/features/hse/**` | Criterios de HU-19 (1–3) |
 
@@ -261,13 +290,25 @@ Cada fila es el *brief* que recibe el agente:
 | **OP2** Anónimo | FE5 | HU-23 | Modo anónimo, con identidad visible solo para HSE |
 | **OP3** Foto | FE3 | HU-25 | Cámara opcional en P05 |
 
-### 3.5 Fases 4 a 6
+### 3.5 Entrega PC3 (avance 80 %)
+
+| Nodo | Depende de | Entrega | Bandera verde |
+| :--- | :--- | :--- | :--- |
+| **EVF** 🤝 Evaluación formativa | FE3, FE4 | Pre-filtrado con IA + *axe-core* + Lighthouse, revisión heurística (Nielsen + VUI) y recorrido cognitivo de los Flujos 1–4 ([plan de evaluación](evaluacion/plan-evaluacion.md) §4). Los hallazgos con *S* ≥ 4 se convierten en nodos de corrección EVF.n | Todos los hallazgos con *S* ≥ 4 corregidos |
+| **G3** 🏁 80 %: celular completo | FE4, FE5, FE6, FE7, BE12, BE13, EVF | — (compuerta) | 14/16 pantallas y ≥ 80 % de HU Must + Should cumplen sus criterios (informe PC3 §2) |
+| **PQ1** 🤖 Capturas y enlaces | G3 | Script que captura las 14 pantallas en 360 px con datos simulados, y tabla de enlaces al código por módulo | Capturas en `documentation/entregables/capturas/` y enlaces válidos |
+| **PQ2** 🤝 Informe PC3 | PQ1 | Completar [`informe-avance-pc3.md`](entregables/informe-avance-pc3.md) (§3–§7) y la columna *Estado* de la matriz | Sin celdas ⬜. Revisado por el equipo |
+| **PQ3** 👤 Video | G3 | 3 min por integrante, ≤ 9 min, con demo en vivo (informe PC3 §9) | Duración ≤ 9 min |
+| **PQ4** 👤 mi-aporte | PQ2 | `mi-aporte-nombre-apellido.doc` por integrante | Uno por integrante |
+| **M3** 🏁 Entrega PC3 | PQ2, PQ3, PQ4 | Zip `CC451-PCL03-Proy-<Nombre_apellido>.zip` | Entregado antes del plazo |
+
+### 3.6 Fases 4 a 6
 
 | Nodo | Depende de | Entrega | Bandera verde |
 | :--- | :--- | :--- | :--- |
 | **EV1** 🤖 Pruebas técnicas | G2 | Scripts: latencia p90 (RNF-05), carga de 50 clientes en 5 salas (RNF-15), Lighthouse en celular y desktop (RNF-13), modo avión (RNF-06), WER con 30 frases y ruido (RNF-04) | Resultados registrados frente a cada umbral |
-| **EV2** 🤝 Precisión de la IA | G2 | Script de comparación (agente) con etiquetas del experto (persona) | % de coincidencia frente a la meta de ≥ 80 % |
-| **EV3** 👤 Usabilidad | G2 | Prueba con 5–8 participantes y 6 tareas, usando los materiales del curso (cuando se habiliten) | Métricas de §8.1 del informe y SUS |
+| **EV2** 🤝 Precisión de la IA y sesgo del ASR | G2 | Script de comparación (agente) con etiquetas del experto (persona), y auditoría de WER por acento y género con hablantes reales (RNF-20) | Coincidencia ≥ 80 % y diferencia de WER ≤ 5 p.p. |
+| **EV3** 👤 Usabilidad | G2 | Prueba con 5–8 participantes y 6 tareas según el [plan de evaluación](evaluacion/plan-evaluacion.md) (DECIDE), usando los materiales del curso (cuando se habiliten) | Métricas de §8.1 del informe, SUS y NASA-TLX |
 | **EV4** 🤝 Accesibilidad | G2 | Tareas en las 4 condiciones de §2.3 | 100 % de tareas completadas o problemas registrados |
 | **EV5** 🤖 Informe de evaluación | EV1–EV4 | Consolidado de resultados y lista de problemas con severidad | Cada problema tiene severidad y nodo de corrección propuesto |
 | **IT1** 🤖 Correcciones | EV5 | El orquestador **crea un nodo IT1.n por problema** (las correcciones independientes corren en paralelo) | Cada IT1.n pasa sus tests |
@@ -286,13 +327,14 @@ Cada fila es el *brief* que recibe el agente:
 
 Un nodo pasa a 🟢 solo si se cumplen **todas** estas condiciones:
 1. Cumple su criterio específico de bandera verde (§3).
-2. `npm run build` y `npm test` pasan en todo el monorepo (no solo en sus archivos).
+2. `npm run build`, `npm test` y `npm run lint` pasan en todo el monorepo (no solo en sus archivos).
 3. Solo modificó sus **archivos propios**. Si necesitó tocar un archivo de otro nodo, lo pidió al orquestador en lugar de hacerlo.
 4. Actualizó la documentación:
    - columna *Estado* de la matriz (informe §6) a **Implementado** en los RF y RNF que cubre;
    - entrada en `modificaciones/<mes>/<día>mod.md`;
    - el documento afectado, si el diseño cambió.
-5. Su rama (o *worktree*) está integrada en la rama principal sin conflictos.
+5. Su rama (o *worktree*) está integrada en la rama principal sin conflictos y publicada en GitHub (la PC3 evalúa el código publicado).
+6. Si escribe frases del asistente, siguen la [guía de voz](desing/guia-de-voz.md).
 
 ### 4.2 Ciclo del orquestador
 
@@ -362,6 +404,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | BE10 | 🤖 | BE8 | ⬜ | | |
 | BE11 | 🤖 | BE7 | ⬜ | | |
 | BE12 | 🤖 | BE8, BE5 | ⬜ | | |
+| BE13 | 🤖 | BE7 | ⬜ | | |
 | FE1 | 🤖 | B2, B5 | ⬜ | | |
 | FE2 | 🤖 | B5, BE1 | ⬜ | | |
 | FE3 | 🤖 | FE1, FE2, BE7 | ⬜ | | |
@@ -371,7 +414,14 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | FE7 | 🤖 | FE3, FE4, BE9, BE10 | ⬜ | | |
 | FE8 | 🤖 | FE4 | ⬜ | | |
 | FE9 | 🤖 | FE8, BE11 | ⬜ | | |
-| G2 | 🏁 | G1, FE5, FE6, FE7, FE9, BE12 | ⬜ | | |
+| EVF | 🤝 | FE3, FE4 | ⬜ | | Se divide en EVF.n |
+| G3 | 🏁 | FE4, FE5, FE6, FE7, BE12, BE13, EVF | ⬜ | | 80 % PC3 |
+| PQ1 | 🤖 | G3 | ⬜ | | |
+| PQ2 | 🤝 | PQ1 | ⬜ | | |
+| PQ3 | 👤 | G3 | ⬜ | | |
+| PQ4 | 👤 | PQ2 | ⬜ | | |
+| M3 | 🏁 | PQ2, PQ3, PQ4 | ⬜ | | |
+| G2 | 🏁 | G1, G3, FE9 | ⬜ | | |
 | OP1 | 🤖 | FE9, BE5 | ⬜ | | Could |
 | OP2 | 🤖 | FE5 | ⬜ | | Could |
 | OP3 | 🤖 | FE3 | ⬜ | | Could |

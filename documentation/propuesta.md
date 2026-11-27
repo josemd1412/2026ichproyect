@@ -79,16 +79,19 @@ MIT/Apache/GPL y datos simulados incluidos.
   1. **Dado** un tipo de riesgo con protocolo en el catálogo, **cuando** se muestra el semáforo, **entonces** se leen como máximo 3 pasos cortos del protocolo.
   2. **Dado** un tipo de riesgo sin protocolo en el catálogo, **cuando** se clasifica, **entonces** se da la instrucción genérica "Aléjate del peligro y espera al supervisor" y nunca un protocolo inventado.
   3. **Dado** que digo "más detalles", **cuando** estoy en P04, **entonces** se leen los pasos restantes (respuesta jerárquica).
+  4. **Dado** que se lee un protocolo, **cuando** el asistente lo menciona, **entonces** cita su identificador ("según el protocolo P-DER-01") para que el operario y el supervisor sepan de dónde sale.
 
 #### HU-06 – Escuchar el resumen y confirmar o corregir por voz
 **Como** operario, **quiero** escuchar lo que entendió el sistema y confirmarlo o corregirlo hablando, **para** estar seguro de que el reporte es correcto antes de enviarlo.
-- **Prioridad:** M · **Estimación:** 5 · **Requerimientos:** RF-08, RF-09
+- **Prioridad:** M · **Estimación:** 5 · **Requerimientos:** RF-08, RF-09, RF-28
 - **Criterios de aceptación:**
-  1. **Dado** un reporte clasificado, **cuando** se muestra P04, **entonces** el TTS lee "tipo + zona + severidad + protocolo + ¿Lo envío?" y el mismo resumen se muestra como texto en pantalla (para usuarios con hipoacusia).
-  2. **Dado** que digo "sí", "envía" o "confirmo", o toco "Enviar", **cuando** el sistema lo reconoce, **entonces** se envía el reporte con doble vibración (patrón = enviado) y check animado.
-  3. **Dado** que digo "corregir, la zona es 4", **cuando** se procesa, **entonces** solo cambia el campo zona, se resalta y se vuelve a pedir confirmación.
-  4. **Dado** que digo "cancelar", **cuando** estoy en P04, **entonces** se descarta el reporte y vuelvo a P02 con el mensaje "Reporte descartado".
-  5. **Dado** que no respondo en 15 s, **cuando** vence el tiempo, **entonces** el sistema repregunta 1 vez y luego deja el reporte como borrador (no lo envía solo, salvo si es rojo).
+  1. **Dado** un reporte ámbar o rojo, o con confianza < 0.8, **cuando** se muestra P04, **entonces** el TTS lee "tipo + zona + severidad + protocolo + ¿Lo envío?" (**confirmación explícita**) y el mismo resumen se muestra como texto en pantalla (para usuarios con hipoacusia).
+  2. **Dado** un reporte verde con confianza ≥ 0.8, **cuando** se muestra P04, **entonces** el TTS dice "Listo, lo envío" (**confirmación implícita**), se envía y aparece "Deshacer (10 s)".
+  3. **Dado** que digo "sí", "envía" o "confirmo", o toco "Enviar", **cuando** el sistema lo reconoce, **entonces** se envía el reporte con doble vibración (patrón = enviado) y check animado.
+  4. **Dado** que digo "corregir, la zona es 4", **cuando** se procesa, **entonces** solo cambia el campo zona, se resalta y se vuelve a pedir confirmación.
+  5. **Dado** que digo "cancelar", **cuando** estoy en P04, **entonces** se descarta el reporte y vuelvo a P02 con el mensaje "Reporte descartado".
+  6. **Dado** que no respondo en 15 s, **cuando** vence el tiempo, **entonces** el sistema repregunta 1 vez y luego deja el reporte como borrador (no lo envía solo, salvo si es rojo).
+  7. **Dado** que el asistente está hablando, **cuando** presiono el botón de hablar o digo un comando, **entonces** el TTS se detiene en ≤ 200 ms y se abre el micrófono (*barge-in*).
 
 #### HU-07 – Reportar una emergencia con una sola palabra
 **Como** operario en una emergencia, **quiero** pedir ayuda diciendo "emergencia" o manteniendo presionado un botón, **para** que el supervisor y la brigada lleguen lo antes posible.
@@ -160,12 +163,13 @@ MIT/Apache/GPL y datos simulados incluidos.
   1. **Dado** que digo "ayuda" o toco "?", **cuando** estoy en cualquier pantalla, **entonces** se leen 3 ejemplos de comandos válidos para esa pantalla.
   2. **Dado** que estoy en P08, **cuando** veo la pantalla, **entonces** aparece la cuadrícula de 6 tarjetas de riesgo como alternativa táctil.
   3. **Dado** que el sistema no entiende un comando 2 veces seguidas, **cuando** ocurre la segunda falla, **entonces** ofrece la ayuda automáticamente.
+  4. **Dado** que vuelve a fallar después de la ayuda, o el asistente detecta frustración, **cuando** ocurre, **entonces** pregunta "¿Quieres que avise a tu supervisor?" y, si respondo "sí", le envía un aviso (derivación a una persona).
 
 #### HU-24 – Personalizar voz y tema
 **Como** operario con hipoacusia leve, **quiero** ajustar el volumen y la velocidad de la voz y el tema de la pantalla, **para** entender las respuestas en mi entorno.
 - **Prioridad:** M · **Estimación:** 2 · **Requerimientos:** RF-02, RNF-03
 - **Criterios de aceptación:**
-  1. **Dado** que estoy en el perfil, **cuando** cambio la velocidad (0.8×–1.3×), el volumen o el tema (oscuro, claro, sol directo), **entonces** el cambio se aplica de inmediato y se guarda en el servidor.
+  1. **Dado** que estoy en el perfil, **cuando** cambio la velocidad (0.8×–1.3×), el volumen, el **modo silencio** (solo pantalla y vibración) o el tema (oscuro, claro, sol directo), **entonces** el cambio se aplica de inmediato y se guarda en el servidor.
   2. **Dado** que inicio sesión en otro dispositivo, **cuando** entro, **entonces** se cargan mis preferencias.
   3. **Dado** que digo "habla más lento", **cuando** se procesa, **entonces** se reduce la velocidad 0.1× y se confirma por voz.
 
@@ -250,6 +254,14 @@ MIT/Apache/GPL y datos simulados incluidos.
 - **Criterios de aceptación:**
   1. **Dado** el repositorio clonado, **cuando** ejecuto `npm run seed`, **entonces** se crean ≥ 10 usuarios (operarios, supervisores, HSE), 3 zonas, 2 turnos, ≥ 20 protocolos y ≥ 60 reportes con estados variados.
   2. **Dado** `npm run simulate`, **cuando** se ejecuta, **entonces** se generan reportes simulados en vivo cada N segundos hacia una sala, para demostrar el dashboard.
+
+#### HU-26 – Analizar los fallos de la conversación
+**Como** miembro del equipo o evaluador, **quiero** ver en qué etapa falla la conversación (reconocimiento de voz, comprensión del LLM o lógica de negocio), **para** saber qué mejorar y comprobar que el reconocimiento funciona igual para todos los acentos.
+- **Prioridad:** S · **Estimación:** 3 · **Requerimientos:** RNF-19, RNF-20, RNF-05
+- **Criterios de aceptación:**
+  1. **Dado** una interacción terminada, **cuando** se guarda, **entonces** queda un registro anonimizado con etapa del fallo (si hubo), turnos por diálogo, latencia de cada etapa y confianza.
+  2. **Dado** los registros de una prueba, **cuando** consulto el resumen, **entonces** veo los fallos agrupados por etapa y el promedio de turnos por diálogo.
+  3. **Dado** una auditoría con hablantes de distintos acentos y géneros, **cuando** comparo el WER por grupo, **entonces** la diferencia es ≤ 5 puntos porcentuales o queda registrada como problema a corregir.
 
 ---
 

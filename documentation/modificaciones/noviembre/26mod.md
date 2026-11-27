@@ -1,0 +1,40 @@
+# Modificaciones – 26/11/2026
+
+## Prompt 1 – Actualización para la PC3 (80 %) y Lecciones 10–13
+
+**Análisis:** se leyeron las Lecciones 10 (interfaces de voz e IA), 11 (diseño de VUI con IA), 12 (introducción a la evaluación) y 13 (evaluación UX con IA), y la rúbrica `entregables/labpc3.md`. Meta acordada: **80 %** (la rúbrica pide 70 %).
+
+**Requerimientos (`entregables/informe-avance-pc2.md`):**
+- RF-02: modo silencio.
+- RF-07: el protocolo se recupera del catálogo y se cita su identificador (RAG ligero).
+- RF-08: confirmación según riesgo (implícita para verde con confianza ≥ 0.8; explícita en los demás casos).
+- RF-19: derivación al supervisor tras 2 fallos o frustración.
+- **Nuevo RF-28:** *barge-in*.
+- RNF-05: primer audio ≤ 700 ms. RNF-09: Ley 29733, consentimiento granular, *opt-out*, indicador de micrófono. RNF-18: temperatura 0.
+- **Nuevos RNF-19** (observabilidad conversacional) y **RNF-20** (equidad del ASR por acento y género).
+- Matriz y resumen §5 actualizados (HU-26). §8.1: métricas VUI (turnos, éxito conversacional, NASA-TLX, latencia). §8.2: principios VUI y marco de Wharton.
+- Gantt: telemetría, evaluación formativa y hito **Entrega PC3** (tentativo 29/12).
+
+**Historias y casos de uso:**
+- `propuesta.md`: HU-05 (cita del protocolo), HU-06 (confirmación según riesgo, *barge-in*; criterios renumerados 1–7), HU-14 (derivación), HU-24 (modo silencio) y **nueva HU-26** (fallos de la conversación por etapa).
+- `requerimentos/casos-de-uso.md`: CU-02 (confirmación implícita, *barge-in*) y CU-06 (derivación).
+
+**Documentos nuevos:**
+- `desing/guia-de-voz.md`: pipeline VUI de 8 etapas, presupuesto de latencia, control híbrido, RAG ligero, personalidad (OCEAN y ecualización), confirmaciones, memoria, frases con variantes, Fitts en voz y checklist ético.
+- `evaluacion/plan-evaluacion.md`: evaluación formativa y sumativa, DECIDE, proceso híbrido IA + experto, fórmula de severidad *S*, 11 pasos.
+- `entregables/informe-avance-pc3.md`: plantilla de la PC3 con alcance del 80 % (14/16 pantallas, 21/23 HU), evidencia por HU, capacidades obligatorias, calidad del código, teoría y video.
+
+**Arquitectura (`desing/arquitectura.md`):** decisiones D12 (control híbrido), D13 (RAG ligero) y D14 (telemetría); nueva §5.1 con diagrama del pipeline; módulo `telemetry`; endpoints `/telemetry` y `/telemetry/summary`; entidad `TELEMETRY_EVENT`; tácticas para RNF-19 y RNF-20.
+
+**Roadmap:** nueva sección "Entrega PC3 – 80 %" (evaluación formativa, evidencias, video de 3 min por integrante); tareas VUI en 3.2 y 3.5; nuevo incremento 3.7 de telemetría; lint en la Fase 2; DECIDE, NASA-TLX y sesgo del ASR en la Fase 4; riesgos nuevos (fecha de la PC3, latencia).
+
+**Grafo:** 62 nodos (antes 54).
+- Nuevos: BE13 (telemetría), EVF (evaluación formativa), G3 (compuerta del 80 %), PQ1–PQ4 (entregables PC3) y M3 (entrega PC3).
+- G2 ahora depende de G1, G3 y FE9.
+- Nodos B1, B2, BE6, FE1, FE2, FE3, FE7, EV2 y EV3 ampliados.
+- El criterio común exige `lint` y código publicado.
+- Olas y caminos críticos recalculados con script: para la PC3 el camino crítico pasa por BE10 → FE7.
+
+**`CLAUDE.md`:** mapa con la PC3, la guía de voz y el plan de evaluación, y regla de coherencia del alcance del 80 %.
+
+**Verificación:** grafo acíclico y tabla = diagrama; 13 diagramas Mermaid válidos; todos los enlaces `.md` resuelven; RF-01–28, RNF-01–20 y HU-01–26 presentes en §4, la matriz, §5 y `propuesta.md`.

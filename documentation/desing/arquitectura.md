@@ -20,6 +20,9 @@
 | D9  | **Offline-first en el operario**: *service worker* + IndexedDB (cola de reportes)                            | Solo en línea                              | RNF-06: interior mina sin señal.                                                                                                                                                                                                           |
 | D10 | **Sin Docker**: se ejecuta directamente con Node.js (`npm run dev` / `npm start`)                            | Docker / docker-compose                    | Proyecto académico: menos configuración y menos requisitos para instalar y evaluar. SQLite no necesita servidor y Ollama y Whisper son opcionales y se instalan aparte.                                                                    |
 | D11 | **Una PWA con 2 interfaces, *mobile-first***: celular (prioritaria) y desktop, elegidas por rol y ancho de pantalla | Dos apps separadas (frontend-mobile y frontend-desktop) | Mismo código, despliegue, voz, API y tipos. El celular es el uso principal (operario y supervisor en campo), y el desktop se usa para gestión y análisis (supervisor en la caseta y HSE). Detalle en §4.2. |
+| D12 | **Capa de control híbrida**: comandos críticos y cortos por reglas deterministas (`CommandParser`), lenguaje libre al LLM | Todo por LLM | Lecciones 10 y 11: una emergencia no puede depender de un LLM (latencia, costo, no determinismo). Detalle en §5.1 y en la [guía de voz](guia-de-voz.md) §2. |
+| D13 | **RAG ligero para protocolos**: recuperación del catálogo por `tipo` + palabras clave, y cita del identificador; sin base de datos vectorial | Base vectorial con *embeddings* / protocolos generados por el LLM | Lección 11: respuestas fundamentadas y sin alucinaciones. El catálogo es pequeño; se pueden agregar *embeddings* después sin cambiar la interfaz. |
+| D14 | **Telemetría conversacional anonimizada** (módulo `telemetry`) | Sin registros / *logs* con datos personales | Lección 11 (*testing* conversacional) y Lección 13: medir turnos, fallos por etapa y latencias (RNF-19, RNF-20) cumpliendo la Ley 29733 (RNF-09). |
 
 ### 1.1 Librerías del backend (TypeScript)
 
@@ -129,6 +132,7 @@ flowchart TB
         alerts["alerts<br/>emitir a sala / brigada,<br/>escalamiento"]
         analytics["analytics<br/>indicadores, export CSV"]
         voice["voice<br/>proxy STT Whisper (opcional)"]
+        telemetry["telemetry<br/>eventos anónimos por etapa<br/>(ASR / LLM / lógica), turnos, latencias"]
         repo["persistence<br/>Prisma client"]
     end
 
@@ -138,7 +142,8 @@ flowchart TB
         mock["MockProvider"]
     end
 
-    http --> auth & reports & profile & analytics & protocols & voice
+    http --> auth & reports & profile & analytics & protocols & voice & telemetry
+    triage --> telemetry
     ws --> auth
     reports --> triage
     triage --> llmgw
@@ -151,7 +156,7 @@ flowchart TB
     alerts --> ws
     recog --> ws
     llmgw --> anth & oll & mock
-    reports & profile & recog & protocols & analytics & auth --> repo
+    reports & profile & recog & protocols & analytics & auth & telemetry --> repo
 ```
 
 ### 4.1 Componentes del frontend
@@ -252,9 +257,34 @@ export const TriageResult = z.object({
 });
 ```
 
-**Flujo del triage:** el *prompt* del sistema incluye el rol, las reglas de severidad, el vocabulario del área y del usuario y la lista de tipos válidos → `completeJson` → validación Zod → si no es válido, reintento 1 vez → si vuelve a fallar o hay *timeout*, `rules-classifier`. Luego `protocols` busca el protocolo por `tipo` en la base de datos (nunca lo genera el LLM). Si `confianza < 0.6` o `faltantes` no está vacío, el frontend pide una aclaración (P04b).
+**Flujo del triage:** el *prompt* del sistema incluye el rol, las reglas de severidad, el vocabulario del área y del usuario y la lista de tipos válidos → `completeJson` → validación Zod → si no es válido, reintento 1 vez → si vuelve a fallar o hay *timeout*, `rules-classifier`. Luego `protocols` busca el protocolo por `tipo` en la base de datos (nunca lo genera el LLM). El triage se llama con **temperatura 0** (o semilla fija) para respuestas consistentes (RNF-18). La `confianza` decide el diálogo según la [guía de voz](guia-de-voz.md) §4: si `confianza < 0.6` o `faltantes` no está vacío, el frontend pide una aclaración (P04b); entre 0.6 y 0.8, o si es ámbar o rojo, confirmación explícita; verde con ≥ 0.8, confirmación implícita con deshacer (RF-08).
 
 Un segundo uso del LLM, opcional y barato, redacta el **mensaje del asistente** (resumen + reconocimiento) adaptado al perfil (tono, longitud y emoción). Si falla, se usan plantillas de *microcopy* revisadas (RNF-10).
+
+### 5.1 Capa de control híbrida y pipeline VUI
+
+Aplica las Lecciones 10 y 11. El mapeo completo de las 8 etapas del pipeline VUI está en la [guía de voz](guia-de-voz.md) §1.
+
+```mermaid
+flowchart LR
+    mic["🎤 Push-to-talk<br/>(AEC, ruido, VAD explícito)"] --> asr["ASR streaming<br/>Web Speech / Whisper"]
+    asr --> router{"CommandParser<br/>¿comando conocido?"}
+    router -- "emergencia · sí · cancelar ·<br/>corregir · ayuda" --> det["Acción determinista<br/>(sin LLM)"]
+    router -- "lenguaje libre" --> back["Backchannel local<br/>≤ 700 ms"]
+    back --> triage["triage (LLM, temp. 0)<br/>+ validación Zod"]
+    triage -- "falla / timeout" --> rules["rules-classifier"]
+    triage --> rag["RAG ligero:<br/>protocolo del catálogo + cita"]
+    rules --> rag
+    rag --> dm["Gestión del diálogo<br/>confirmación según riesgo"]
+    det --> dm
+    dm --> tts["TTS + texto + vibración<br/>(barge-in activo)"]
+    tts -. "usuario presiona botón" .-> mic
+```
+
+- **Determinista primero:** los comandos críticos se resuelven en el cliente, también sin red (D12).
+- **Presupuesto de latencia:** ≤ 300 ms local, ≤ 700 ms primer audio (*backchannel*) y ≤ 4 s semáforo (RNF-05).
+- ***Barge-in*:** `SpeechOutput.cancel()` se ejecuta al presionar el botón o al detectar un comando (RF-28).
+- **Telemetría:** cada etapa registra su latencia y, si falla, en qué etapa falló (D14).
 
 ---
 
@@ -311,6 +341,7 @@ erDiagram
     SHIFT ||--o{ ROOM : define
     ROOM ||--o{ USER : agrupa
     REPORT ||--o{ REPORT_EVENT : registra
+    REPORT ||--o{ TELEMETRY_EVENT : mide
     REPORT }o--o| PROTOCOL : sugiere
     REPORT ||--o{ CORRECTIVE_ACTION : genera
     USER ||--o{ RECOGNITION : recibe
@@ -394,6 +425,18 @@ erDiagram
         string zonaId
         string turnoId
     }
+    TELEMETRY_EVENT {
+        string id PK
+        string reportId
+        string sesionAnonima
+        string etapa
+        bool fallo
+        int latenciaMs
+        int turno
+        float confianza
+        string grupoAuditoria
+        datetime en
+    }
 ```
 
 **Estados del reporte:** `BORRADOR → ENVIADO → RECIBIDO → EN_ATENCION → CERRADO`, con `ANULADO` (deshacer, falsa alarma o duplicado) desde cualquier estado distinto de `CERRADO`. Cada transición se registra en `REPORT_EVENT` (RNF-08). El audio **no** se persiste (RNF-09).
@@ -420,6 +463,8 @@ erDiagram
 | GET | `/analytics?from&to` · `/analytics/export.csv` | hse | Indicadores y exportación |
 | CRUD | `/protocols` · `/vocab` | hse | Catálogos |
 | POST | `/stt` | todos | Audio → texto con Whisper (opcional) |
+| POST | `/telemetry` | todos | Eventos anónimos del cliente (latencia y fallos de ASR, *barge-in*) |
+| GET | `/telemetry/summary` | hse | Fallos por etapa, turnos por diálogo, latencias p90 y WER por grupo (HU-26) |
 | GET | `/health` | público | Estado de la BD y del LLM |
 
 **WebSocket (Socket.IO), sala = `room:{zona}-{turno}`**
@@ -465,7 +510,7 @@ safemine-handsfree/
         ├── config/env.ts
         └── modules/
             ├── auth/  reports/  triage/  llm-gateway/  rules-classifier/
-            ├── protocols/  profile/  recognition/  alerts/  analytics/  voice/
+            ├── protocols/  profile/  recognition/  alerts/  analytics/  voice/  telemetry/
             └── realtime/
 ```
 
@@ -502,11 +547,13 @@ flowchart LR
 
 | RNF | Táctica arquitectónica |
 | :--- | :--- |
-| RNF-05 Latencia | Retroalimentación local inmediata (≤ 300 ms) desacoplada del LLM. *Timeout* de 8 s con *fallback* por reglas. Modelos pequeños o rápidos para el triage. |
+| RNF-05 Latencia | Retroalimentación local inmediata (≤ 300 ms) desacoplada del LLM. *Backchannel* local ≤ 700 ms mientras responde el LLM. *Timeout* de 8 s con *fallback* por reglas. Modelos pequeños o rápidos para el triage. |
 | RNF-06 Offline | Service worker (caché de la app), cola en IndexedDB, Background Sync y clasificador por reglas también en el cliente (`shared/`). |
 | RNF-07 Seguridad | JWT corto + *refresh*, *guard* de rol por ruta y en `room:join`, *rate limit* en `/auth`, HTTPS. |
 | RNF-08 Trazabilidad | Tabla de eventos sin borrado; los reportes solo se anulan. |
-| RNF-09 Privacidad | Audio solo en memoria. Emociones opcionales y borrables. Consentimiento en P00. |
+| RNF-09 Privacidad | Audio solo en memoria. Emociones opcionales y borrables. Consentimiento granular en P00. Indicador de micrófono activo. Telemetría sin identificadores personales (`sesionAnonima`). Ley N.° 29733. |
 | RNF-14 Mantenibilidad | `LlmProvider` y `SpeechInput` como puertos con adaptadores. Esquemas compartidos en `shared/`. |
 | RNF-15 Escalabilidad | Salas de Socket.IO. Si se necesitara más, adaptador Redis de Socket.IO + PostgreSQL sin cambiar los módulos. |
-| RNF-18 Fiabilidad IA | Esquema estricto, catálogo cerrado de tipos y protocolos, confianza mínima y *human-in-the-loop* del supervisor. |
+| RNF-18 Fiabilidad IA | Esquema estricto, catálogo cerrado de tipos y protocolos (RAG ligero con cita, D13), temperatura 0, confianza mínima y *human-in-the-loop* del supervisor (marco de Wharton, situación 2). |
+| RNF-19 Observabilidad | Módulo `telemetry` con eventos por etapa y endpoint de resumen (D14). |
+| RNF-20 Equidad del ASR | Campo `grupoAuditoria` (acento y género declarados solo en sesiones de auditoría) para comparar el WER por grupo. |

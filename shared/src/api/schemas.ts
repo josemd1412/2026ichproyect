@@ -8,6 +8,7 @@ import {
   VoidReason,
 } from '../domain/enums.js';
 import {
+  Consents,
   CorrectiveAction,
   Id,
   IsoDateTime,
@@ -57,7 +58,8 @@ export type ReportListResponse = z.infer<typeof ReportListResponse>;
 // ── Auth (RF-01) ───────────────────────────────────────────────────────────
 
 export const AuthPinRequest = z.object({
-  userId: Id,
+  /** Código del fotocheck del usuario (por ejemplo `OP001`), no el id interno de la base. */
+  userId: Id.describe('Código del fotocheck, por ejemplo OP001'),
   pin: z.string().regex(/^\d{4}$/, 'El PIN tiene 4 dígitos'),
 });
 export type AuthPinRequest = z.infer<typeof AuthPinRequest>;
@@ -65,10 +67,28 @@ export type AuthPinRequest = z.infer<typeof AuthPinRequest>;
 export const AuthQrRequest = z.object({ qrToken: z.string().min(1) });
 export type AuthQrRequest = z.infer<typeof AuthQrRequest>;
 
+/**
+ * Sala asignada al iniciar sesión: zona habitual × turno del perfil (RF-13, HU-01 criterio 4).
+ * El canal de Socket.IO es `room:{slug}`. Es `null` si el perfil no tiene zona y turno (HSE, admin).
+ */
+export const AssignedRoom = z.object({
+  id: Id,
+  slug: z.string().min(1),
+  zonaId: Id,
+  zonaNombre: z.string(),
+  turnoId: Id,
+  turnoNombre: z.string(),
+});
+export type AssignedRoom = z.infer<typeof AssignedRoom>;
+
 export const AuthResponse = z.object({
+  /** JWT `{ sub, role }` con expiración; se envía como `Authorization: Bearer <token>`. */
   token: z.string().min(1),
+  /** Momento en que vence el token (ISO 8601). */
+  expiraEn: IsoDateTime,
   user: User,
   profile: Profile,
+  sala: AssignedRoom.nullable(),
 });
 export type AuthResponse = z.infer<typeof AuthResponse>;
 
@@ -78,7 +98,11 @@ export const ProfileResponse = z.object({ user: User, profile: Profile });
 export type ProfileResponse = z.infer<typeof ProfileResponse>;
 
 export const ProfilePatchRequest = ProfilePreferences.partial()
-  .extend({ borrarEmociones: z.literal(true).optional() }) // RNF-09: emociones borrables
+  .extend({
+    // Cada consentimiento se cambia por separado; los que no se envían se conservan (RNF-09).
+    consentimientos: Consents.partial().optional(),
+    borrarEmociones: z.literal(true).optional(), // RNF-09: emociones borrables
+  })
   .refine(atLeastOneField, 'Indica al menos un campo');
 export type ProfilePatchRequest = z.infer<typeof ProfilePatchRequest>;
 

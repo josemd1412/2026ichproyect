@@ -37,15 +37,16 @@ describe('base de datos (B4)', () => {
     if (dir) rmSync(dir, { recursive: true, force: true });
   });
 
-  it('crea 1 área, 3 zonas, 2 turnos, 6 salas y 4 usuarios con perfil', async () => {
+  it('crea 1 área, 3 zonas, 2 turnos, 6 salas y 5 usuarios con perfil', async () => {
     expect(await prisma.area.count()).toBe(1);
     expect(await prisma.zone.count()).toBe(3);
     expect(await prisma.shift.count()).toBe(2);
     expect(await prisma.room.count()).toBe(6);
-    expect(await prisma.user.count()).toBe(4);
-    expect(await prisma.profile.count()).toBe(4);
+    expect(await prisma.user.count()).toBe(5);
+    expect(await prisma.profile.count()).toBe(5);
     const roles = (await prisma.user.findMany({ select: { rol: true } })).map((u) => u.rol).sort();
-    expect(roles).toEqual(['admin', 'hse', 'operario', 'supervisor']);
+    // `brigada` (BRI001) lo agrega el seed 05-brigada.ts de BE1.
+    expect(roles).toEqual(['admin', 'brigada', 'hse', 'operario', 'supervisor']);
   });
 
   it('aplica los valores por defecto del perfil, incluidos los Json', async () => {
@@ -68,7 +69,7 @@ describe('base de datos (B4)', () => {
   it('es idempotente: correr el seed otra vez no duplica filas', async () => {
     await runSeed(prisma, () => {});
     expect(await prisma.room.count()).toBe(6);
-    expect(await prisma.user.count()).toBe(4);
+    expect(await prisma.user.count()).toBe(5);
   });
 
   it('checkDb devuelve ok con la base y error si no puede consultarla', async () => {

@@ -22,6 +22,7 @@ Esquema completo del modelo de datos de `documentation/desing/arquitectura.md` �
 
 - **Json para listas y objetos** (`insignias`, `emociones`, `horasUso`, `consentimientos`, `pasosInmediatos`). Prisma soporta `Json` en SQLite desde la 6.2 (se guarda como TEXT) y en PostgreSQL es JSONB, así que el código no cambia al migrar (D5). El cliente devuelve directamente el arreglo u objeto, sin `JSON.parse`.
 - **Error conocido de Prisma 7.10.1:** al generar una migración SQLite, los valores por defecto de las columnas Json salen sin comillas (corchetes o llaves sueltos), y SQLite los rechaza. Si una migración nueva toca esas tablas, créala con `prisma migrate dev --create-only`, pon esos valores entre comillas simples (`'[]'`, `'{}'`) y luego aplícala. Un test (`src/db/seed.test.ts`) falla si alguna migración conserva el error.
+- **Rol `brigada`** (BE1, migración `add_brigada_role`): en SQLite la migración no tiene sentencias, porque los enums se guardan como TEXT; queda registrada para que el historial coincida con el esquema.
 - **Enums** (`Role`, `Severity`, `ReportStatus`, `ActionStatus`, `Theme`) con los mismos valores que `@safemine/shared`. SQLite no los valida en la base; los valida Prisma Client.
 - **Los reportes no se borran** (RNF-08): todas las relaciones hacia `Report` usan `onDelete: Restrict`; se anulan con el estado `ANULADO`.
 - **Telemetría sin datos personales:** `TelemetryEvent` no tiene `userId` (RNF-09).
@@ -33,6 +34,7 @@ Esquema completo del modelo de datos de `documentation/desing/arquitectura.md` �
 | Archivo            | Dueño | Contenido                                                                                   |
 | :----------------- | :---- | :------------------------------------------------------------------------------------------ |
 | `00-base.ts`       | B4    | 1 área, 3 zonas, 2 turnos (día, noche), 6 salas zona × turno y 1 usuario por rol con perfil |
+| `05-brigada.ts`    | BE1   | Usuario de la brigada de emergencia (BRI001), sin sala de zona fija                         |
 | `10-protocols.ts`  | BE5   | Catálogo de protocolos                                                                      |
 | `20-…ts`, `30-…ts` | BE12  | Vocabulario, reportes simulados (≥ 60), reconocimientos, etc.                               |
 
@@ -44,5 +46,6 @@ Cada módulo debe ser **idempotente** (`upsert` por clave natural). Usuarios de 
 | SUP001 | supervisor | 2222 |
 | HSE001 | hse        | 3333 |
 | ADM001 | admin      | 4444 |
+| BRI001 | brigada    | 5555 |
 
 El PIN se guarda con scrypt de `node:crypto` (`src/db/pin.ts`: `hashPin`, `verifyPin`).

@@ -7,14 +7,14 @@
  *   app.post('/ruta', { onRequest: [app.requireRole('supervisor', 'hse')] }, handler);
  */
 import fastifyJwt from '@fastify/jwt';
+import { ROLES, type Role } from '@safemine/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 
 /**
- * Roles del sistema. Tipo local mínimo: BE1 puede reemplazarlo por el enum de `@safemine/shared` (B2).
+ * Roles del sistema: el enum de `@safemine/shared` (operario, supervisor, hse, brigada, admin).
  * `admin` es el rol técnico del administrador de TI (HU-21, CU-11), no un stakeholder.
  */
-export const ROLES = ['operario', 'supervisor', 'hse', 'brigada', 'admin'] as const;
-export type Role = (typeof ROLES)[number];
+export { ROLES, type Role };
 
 /** Contenido del JWT. `sub` es el id del usuario. */
 export interface AuthTokenPayload {

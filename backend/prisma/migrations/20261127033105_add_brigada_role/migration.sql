@@ -1,0 +1,5 @@
+-- BE1: agrega el valor `brigada` al enum `Role` (brigada de emergencia, RF-11).
+-- En SQLite los enums de Prisma se guardan como TEXT y la base no valida sus valores (los valida
+-- Prisma Client), así que no hace falta cambiar ninguna tabla: la migración no tiene sentencias.
+-- Queda registrada para que el historial coincida con el esquema; al pasar a PostgreSQL (D5) se
+-- regenera como `ALTER TYPE "Role" ADD VALUE 'brigada'`.

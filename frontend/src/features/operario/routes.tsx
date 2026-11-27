@@ -7,7 +7,9 @@ import { MainScreen } from './P02Main';
 import { SemaphoreScreen } from './P04Semaphore';
 import { ClarifyScreen } from './P04bClarify';
 import { SentScreen } from './P05Sent';
-import { REPORT_PATHS } from './useFlowRoute';
+import { EmergencyScreen } from './P06Emergency';
+import { MyReportsScreen } from './P07MyReports';
+import { EXTERNAL_PATHS, REPORT_PATHS } from './useFlowRoute';
 
 /**
  * Rutas de la feature operario. FE2 registra P00, P01 y P09; FE3, FE5 y FE7 agregan aquí las
@@ -66,6 +68,29 @@ export const routes: FeatureRoute[] = [
     element: (
       <RequireSession>
         <SentScreen />
+      </RequireSession>
+    ),
+    roles: ['operario'],
+    platforms: ['mobile'],
+  },
+  // FE5: P06 Emergencia (pantalla completa, sin menú) y P07 Mis reportes. Operario, celular.
+  {
+    path: EXTERNAL_PATHS.emergency,
+    element: (
+      <RequireSession>
+        <EmergencyScreen />
+      </RequireSession>
+    ),
+    roles: ['operario'],
+    platforms: ['mobile'],
+    fullScreen: true,
+  },
+  {
+    path: EXTERNAL_PATHS.myReports,
+    title: 'Mis reportes',
+    element: (
+      <RequireSession>
+        <MyReportsScreen />
       </RequireSession>
     ),
     roles: ['operario'],

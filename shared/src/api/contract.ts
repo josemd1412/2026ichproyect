@@ -212,6 +212,15 @@ export const apiContract = {
     response: S.ReportListResponse,
   }),
 
+  // Catálogo de zonas y turnos del área (FE5): el cliente no conoce todas las zonas.
+  listZones: endpoint({
+    method: 'GET',
+    path: '/api/zones',
+    access: 'todos',
+    query: S.ZonesQuery,
+    response: S.ZonesResponse,
+  }),
+
   // Supervisor
   roomReports: endpoint({
     method: 'GET',

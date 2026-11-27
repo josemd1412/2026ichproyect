@@ -189,6 +189,32 @@ export const MyReportsQuery = z.object({
 });
 export type MyReportsQuery = z.infer<typeof MyReportsQuery>;
 
+// ── Catálogo de zonas y turnos (FE5) ───────────────────────────────────────
+
+/** `GET /api/zones?areaId=…`: sin `areaId`, el área del usuario (o todas si no tiene área). */
+export const ZonesQuery = z.object({ areaId: Id.optional() });
+export type ZonesQuery = z.infer<typeof ZonesQuery>;
+
+export const ZoneItem = z.object({ id: Id, nombre: z.string().min(1), areaId: Id });
+export type ZoneItem = z.infer<typeof ZoneItem>;
+
+export const ShiftItem = z.object({
+  id: Id,
+  nombre: z.string().min(1),
+  /** Hora local `HH:mm`. */
+  horaInicio: z.string(),
+  horaFin: z.string(),
+});
+export type ShiftItem = z.infer<typeof ShiftItem>;
+
+export const ZonesResponse = z.object({
+  zonas: z.array(ZoneItem),
+  turnos: z.array(ShiftItem),
+  /** Supervisor de la sala actual del usuario, para nombrarlo en los acuses (HU-09). */
+  supervisor: z.object({ id: Id, nombre: z.string().min(1) }).nullable(),
+});
+export type ZonesResponse = z.infer<typeof ZonesResponse>;
+
 // ── Supervisor (RF-11 a RF-14, RF-18) ─────────────────────────────────────
 
 export const RoomIdParams = z.object({ id: z.string().min(1) });

@@ -1,17 +1,24 @@
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../design-system';
 import { useSessionStore } from '../../core/store';
 import { pickBackchannel } from '../../content/microcopy/backchannel';
 import type { PushToTalkResult } from '../../core/voice';
+import { EmergencyHoldButton } from './components/EmergencyHoldButton';
 import { MicIndicator } from './components/MicIndicator';
 import { TalkButton } from './components/TalkButton';
+import { startEmergency } from './emergency';
+import { EMERGENCY_HOLD_RELEASED } from './emergencyCopy';
 import { buildGreeting } from './greeting';
+import type { MyReportsLocationState } from './P07MyReports';
 import { ListeningView } from './P03Listening';
 import { NO_REPORT_IN_PROGRESS } from './reportCopy';
 import { clearNotice, getReportFlowDeps, submitReport, useReportFlow } from './reportFlow';
 import { useSpokenText } from './spokenText';
 import { EXTERNAL_PATHS, useFlowRoute } from './useFlowRoute';
+import { useOperatorAcks } from './useOperatorAcks';
 import { changeSpeechRate, useReportTalk } from './useReportTalk';
+import { useZoneCatalogLoader } from './zoneCatalog';
 import './report.css';
 
 /**
@@ -30,25 +37,39 @@ export function MainScreen() {
   const sala = useSessionStore((s) => s.sala);
   const spoken = useSpokenText();
   const processing = phase === 'procesando';
+  const [holdNote, setHoldNote] = useState<string | null>(null);
 
-  function handleResult({ comando }: PushToTalkResult) {
+  // FE5: catálogo de zonas (`registerZones`) y acuses del operario mientras la app está abierta.
+  useZoneCatalogLoader();
+  useOperatorAcks();
+
+  /** Emergencia sin confirmación (HU-07): mantener 2 s o decir "emergencia". */
+  function triggerEmergency(texto: string | null) {
+    getReportFlowDeps().output().cancel();
+    setHoldNote(null);
+    void startEmergency({ texto });
+    navigate(EXTERNAL_PATHS.emergency);
+  }
+
+  function handleResult({ comando, texto }: PushToTalkResult) {
     const output = getReportFlowDeps().output();
     switch (comando.intencion) {
       case 'texto_libre':
         void submitReport(comando.texto);
         return;
       case 'emergencia':
-        output.cancel();
-        navigate(EXTERNAL_PATHS.emergency);
+        triggerEmergency(texto);
         return;
       case 'ayuda':
         output.cancel();
         navigate(EXTERNAL_PATHS.help);
         return;
-      case 'estado_reporte':
+      case 'estado_reporte': {
         output.cancel();
-        navigate(EXTERNAL_PATHS.myReports);
+        const state: MyReportsLocationState = { readStatus: true };
+        navigate(EXTERNAL_PATHS.myReports, { state });
         return;
+      }
       case 'habla_mas_lento':
         void changeSpeechRate('lento');
         return;
@@ -124,16 +145,17 @@ export function MainScreen() {
         >
           Ayuda
         </Button>
-        {/* Hueco para P06 (FE5): FE5 agrega el "mantener 2 s". */}
-        <Button
-          variant="danger"
-          icon="✕"
-          data-slot="emergencia"
-          onClick={() => navigate(EXTERNAL_PATHS.emergency)}
-        >
-          Emergencia
-        </Button>
+        {/* P06 (FE5): mantener 2 s con anillo de progreso; soltar antes no envía nada. */}
+        <EmergencyHoldButton
+          onComplete={() => triggerEmergency(null)}
+          onCancel={() => setHoldNote(EMERGENCY_HOLD_RELEASED)}
+        />
       </div>
+      {holdNote ? (
+        <p className="sm-hold-note" role="status" aria-live="polite">
+          {holdNote}
+        </p>
+      ) : null}
     </section>
   );
 }

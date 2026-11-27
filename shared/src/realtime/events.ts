@@ -73,6 +73,16 @@ export const RecognitionNewPayload = z.object({
 });
 export type RecognitionNewPayload = z.infer<typeof RecognitionNewPayload>;
 
+/**
+ * Aviso de ayuda del operario a su sala (RF-19, CU-06 paso 4b: derivación a una persona).
+ * Lo emite `POST /api/rooms/me/help`.
+ */
+export const HelpRequestPayload = z.object({
+  operario: z.object({ id: Id, nombre: z.string() }),
+  mensaje: z.string().max(280).optional(),
+});
+export type HelpRequestPayload = z.infer<typeof HelpRequestPayload>;
+
 export const serverToClientSchemas = {
   'room:presence': RoomPresencePayload,
   'report:new': ReportNewPayload,
@@ -80,6 +90,7 @@ export const serverToClientSchemas = {
   'report:updated': ReportUpdatedPayload,
   'report:voided': ReportVoidedPayload,
   'recognition:new': RecognitionNewPayload,
+  'help:request': HelpRequestPayload,
 } as const;
 
 // ── Mapas de tipos para Socket.IO ──────────────────────────────────────────

@@ -1,5 +1,6 @@
-import type { z } from 'zod';
-import type { Role } from '../domain/enums.js';
+import { z } from 'zod';
+import { Severity, type Role } from '../domain/enums.js';
+import { Id } from '../schemas/entities.js';
 import * as S from './schemas.js';
 
 /**
@@ -34,6 +35,38 @@ const endpoint = <const T extends EndpointDef>(def: T): T => def;
 const HSE = ['hse'] as const;
 const OPERARIO = ['operario'] as const;
 const SUPERVISOR = ['supervisor'] as const;
+/** Gestión de alertas (BE8): el supervisor y el ingeniero HSE. */
+const SUPERVISION = ['supervisor', 'hse'] as const;
+/** El acuse "Recibido" también lo puede dar la brigada (RF-11). */
+const ACK = ['supervisor', 'hse', 'brigada'] as const;
+
+// ── Esquemas agregados por BE8 ─────────────────────────────────────────────
+
+/** `assign` también permite ajustar la severidad final (HU-16, criterio 2). */
+export const AssignWithSeverityRequest = S.AssignRequest.extend({
+  severidadFinal: Severity.optional(),
+});
+export type AssignWithSeverityRequest = z.infer<typeof AssignWithSeverityRequest>;
+
+/** Completa la descripción de una emergencia propia cuando el operario habla después (CU-04, paso 6). */
+export const EmergencyDetailsRequest = z.object({
+  texto: z.string().trim().min(1).max(2000),
+  ubicacion: z.string().max(200).nullable().optional(),
+  personasAfectadas: z.number().int().min(0).nullable().optional(),
+});
+export type EmergencyDetailsRequest = z.infer<typeof EmergencyDetailsRequest>;
+
+/** Aviso de ayuda del operario a su sala (RF-19, CU-06 paso 4b). */
+export const HelpRequest = z.object({ mensaje: z.string().trim().max(280).optional() }).nullish();
+export type HelpRequest = z.infer<typeof HelpRequest>;
+
+export const HelpResponse = z.object({
+  enviado: z.literal(true),
+  /** Canal de la sala que recibió el aviso (`room:{slug}`). */
+  room: z.string().min(1),
+  salaId: Id,
+});
+export type HelpResponse = z.infer<typeof HelpResponse>;
 
 export const apiContract = {
   // Auth
@@ -113,12 +146,38 @@ export const apiContract = {
     body: S.EmptyBody,
     response: S.ReportResponse,
   }),
+  /** CU-02 paso 9b: el autor descarta su borrador (BORRADOR → ANULADO). */
+  cancelReport: endpoint({
+    method: 'POST',
+    path: '/api/reports/:id/cancel',
+    access: OPERARIO,
+    params: S.IdParams,
+    body: S.EmptyBody,
+    response: S.ReportResponse,
+  }),
   emergency: endpoint({
     method: 'POST',
     path: '/api/reports/emergency',
     access: OPERARIO,
     body: S.EmergencyRequest,
     response: S.EmergencyResponse,
+  }),
+  /** CU-04 paso 6: agrega la descripción a una emergencia propia ya enviada. */
+  completeEmergency: endpoint({
+    method: 'PATCH',
+    path: '/api/reports/:id/emergency',
+    access: OPERARIO,
+    params: S.IdParams,
+    body: EmergencyDetailsRequest,
+    response: S.ReportResponse,
+  }),
+  /** RF-19, CU-06 paso 4b: avisa al supervisor de la sala del operario (`help:request`). */
+  helpRequest: endpoint({
+    method: 'POST',
+    path: '/api/rooms/me/help',
+    access: OPERARIO,
+    body: HelpRequest,
+    response: HelpResponse,
   }),
   listReports: endpoint({
     method: 'GET',
@@ -132,7 +191,7 @@ export const apiContract = {
   roomReports: endpoint({
     method: 'GET',
     path: '/api/rooms/:id/reports',
-    access: SUPERVISOR,
+    access: SUPERVISION,
     params: S.RoomIdParams,
     query: S.RoomReportsQuery,
     response: S.ReportListResponse,
@@ -140,7 +199,7 @@ export const apiContract = {
   ackReport: endpoint({
     method: 'POST',
     path: '/api/reports/:id/ack',
-    access: SUPERVISOR,
+    access: ACK,
     params: S.IdParams,
     body: S.AckRequest,
     response: S.ReportResponse,
@@ -148,15 +207,15 @@ export const apiContract = {
   assignReport: endpoint({
     method: 'POST',
     path: '/api/reports/:id/assign',
-    access: SUPERVISOR,
+    access: SUPERVISION,
     params: S.IdParams,
-    body: S.AssignRequest,
+    body: AssignWithSeverityRequest,
     response: S.AssignResponse,
   }),
   closeReport: endpoint({
     method: 'POST',
     path: '/api/reports/:id/close',
-    access: SUPERVISOR,
+    access: SUPERVISION,
     params: S.IdParams,
     body: S.CloseRequest,
     response: S.ReportResponse,
@@ -164,7 +223,7 @@ export const apiContract = {
   voidReport: endpoint({
     method: 'POST',
     path: '/api/reports/:id/void',
-    access: SUPERVISOR,
+    access: SUPERVISION,
     params: S.IdParams,
     body: S.VoidRequest,
     response: S.ReportResponse,

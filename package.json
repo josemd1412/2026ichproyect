@@ -24,7 +24,7 @@
     "format:check": "prettier --check .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "seed": "npm run seed -w @safemine/backend",
-    "simulate": "npm run simulate -w @safemine/backend"
+    "simulate": "npm run simulate -w @safemine/backend --"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

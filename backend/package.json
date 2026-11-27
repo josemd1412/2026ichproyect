@@ -1,0 +1,39 @@
+{
+  "name": "@safemine/backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Servidor Fastify + Socket.IO de SafeMine Hands-Free (sirve también la PWA).",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dist/server.js",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "tsc --noEmit -p tsconfig.json && tsup",
+    "start": "node dist/server.js",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run --passWithNoTests",
+    "seed": "node -e \"console.log('pendiente: lo implementa BE12')\"",
+    "simulate": "node -e \"console.log('pendiente: lo implementa BE12')\""
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.14.0",
+    "@fastify/autoload": "^6.6.0",
+    "@fastify/cors": "^11.4.3",
+    "@fastify/jwt": "^10.2.9",
+    "@fastify/rate-limit": "^11.3.0",
+    "@fastify/static": "^11.0.0",
+    "@prisma/client": "^7.10.1",
+    "@safemine/shared": "0.1.0",
+    "fastify": "^5.12.8",
+    "fastify-type-provider-zod": "^7.0.0",
+    "ollama": "^0.6.4",
+    "socket.io": "^4.8.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "prisma": "^7.10.1",
+    "socket.io-client": "^4.8.4",
+    "tsup": "^9.0.0",
+    "tsx": "^4.23.15"
+  }
+}

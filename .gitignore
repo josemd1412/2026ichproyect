@@ -1,1 +1,28 @@
 .obsidian/
+
+# Dependencias y salidas de compilación
+node_modules/
+dist/
+dev-dist/
+coverage/
+*.tsbuildinfo
+
+# Variables de entorno (se versiona solo .env.example)
+.env
+.env.*
+!.env.example
+
+# Bases de datos locales (SQLite)
+*.db
+*.db-journal
+
+# Certificados locales (mkcert)
+*.pem
+*.key
+*.crt
+certs/
+
+# Logs y sistema
+*.log
+npm-debug.log*
+.DS_Store

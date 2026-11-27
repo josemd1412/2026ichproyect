@@ -252,6 +252,29 @@ export const AnalyticsResponse = z.object({
   tiempoMedioAcuseS: z.number().min(0).nullable(),
   /** Tiempo medio desde ENVIADO hasta CERRADO, en minutos. */
   tiempoMedioCierreMin: z.number().min(0).nullable(),
+  /** Mediana del tiempo desde ENVIADO hasta CERRADO, en minutos. */
+  tiempoMedianaCierreMin: z.number().min(0).nullable(),
+  /** Reportes cerrados que entran en el cálculo de los tiempos de cierre. */
+  cerrados: z.number().int().min(0),
+  /**
+   * Precisión de la IA frente al experto (plan de evaluación §3, RF-06): se comparan la severidad
+   * original de la IA y la final que fijó el supervisor, solo en reportes con `severidadFinal`.
+   */
+  precisionIA: z.object({
+    /** Reportes con severidad final definida. */
+    evaluados: z.number().int().min(0),
+    coincidencias: z.number().int().min(0),
+    /** Porcentaje 0–100; `null` si no hay reportes evaluados. */
+    porcentaje: z.number().min(0).max(100).nullable(),
+    /** Matriz de confusión 3×3: una celda por par (severidad IA, severidad final). */
+    matriz: z.array(z.object({ ia: Severity, final: Severity, total: z.number().int().min(0) })),
+  }),
+  /** Reportes clasificados por el respaldo de reglas (`provisional` o `fuenteTriage = reglas`). */
+  clasificadosPorReglas: z.number().int().min(0),
+  /** Porcentaje 0–100 de `clasificadosPorReglas` sobre `total`; `null` si no hay reportes. */
+  porcentajeReglas: z.number().min(0).max(100).nullable(),
+  /** Reportes por día (hora de Perú), con los días sin reportes en 0. */
+  serieDiaria: z.array(z.object({ fecha: z.iso.date(), total: z.number().int().min(0) })),
 });
 export type AnalyticsResponse = z.infer<typeof AnalyticsResponse>;
 

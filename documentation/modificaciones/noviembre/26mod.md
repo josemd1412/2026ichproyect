@@ -49,3 +49,5 @@
 - Los *worktrees* de W1 partieron de un commit anterior a B1; se avisó a B3, B4 y B5 para que fusionen `main`.
 - ESLint y Prettier ignoran `.claude/` (los *worktrees* de los agentes rompían el *lint*).
 - `guia-de-voz.md` §4: rojo con confianza < 0.6 → aclaración (coherente con la arquitectura y con `confirmationMode`).
+- **W1 – B3 🟢:** backend base con `buildApp()`, configuración validada con Zod, JWT (`authenticate`, `requireRole`), Socket.IO autenticado (`app.io`), registro de *health checks*, SPA estática y registro automático de módulos (`src/modules/<m>/routes.ts`, cargador propio porque `@fastify/autoload` falla en Vitest). 18 tests; total en `main`: 70.
+- Pendiente para BE1: unificar roles. B3 usa localmente `brigada`, que no está en el enum `Role` de `shared/`; se agregará a `shared/` (la brigada recibe alertas rojas, D-C4).

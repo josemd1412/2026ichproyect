@@ -246,7 +246,7 @@ Cada fila es el *brief* que recibe el agente:
 | :--- | :--- | :--- | :--- | :--- |
 | **B1** Monorepo + tooling | PC6 | npm workspaces (`frontend`, `backend`, `shared`), `tsconfig` base, Vitest, scripts `dev/build/start/test`, `.env.example`, `LICENSE` MIT, ESLint + Prettier (`npm run lint`) | `package.json`, `tsconfig*.json`, `.env.example`, `LICENSE`, `vitest.config.ts` (raíz, con `test.projects`), `eslint.config.*`, `.prettierrc` | `npm install`, `npm test` (vacío) y `npm run lint` pasan |
 | **B2** `shared/` | B1 | Esquemas Zod y tipos: enums (tipo de riesgo, severidad, estado), `TriageResult`, **contrato de la API REST** (incluido `/telemetry`) y eventos WebSocket (arquitectura §5 y §8) | `shared/src/**` | Tipos compilan y los tests de los esquemas pasan |
-| **B3** Backend base | B1 | Fastify + `fastify-type-provider-zod` + plugins `@fastify/*`, Socket.IO, `config/env.ts`, `/api/health` y **registro automático de módulos** (cada módulo exporta un plugin, sin editar `server.ts`) | `backend/src/server.ts`, `backend/src/config/**`, `backend/src/plugins/**` | `/api/health` responde 200 |
+| **B3** Backend base | B1 | Fastify + `fastify-type-provider-zod` + plugins `@fastify/*`, Socket.IO, `config/env.ts`, `/api/health` y **registro automático de módulos** (cada módulo exporta `src/modules/<m>/routes.ts`, sin editar `server.ts`) | `backend/src/server.ts`, `backend/src/app.ts`, `backend/src/config/**`, `backend/src/plugins/**`, `backend/tsup.config.ts` | `/api/health` responde 200 |
 | **B4** Prisma | B1 | `schema.prisma` **completo** según el modelo de datos (arquitectura §7), migración inicial y seed mínimo (zonas, turnos, 1 usuario por rol) | `backend/prisma/**` | `prisma migrate dev` y seed mínimo sin errores |
 | **B5** Frontend base | B1 | Vite + `vite-plugin-pwa`, `MobileShell` / `DesktopShell`, router por rol y plataforma con **registro de rutas por feature**, tokens de diseño y 3 temas, HTTPS con `mkcert` | `frontend/vite.config.ts`, `frontend/src/app/**`, `frontend/src/layouts/**`, `frontend/src/design-system/**` | La PWA abre en un celular por HTTPS y Lighthouse la marca instalable |
 
@@ -388,7 +388,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | M1 | 🏁 | PC6, PC8, PC9 | ⬜ | | |
 | B1 | 🤖 | PC6 (+ M1 calendario) | 🟢 | agente W0 | Arista de calendario ignorada por decisión del equipo. TS 6, Vitest 5, ESLint 10, Vite 8, Zod 4, Fastify 5, Prisma 7 |
 | B2 | 🤖 | B1 | 🟢 | agente W1 | 32 endpoints en `apiContract`, eventos WS tipados, `confirmationMode`, `canTransition`. 52 tests |
-| B3 | 🤖 | B1 | ⬜ | | |
+| B3 | 🤖 | B1 | 🟢 | agente W1 | Cargador propio de módulos (`src/modules/<m>/routes.ts`) en lugar de `@fastify/autoload` (falla en Vitest). Decoradores `authenticate`, `requireRole`, `io`, `health.register`. 18 tests |
 | B4 | 🤖 | B1 | ⬜ | | |
 | B5 | 🤖 | B1 | ⬜ | | |
 | G1 | 🏁 | B2, B3, B4, B5 | ⬜ | | |

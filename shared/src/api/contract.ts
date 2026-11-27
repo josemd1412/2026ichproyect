@@ -66,6 +66,20 @@ export const apiContract = {
     body: S.ProfilePatchRequest,
     response: S.ProfileResponse,
   }),
+  // "Lo que aprendí de ti" (HU-11, criterio 4): vocabulario personal aprendido, ver y borrar.
+  listMyVocab: endpoint({
+    method: 'GET',
+    path: '/api/me/vocab',
+    access: 'todos',
+    response: S.VocabListResponse,
+  }),
+  deleteMyVocab: endpoint({
+    method: 'DELETE',
+    path: '/api/me/vocab/:id',
+    access: 'todos',
+    params: S.IdParams,
+    response: S.DeletedResponse,
+  }),
 
   // Reportes del operario
   createDraft: endpoint({

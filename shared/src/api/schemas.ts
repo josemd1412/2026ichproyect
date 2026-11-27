@@ -115,6 +115,11 @@ export const DraftRequest = z.object({
   anonimo: z.boolean().optional(),
   /** Id generado en el celular para que la cola offline (FE6, RF-20) reintente sin duplicar. */
   clientId: z.string().trim().min(1).max(100).optional(),
+  /**
+   * Duración del audio dictado, en milisegundos (opcional). Con ella el backend mide las palabras
+   * por minuto del perfil (RF-16, HU-11 criterio 3). El audio no se guarda (RNF-09).
+   */
+  duracionAudioMs: z.number().int().min(0).max(600_000).optional(),
 });
 export type DraftRequest = z.infer<typeof DraftRequest>;
 

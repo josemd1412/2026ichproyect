@@ -64,3 +64,5 @@
   - FE1: núcleo de voz y capa de control híbrida.
 - Ajustes del orquestador en `shared/`: lectura de protocolos abierta a cualquier usuario autenticado; `HealthResponse` alineado con el backend (`ok | down | unknown`).
 - ⚠️ Latencia de Ollama (`qwen2.5:3b`, solo CPU): 13–18 s con el modelo cargado según BE3, bajo carga de otros agentes; con el *timeout* de 8 s el triage caería siempre al clasificador por reglas. Se consulta al usuario.
+- Lanzada **W3**: BE2 (salas en tiempo real), BE6 (triage) y FE2 (login y perfil).
+- **Decisión del usuario sobre Ollama:** se mantiene `qwen2.5:3b` y se sube el límite a `LLM_TIMEOUT_MS=15000` en el `.env` local (`.env.example` documenta la variable con 8000 por defecto). RNF-05 registra la desviación: ~7–15 s en CPU; los 4 s se cumplen con Anthropic o GPU.

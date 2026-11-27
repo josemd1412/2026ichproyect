@@ -65,6 +65,15 @@ El rol, la zona y el turno vienen de `useSession()` (`src/app/session.tsx`), que
 - **Raíz `/`**: primer uso → `/bienvenida` (P00); sin sesión → `/ingreso` (P01); con sesión → el inicio del rol (`/operario`, `/supervisor`, `/hse`) si su feature ya lo registró, o un inicio temporal.
 - **Rutas de `features/operario`** (FE2): `/bienvenida` (P00), `/ingreso` (P01), `/perfil` (P09). `components/MicIndicator.tsx` es el indicador de micrófono activo reutilizable.
 
+## Tiempo real y supervisor en el celular (FE4)
+
+- **Cliente de tiempo real** (`src/core/realtime`): Socket.IO tipado con los eventos de `@safemine/shared`. `useRealtime()` conecta con el token del _store_ (`auth: { token }`), envía `room:join` con la zona y el turno de la sesión y devuelve `{ status, channel, presence, error, reconnections, live }`. `useRealtimeEvent('report:new', handler)` se suscribe a un evento (payload ya validado con Zod) y `useRealtimeReconnect(handler)` se llama tras cada reconexión, ya unido otra vez a la sala (para recargar datos). La conexión es compartida y se cierra cuando ninguna pantalla la usa. En tests: `installFakeRealtime()` de `core/realtime/testing` da un socket falso con `serverEmit`, `dropConnection`, `serverConnect`, `reconnect` y `joins()`.
+- **Feature `supervisor`** (roles de interfaz `supervisor`, que incluye a la brigada, y `hse`):
+  - `/supervisor` – **S01 compacto**: sala, "N operarios conectados", estado "En vivo", contadores por severidad y estado, y tarjetas de alerta en el orden del servidor (rojo → ámbar → verde, luego la más antigua). Se actualiza con `report:new`, `report:updated` y `report:voided`.
+  - **S02** (en todas las pantallas del supervisor): rojo o emergencia → _overlay_ a pantalla completa, bloqueante (resto inerte), con vibración larga y alarma que se repiten cada 5 s; solo se cierra con "Recibido" (`POST /reports/:id/ack`) y abre S03. Ámbar o verde → aviso superior no bloqueante con sonido suave. `help:request` → aviso "{operario} pide ayuda".
+  - `/supervisor/reporte/:id` – **S03**: datos, transcripción, "Sugerido por IA", severidad IA frente a final, protocolo citado y acciones Recibido, Asignar (opciones rápidas por toque o dictado), Cerrar (nota opcional), Anular (falsa alarma o duplicado) y cambio de severidad, que se envía como `severidadFinal` con la siguiente acción.
+  - Ganchos: `SupervisorScreen` (sesión + tiempo real + S02) y `useSupervisorStore` para la vista desktop (FE8); `RecognizeSlot.tsx` es el hueco del botón "Reconocer" (FE7).
+
 ## Design system
 
 - **Tokens** (`design-system/tokens.css`): tipografía condensada gruesa, `--font-size-status` (44 px ≥ 32 pt), espaciado `--space-*`, `--touch-min` (76 px ≈ 20 mm) y `--touch-gap` (32 px ≈ 8 mm).

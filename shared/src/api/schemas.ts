@@ -40,7 +40,8 @@ const atLeastOneField = (value: object) => Object.keys(value).length > 0;
 export const IdParams = z.object({ id: Id });
 export type IdParams = z.infer<typeof IdParams>;
 
-export const EmptyBody = z.object({}).optional();
+/** Body vacío. Fastify entrega `null` cuando un POST no trae body, por eso se acepta `null`. */
+export const EmptyBody = z.object({}).nullish();
 
 export const ApiError = z.object({
   error: z.string(),
@@ -112,6 +113,8 @@ export const DraftRequest = z.object({
   texto: z.string().trim().min(1).max(2000),
   zonaActual: Id.nullable().optional(),
   anonimo: z.boolean().optional(),
+  /** Id generado en el celular para que la cola offline (FE6, RF-20) reintente sin duplicar. */
+  clientId: z.string().trim().min(1).max(100).optional(),
 });
 export type DraftRequest = z.infer<typeof DraftRequest>;
 

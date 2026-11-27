@@ -72,3 +72,4 @@
 - **W3 completa (BE2, BE6, FE2 🟢).** FE2: cliente HTTP con `apiContract`, *store* de sesión (Zustand persistido), P00 con consentimientos separados, P01 con teclado propio de 76 px y QR, P09 con controles −/+ aptos para guantes. Login real verificado con curl a través del *proxy* de Vite. Total en `main`: 395 tests.
 - **W4 – BE7 🟢:** API de reportes (borrador con triage, corrección por campo, confirmación idempotente, listado propio), bus de eventos de dominio y `transitionReport`. Pendientes en `shared`: agregar `clientId` a `DraftRequest` y cambiar `EmptyBody` a `nullish`.
 - **Pausa por límite de uso.** Siguiente paso: lanzar la W5 (BE8, BE9, BE11, BE13 y FE3, que ya tienen sus dependencias en 🟢).
+- Reanudación tras la pausa: `shared` ahora incluye `clientId` en `DraftRequest` y `EmptyBody` acepta `null` (pendientes de BE7); `reports/routes.ts` usa los esquemas del contrato. 418 tests en verde. Lanzada la **W5**: BE8, BE9, BE11, BE13 y FE3.

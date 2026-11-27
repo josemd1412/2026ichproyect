@@ -14,6 +14,7 @@ import {
   ApiError,
   ConfirmResponse,
   DraftRequest,
+  EmptyBody,
   DraftResponse,
   IdParams,
   MyReportsQuery,
@@ -24,7 +25,6 @@ import {
 } from '@safemine/shared';
 import type { FastifyReply, FastifyRequest } from 'fastify';
 import type { FastifyPluginAsyncZod } from 'fastify-type-provider-zod';
-import { z } from 'zod';
 import type { PrismaClient } from '../../db/client';
 import type { LlmProvider } from '../llm-gateway';
 import { setReportEventLogger } from './events';
@@ -47,19 +47,11 @@ export interface ReportRoutesOptions {
   now?: () => Date;
 }
 
-/**
- * `DraftRequest` del contrato más `clientId`, el identificador que genera el celular para que la
- * cola offline (FE6, RF-20) pueda reintentar sin duplicar reportes.
- */
-export const DraftBody = DraftRequest.extend({
-  clientId: z.string().trim().min(1).max(100).optional(),
-});
+/** `DraftRequest` del contrato (incluye `clientId` para la cola offline de FE6). */
+export const DraftBody = DraftRequest;
 
-/**
- * Body vacío. `EmptyBody` del contrato es `optional()`, pero Fastify entrega `null` cuando la
- * petición no trae body (un `fetch` POST sin body), así que aquí también se acepta `null`.
- */
-export const NoBody = z.object({}).nullish();
+/** Body vacío del contrato (acepta `null`, que es lo que entrega Fastify sin body). */
+export const NoBody = EmptyBody;
 
 /** Respuestas de error de negocio (404, 409). 401/403 de la autenticación usan el formato de B3. */
 const errors = { 404: ApiError, 409: ApiError } as const;

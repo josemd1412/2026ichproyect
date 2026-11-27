@@ -224,11 +224,13 @@ describe('sesión vencida → P01', () => {
   });
 
   it('cuando el token vence con la app abierta, vuelve a P01', async () => {
-    seedSession('operario', { expiraEn: new Date(Date.now() + 150).toISOString() });
+    seedSession('operario', { expiraEn: new Date(Date.now() + 1500).toISOString() });
     renderApp({ routes: appRoutes(), seed: false, width: WIDTH, path: '/perfil' });
-    expect(await screen.findByRole('heading', { name: 'Mi perfil' })).toBeTruthy();
     expect(
-      await screen.findByRole('heading', { name: 'Inicio de turno' }, { timeout: 2000 }),
+      await screen.findByRole('heading', { name: 'Mi perfil' }, { timeout: 1200 }),
+    ).toBeTruthy();
+    expect(
+      await screen.findByRole('heading', { name: 'Inicio de turno' }, { timeout: 5000 }),
     ).toBeTruthy();
     expect(useSessionStore.getState().endedReason).toBe('expired');
   });

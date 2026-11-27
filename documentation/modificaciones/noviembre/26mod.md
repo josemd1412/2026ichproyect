@@ -87,3 +87,5 @@
 - Lanzados de la W6: **BE10** (reconocimiento), **BE12** (seed completo + simulate) y **FE4** (supervisor en el celular). FE5 y FE6 esperan a FE3.
 - **W5 completa – FE3 🟢:** pantallas del reporte por voz (P02–P05, P04b) con confirmación según riesgo, corrección por voz, *barge-in*, *backchannel*, "habla más lento" y telemetría. Flujo 1 probado con tests y con curl. Total en `main`: 519 tests.
 - Lanzados de la W6: **FE5** (emergencia, mis reportes, deshacer; también agrega `GET /api/zones` y conecta "cancelar" con `/reports/:id/cancel`) y **FE6** (offline).
+- **W6 – BE10 🟢:** reconocimiento (racha, insignias, "Reconocer", resumen del turno), con 4 insignias que nunca se pierden. `main` en verde.
+- **Pausa por límite de uso.** Quedan corriendo o pendientes de integrar: BE12, FE4, FE5 y FE6 (W6). Al retomar: fusionar sus ramas `worktree-agent-*`, verificar y lanzar FE7, FE8 y EVF hacia G3.

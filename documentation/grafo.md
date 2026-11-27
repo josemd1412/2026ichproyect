@@ -401,7 +401,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | BE7 | 🤖 | BE6, BE1 | 🟢 | agente W4 | draft/PATCH/confirm/GET, idempotencia por `clientId`, bus `onReportEvent`, `transitionReport` transaccional. Pendiente en `shared`: `clientId` en `DraftRequest` y `EmptyBody` → `nullish` |
 | BE8 | 🤖 | BE7, BE2 | 🟢 | agente W5 | ack/assign/close/void, `GET /rooms/:id/reports` ordenado, undo (10 s; rojo → falsa alarma), cancel, emergencia sin LLM + `PATCH /reports/:id/emergency`, escalamiento 30 s (×3), `help:request` |
 | BE9 | 🤖 | BE7 | 🟢 | agente W5 | Vocabulario aprendido tras el mismo par en 2 reportes (con consentimiento), emociones declaradas/inferidas, horas de uso y ppm (`duracionAudioMs`), `GET/DELETE /me/vocab` |
-| BE10 | 🤖 | BE8 | ⬜ | | |
+| BE10 | 🤖 | BE8 | 🟢 | agente W6 | Racha de 7 días, 4 insignias, mensajes variados, `POST /reports/:id/recognize` (supervisor y HSE), `/me/recognitions`, `/me/shift-summary`. Se integra con confirm vía hook, sin tocar BE7 |
 | BE11 | 🤖 | BE7 | 🟢 | agente W5 | `/analytics` (conteos, tiempos de acuse y cierre, precisión IA con matriz 3×3, serie diaria) y CSV (BOM, `;`, anti-fórmulas). Hora del sitio UTC−5 |
 | BE12 | 🤖 | BE8, BE5 | ⬜ | | |
 | BE13 | 🤖 | BE7 | 🟢 | agente W5 | `POST /telemetry` estricto (sin datos personales), listener del triage, resumen con p50/p90, fallos por etapa, turnos, WER por grupo y equidad ≤ 5 pp. WER y reintentos guardados como etapas internas (sin columnas en el esquema) |

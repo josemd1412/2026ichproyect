@@ -85,3 +85,5 @@
 - **W5 – BE8 🟢:** alertas a la sala y a la brigada, gestión del supervisor con acuse al autor, deshacer y falsa alarma, cancelación de borradores, emergencia directa sin LLM, escalamiento a los 30 s y aviso de ayuda (`help:request`). Total en `main`: 503 tests.
 - `shared` alineado: `/analytics`, `/analytics/export.csv` y `/telemetry/summary` admiten `hse` y `admin`; `AnalyticsQuery` con fechas opcionales y `turnoId`.
 - Lanzados de la W6: **BE10** (reconocimiento), **BE12** (seed completo + simulate) y **FE4** (supervisor en el celular). FE5 y FE6 esperan a FE3.
+- **W5 completa – FE3 🟢:** pantallas del reporte por voz (P02–P05, P04b) con confirmación según riesgo, corrección por voz, *barge-in*, *backchannel*, "habla más lento" y telemetría. Flujo 1 probado con tests y con curl. Total en `main`: 519 tests.
+- Lanzados de la W6: **FE5** (emergencia, mis reportes, deshacer; también agrega `GET /api/zones` y conecta "cancelar" con `/reports/:id/cancel`) y **FE6** (offline).

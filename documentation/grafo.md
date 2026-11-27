@@ -407,7 +407,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | BE13 | 🤖 | BE7 | 🟢 | agente W5 | `POST /telemetry` estricto (sin datos personales), listener del triage, resumen con p50/p90, fallos por etapa, turnos, WER por grupo y equidad ≤ 5 pp. WER y reintentos guardados como etapas internas (sin columnas en el esquema) |
 | FE1 | 🤖 | B2, B5 | 🟢 | agente W2 | `SpeechInput`, `SpeechOutput` (*barge-in*), `parseCommand` (~60 casos), `usePushToTalk`, feedback, telemetría. Teclas de volumen no llegan a la web en Android/iOS. Falta medir en un celular real |
 | FE2 | 🤖 | B5, BE1 | 🟢 | agente W3 | Cliente HTTP tipado, *store* de sesión persistido, P00/P01/P09 y `MicIndicator`. Login real probado con curl vía *proxy*. Pendiente para FE3: "habla más lento" (HU-24.3), cambio de zona por voz (HU-01.4) y saludo en texto |
-| FE3 | 🤖 | FE1, FE2, BE7 | ⬜ | | |
+| FE3 | 🤖 | FE1, FE2, BE7 | 🟢 | agente W5 | P02 (con P03 como estado), P04 semáforo con los 4 modos de confirmación, P04b, P05 con hueco de deshacer. Ganchos: `data-slot` ayuda/emergencia/deshacer, `registerUndoHandler`, `discardReport`, `registerZones`. Falta `GET /api/zones` |
 | FE4 | 🤖 | FE2, BE8 | ⬜ | | |
 | FE5 | 🤖 | FE3, BE8 | ⬜ | | |
 | FE6 | 🤖 | FE3, BE4 | ⬜ | | |

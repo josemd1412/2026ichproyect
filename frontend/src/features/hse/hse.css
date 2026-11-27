@@ -1,0 +1,420 @@
+/*
+ * H01 – Indicadores HSE 💻 (FE9, ≥ 1280 px). Todo cabe en el ancho del contenido del shell
+ * desktop (1280 − 16 rem de navegación) sin desplazamiento horizontal (HU-19 criterio 3): las
+ * rejillas usan `minmax(0, 1fr)` y los SVG escalan con `viewBox`. Colores de los temas (contraste
+ * AA en oscuro, claro y sol directo); la severidad lleva forma y texto además del color (RNF-02).
+ */
+
+.sm-hse {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-4);
+}
+
+.sm-hse h1 {
+  margin: 0;
+  font-size: var(--font-size-title);
+  text-transform: uppercase;
+}
+
+.sm-hse h2 {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-label);
+  text-transform: uppercase;
+}
+
+.sm-hse h3 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-body);
+}
+
+.sm-hse__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.sm-hse__range {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+.sm-hse__status:empty {
+  display: none;
+}
+
+/* ---------- Botones ---------- */
+
+.sm-hse-button {
+  min-height: 48px;
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+}
+
+.sm-hse-button--primary {
+  border-color: var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.sm-hse-button--ghost {
+  align-self: end;
+}
+
+.sm-hse-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+.sm-hse-export {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-1);
+  max-width: 26rem;
+  text-align: right;
+}
+
+.sm-hse-export__help,
+.sm-hse-export__status {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+}
+
+.sm-hse-export__status:empty {
+  display: none;
+}
+
+/* ---------- Filtros ---------- */
+
+.sm-hse-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.sm-hse-filters__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sm-hse-filters__field label {
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-hse-filters input,
+.sm-hse-filters select {
+  min-height: 48px;
+  min-width: 11rem;
+  padding: var(--space-2);
+  border: 2px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  font: inherit;
+  color-scheme: light dark;
+}
+
+.sm-hse-filters [aria-invalid='true'] {
+  border-color: var(--color-peligro);
+  border-width: var(--border-width);
+}
+
+.sm-hse-filters__help {
+  flex-basis: 100%;
+  margin: 0;
+  font-weight: var(--font-weight-bold);
+}
+
+/* ---------- Avisos ---------- */
+
+.sm-hse-notice {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.sm-hse-notice p {
+  margin: 0 0 var(--space-2);
+}
+
+.sm-hse-empty {
+  padding: var(--space-6);
+  border: var(--border-width) dashed var(--color-border);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+.sm-hse-empty h2 {
+  text-transform: none;
+}
+
+.sm-hse-empty p {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+/* ---------- Tarjetas ---------- */
+
+.sm-hse-section {
+  min-width: 0;
+}
+
+.sm-hse-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: var(--space-3);
+  margin: 0;
+}
+
+.sm-hse-cards--small {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: var(--space-4);
+}
+
+.sm-hse-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.sm-hse-card dt {
+  font-size: 0.95rem;
+  color: var(--color-text-muted);
+}
+
+.sm-hse-card dd {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  font-stretch: condensed;
+}
+
+.sm-hse-card__note {
+  font-family: var(--font-family-body);
+  font-size: 0.9rem;
+  font-weight: var(--font-weight-regular);
+  color: var(--color-text-muted);
+}
+
+/* ---------- Gráficos ---------- */
+
+.sm-hse-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.sm-hse-chart {
+  min-width: 0;
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.sm-hse-chart__note {
+  margin: 0 0 var(--space-2);
+}
+
+.sm-hse-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+  overflow: visible;
+}
+
+.sm-hse-svg__label,
+.sm-hse-svg__value {
+  fill: var(--color-text);
+  font-family: var(--font-family-body);
+  font-size: 14px;
+}
+
+.sm-hse-svg__value {
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-hse-svg__grid {
+  stroke: var(--color-border);
+  stroke-width: 1;
+  stroke-dasharray: 4 4;
+}
+
+/* El borde con el color del texto asegura 3:1 frente al fondo (WCAG 1.4.11) en los tres temas. */
+.sm-hse-svg rect,
+.sm-hse-svg__shape,
+.sm-hse-mark {
+  stroke: var(--color-text);
+  stroke-width: 1.5;
+}
+
+.sm-hse-svg__shape {
+  stroke-width: 6;
+}
+
+.sm-hse-fill--accent {
+  fill: var(--color-accent);
+}
+
+.sm-hse-fill--controlado {
+  fill: var(--color-controlado);
+}
+
+.sm-hse-fill--precaucion {
+  fill: var(--color-precaucion);
+}
+
+.sm-hse-fill--peligro {
+  fill: var(--color-peligro);
+}
+
+.sm-hse-mark {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  stroke-width: 6;
+}
+
+.sm-hse-chart__data {
+  margin-top: var(--space-2);
+}
+
+.sm-hse-chart__data summary {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent-text);
+}
+
+/* ---------- Tablas ---------- */
+
+.sm-hse-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.sm-hse-table caption {
+  margin-bottom: var(--space-2);
+  text-align: left;
+  color: var(--color-text-muted);
+}
+
+.sm-hse-table th,
+.sm-hse-table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.sm-hse-table .sm-hse-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Matriz de confusión ---------- */
+
+.sm-hse-matrix {
+  table-layout: fixed;
+}
+
+.sm-hse-matrix__head {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.sm-hse-matrix th[scope='col'] {
+  text-align: center;
+}
+
+.sm-hse-matrix .sm-hse-matrix__cell {
+  text-align: center;
+  border: 1px solid var(--color-border);
+}
+
+.sm-hse-matrix__cell--match {
+  outline: var(--border-width) solid var(--color-text);
+  outline-offset: -4px;
+}
+
+.sm-hse-matrix__value {
+  display: block;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-hse-matrix__tag {
+  display: block;
+  font-size: 0.8rem;
+  color: var(--color-text-muted);
+}
+
+.sm-hse-matrix__bar {
+  display: block;
+  height: 8px;
+  margin-top: var(--space-1);
+  border: 1px solid var(--color-text);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.sm-hse-matrix__bar > span {
+  display: block;
+  height: 100%;
+  background: var(--color-accent);
+}
+
+/* ---------- Equidad ---------- */
+
+.sm-hse-equity {
+  margin: 0 0 var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+}
+
+.sm-hse-equity--ok {
+  border-color: var(--color-controlado);
+}
+
+.sm-hse-equity--fail {
+  border-color: var(--color-peligro);
+  border-style: double;
+  border-width: 6px;
+}

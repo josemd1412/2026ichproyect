@@ -231,6 +231,41 @@ export type RecognizeRequest = z.infer<typeof RecognizeRequest>;
 export const RecognizeResponse = z.object({ recognition: Recognition });
 export type RecognizeResponse = z.infer<typeof RecognizeResponse>;
 
+// ── Reconocimiento del operario (BE10; HU-13, HU-18, RF-18) ───────────────
+
+/** Insignia obtenida (nivel reflexivo de Norman). `id` es el que guarda `Profile.insignias`. */
+export const Badge = z.object({
+  /** `ojo-de-halcon`, `primer-aviso`, `respaldo-del-equipo` o `guardian-zona:{zonaId}`. */
+  id: z.string().min(1),
+  /** Nombre para mostrar y leer en voz alta ("Guardián de la zona 1"). */
+  nombre: z.string().min(1),
+  descripcion: z.string().min(1),
+  en: IsoDateTime,
+});
+export type Badge = z.infer<typeof Badge>;
+
+/** P09 (operario) y S03 (supervisor): insignias y reconocimientos recibidos, del más reciente. */
+export const RecognitionsResponse = z.object({
+  /** Reportes válidos enviados en los últimos 7 días (racha semanal; nunca se "pierde"). */
+  racha: z.number().int().min(0),
+  insignias: z.array(Badge),
+  reconocimientos: z.array(Recognition),
+});
+export type RecognitionsResponse = z.infer<typeof RecognitionsResponse>;
+
+/** Resumen reflexivo del turno (HU-13, criterio 3). Sin mensajes de culpa si no hubo reportes. */
+export const ShiftSummaryResponse = z.object({
+  /** Frase para leer en voz alta, ≤ 12 palabras ("Hoy tus 2 reportes ayudaron a cerrar 1 riesgo."). */
+  mensaje: z.string().min(1),
+  /** Inicio del turno considerado (UTC). */
+  desde: IsoDateTime,
+  reportes: z.number().int().min(0),
+  cerrados: z.number().int().min(0),
+  reconocimientos: z.number().int().min(0),
+  racha: z.number().int().min(0),
+});
+export type ShiftSummaryResponse = z.infer<typeof ShiftSummaryResponse>;
+
 // ── Analytics (RF-24, HSE) ─────────────────────────────────────────────────
 
 /** Sin `from`/`to`, el backend usa los últimos 30 días (hora del sitio, UTC−5). */

@@ -36,7 +36,6 @@ const HSE = ['hse'] as const;
 /** Indicadores y telemetría: HSE y administrador (la ruta del backend admite ambos). */
 const HSE_ADMIN = ['hse', 'admin'] as const;
 const OPERARIO = ['operario'] as const;
-const SUPERVISOR = ['supervisor'] as const;
 /** Gestión de alertas (BE8): el supervisor y el ingeniero HSE. */
 const SUPERVISION = ['supervisor', 'hse'] as const;
 /** El acuse "Recibido" también lo puede dar la brigada (RF-11). */
@@ -114,6 +113,30 @@ export const apiContract = {
     access: 'todos',
     params: S.IdParams,
     response: S.DeletedResponse,
+  }),
+
+  // Reconocimiento (BE10; HU-13, HU-18)
+  /** P09: racha semanal, insignias y reconocimientos propios. */
+  myRecognitions: endpoint({
+    method: 'GET',
+    path: '/api/me/recognitions',
+    access: 'todos',
+    response: S.RecognitionsResponse,
+  }),
+  /** HU-13, criterio 3: resumen reflexivo del turno (se lee al cerrar sesión). */
+  shiftSummary: endpoint({
+    method: 'GET',
+    path: '/api/me/shift-summary',
+    access: 'todos',
+    response: S.ShiftSummaryResponse,
+  }),
+  /** HU-18, criterio 2: el supervisor ve las insignias de un operario (S03). */
+  userRecognitions: endpoint({
+    method: 'GET',
+    path: '/api/users/:id/recognitions',
+    access: SUPERVISION,
+    params: S.IdParams,
+    response: S.RecognitionsResponse,
   }),
 
   // Reportes del operario
@@ -230,10 +253,11 @@ export const apiContract = {
     body: S.VoidRequest,
     response: S.ReportResponse,
   }),
+  /** HU-18, CU-08: el supervisor (o HSE) reconoce el reporte; idempotente por supervisor y reporte. */
   recognizeReport: endpoint({
     method: 'POST',
     path: '/api/reports/:id/recognize',
-    access: SUPERVISOR,
+    access: SUPERVISION,
     params: S.IdParams,
     body: S.RecognizeRequest,
     response: S.RecognizeResponse,

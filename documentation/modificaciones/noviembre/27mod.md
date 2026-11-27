@@ -20,3 +20,5 @@
 - **W7 – FE8 🟢:** interfaz desktop del supervisor (3 zonas, filtros en la URL, teclado completo, foco atrapado en el *overlay*). Total en `main`: 601 tests.
 - Lanzado **FE9** (H01 indicadores HSE en desktop; dependencias FE8 y BE11 en 🟢).
 - **W8 – FE9 🟢:** H01 indicadores HSE con gráficos SVG accesibles (tabla alternativa en cada uno), exportación CSV y calidad de la conversación. Con los datos simulados: 64 reportes, precisión de la IA 77,8 %, p90 del LLM 3,6 s, brecha de WER 1,45 pp (cumple).
+- **W7 – FE7 🟢:** diseño emocional y ayuda contextual (P08, derivación, insignias, "Reconocer", resumen del turno, catálogo de *microcopy* auditado). El test de idempotencia del seed recibió 30 s de límite (era inestable bajo carga). Total en `main`: 649 tests.
+- Lanzado **EVF** (evaluación formativa, parte automática). Último requisito para G3.

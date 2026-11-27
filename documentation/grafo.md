@@ -411,7 +411,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | FE4 | 🤖 | FE2, BE8 | 🟢 | agente W6 | `core/realtime` (`useRealtime`), S01 compacto, S02 *overlay* bloqueante para rojos, S03 con acciones y severidad pendiente. `report:new` llegó en 175 ms en la prueba manual. Ganchos: `RecognizeSlot` (FE7), `SupervisorScreen` (FE8) |
 | FE5 | 🤖 | FE3, BE8 | 🟢 | agente W6 | Botón de emergencia de 2 s, P06 con acuse y falsa alarma, deshacer, cancelar en servidor, P07, `GET /api/zones`. Acuses por socket propio + *polling* (TODO migrar a `core/realtime`) |
 | FE6 | 🤖 | FE3, BE4 | 🟢 | agente W6 | Cola IndexedDB, borrador local por reglas, sincronización con emergencias primero (≤ 10 s), *Background Sync*, contador de pendientes, SW con `NavigationRoute`. `/reports/emergency` aún sin `clientId` |
-| FE7 | 🤖 | FE3, FE4, BE9, BE10 | ⬜ | | |
+| FE7 | 🤖 | FE3, FE4, BE9, BE10 | 🟢 | agente W7 | P08 ayuda + 6 tarjetas + derivación al supervisor, insignia animada en P05, `recognition:new`, P09 (vocabulario, insignias, borrar emociones), resumen del turno, botón "Reconocer", catálogo de *microcopy* con auditoría RNF-10. Acuses de FE5 migrados a `core/realtime` |
 | FE8 | 🤖 | FE4 | 🟢 | agente W7 | Vista de 3 zonas desde 1280 px (filtros en la URL, grupos por zona, panel de detalle), teclado completo (↑↓, Enter, R/A/C, Esc), foco atrapado en S02, región `aria-live`. Patrón `SupervisorPlatformView` para FE9 |
 | FE9 | 🤖 | FE8, BE11 | 🟢 | agente W8 | H01 en `/hse` (desktop): tarjetas, barras/serie/matriz en SVG propio con tabla alternativa, exportar CSV con filtros, calidad de la conversación con equidad de WER. Con el seed: 64 reportes, precisión IA 77,8 % |
 | EVF | 🤝 | FE3, FE4 | ⬜ | | Se divide en EVF.n |

@@ -402,7 +402,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | BE8 | 🤖 | BE7, BE2 | ⬜ | | |
 | BE9 | 🤖 | BE7 | ⬜ | | |
 | BE10 | 🤖 | BE8 | ⬜ | | |
-| BE11 | 🤖 | BE7 | ⬜ | | |
+| BE11 | 🤖 | BE7 | 🟢 | agente W5 | `/analytics` (conteos, tiempos de acuse y cierre, precisión IA con matriz 3×3, serie diaria) y CSV (BOM, `;`, anti-fórmulas). Hora del sitio UTC−5 |
 | BE12 | 🤖 | BE8, BE5 | ⬜ | | |
 | BE13 | 🤖 | BE7 | ⬜ | | |
 | FE1 | 🤖 | B2, B5 | 🟢 | agente W2 | `SpeechInput`, `SpeechOutput` (*barge-in*), `parseCommand` (~60 casos), `usePushToTalk`, feedback, telemetría. Teclas de volumen no llegan a la web en Android/iOS. Falta medir en un celular real |

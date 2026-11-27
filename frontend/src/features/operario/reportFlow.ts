@@ -16,6 +16,7 @@ import { getSessionTelemetry, useSessionStore } from '../../core/store';
 import type { TelemetryClient } from '../../core/telemetry';
 import { getSpeechOutput } from '../../core/voice';
 import type { CorrectableField, SpeechInput, SpeechOutput } from '../../core/voice';
+import { adaptToEmotion } from './emotionPacing';
 import {
   DISCARDED_MESSAGE,
   EMERGENCY_SENT_MESSAGE,
@@ -319,6 +320,9 @@ export async function submitReport(texto: string): Promise<DraftResponse | null>
       },
     ]);
   }
+
+  // FE7: con estrés o miedo la voz baja 0.1× por un rato (HU-12; el servidor antepone la frase).
+  adaptToEmotion(response.triage.emocionInferida, deps.output());
 
   const draft: DraftState = {
     report: response.report,

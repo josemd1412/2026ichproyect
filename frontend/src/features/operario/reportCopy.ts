@@ -1,4 +1,5 @@
 import type { Protocol, RiskType, Severity, TriageResult } from '@safemine/shared';
+import { PHRASE_CATALOG } from '../../content/microcopy/catalog';
 import type { RiskStatus } from '../../design-system';
 
 /**
@@ -33,7 +34,8 @@ export const FASTEST_MESSAGE = 'Ya hablo lo más rápido posible.';
 export const ZONE_QUESTION = '¿En qué zona?';
 export const ZONE_NOT_FOUND = 'No encontré esa zona. Elige una de la lista.';
 export const SEND_FAILED_PREFIX = 'No pude enviarlo todavía.';
-export const EMERGENCY_SENT_MESSAGE = 'Alerta enviada. Primero ponte a salvo.';
+/** Primera variante de "Emergencia" del catálogo (guía de voz §7). */
+export const EMERGENCY_SENT_MESSAGE: string = PHRASE_CATALOG.emergencia[0];
 
 /** "¿Es en zona 3, donde estás?" (guía de voz §5, *default* inteligente). */
 export function proposeCurrentZone(corto: string): string {

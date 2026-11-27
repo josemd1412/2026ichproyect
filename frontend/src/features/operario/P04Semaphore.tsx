@@ -217,6 +217,8 @@ export function SemaphoreScreen() {
 
   const ptt = useReportTalk({
     disabled: busy || phase !== 'semaforo',
+    // FE7: 2 comandos no entendidos seguidos abren P08 (HU-14, criterio 3).
+    helpContext: 'P04',
     onResult: (result: PushToTalkResult) => void handleCommand(result.comando),
   });
 

@@ -59,7 +59,7 @@ function takeOverReportFlow(): void {
 /**
  * P06 – Emergencia (HU-07, HU-08 criterio 3, CU-04; informe §10.1 y §10.3 Flujo 2). 📱
  *
- * Pantalla roja con el octágono ✕ y "AYUDA EN CAMINO", la instrucción de autoprotección y los
+ * Pantalla roja con el octágono ✕ y "Ayuda en camino" (en mayúsculas por CSS), la instrucción de autoprotección y los
  * pasos del protocolo, el estado de recepción ("Lucía y la brigada recibieron la alerta"), un
  * botón para hablar y completar la descripción, y "Fue falsa alarma" con confirmación. Sin
  * conexión indica "Busca a tu supervisor o usa la radio" y reintenta solo.

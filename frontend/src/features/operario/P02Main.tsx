@@ -84,6 +84,8 @@ export function MainScreen() {
 
   const ptt = useReportTalk({
     disabled: processing,
+    // FE7: 2 comandos no entendidos seguidos abren P08 (HU-14, criterio 3).
+    helpContext: 'P02',
     // Primera respuesta audible ≤ 700 ms, sin esperar al backend (RNF-05, guía de voz §1.1).
     onRelease: () => void getReportFlowDeps().output().speak(pickBackchannel()),
     onResult: handleResult,

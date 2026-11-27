@@ -1,0 +1,36 @@
+/* Botón "Reconocer" de S03 (FE7; HU-18, CU-08). */
+.sm-recognize {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+
+.sm-recognize__hint,
+.sm-recognize__message {
+  margin: 0;
+}
+
+.sm-recognize__hint {
+  color: var(--color-text-muted);
+}
+
+.sm-recognize__message {
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-recognize__badges h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-body);
+}
+
+.sm-recognize__badges ul {
+  margin: 0;
+  padding-left: var(--space-6);
+}
+
+.sm-recognize__badges p {
+  margin: 0;
+  color: var(--color-text-muted);
+}

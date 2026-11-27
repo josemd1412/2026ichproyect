@@ -4,10 +4,13 @@ import { TTS_RATE_MAX, TTS_RATE_MIN } from '@safemine/shared';
 import type { Consents, ProfilePatchRequest } from '@safemine/shared';
 import { Button, THEMES, THEME_LABELS, THEME_NAMES } from '../../design-system';
 import { toFriendlyMessage } from '../../core/api';
-import { logout, savePreferences, useSessionStore } from '../../core/store';
+import { savePreferences, useSessionStore } from '../../core/store';
 import { clampRate, getSpeechOutput, RATE_STEP } from '../../core/voice';
 import { LOGIN_PATH } from '../../app/session';
+import type { LoginLocationState } from './P01Login';
 import { CONSENT_OPTIONS } from './P00Consent';
+import { EmotionsControl, LearnedWords, MyBadges } from './P09Learned';
+import { closeShift } from './shiftSummary';
 import './operario.css';
 
 const VOLUME_STEP = 0.1;
@@ -92,14 +95,15 @@ function Stepper(props: StepperProps) {
  *
  * Cada cambio se aplica al instante (tema con `ThemeProvider`, voz con `SpeechOutput`, a través
  * del *store* de sesión) y se guarda con `PATCH /api/me/profile`. Incluye los consentimientos de
- * P00, la sección "Lo que aprendí de ti" (memoria persistente con control del usuario; la
- * completa FE7) y "Cerrar sesión".
+ * P00, "Lo que aprendí de ti", "Mis insignias" y el borrado de emociones (FE7, memoria persistente
+ * con control del usuario) y "Cerrar sesión" con el resumen del turno.
  */
 export function ProfileScreen() {
   const profile = useSessionStore((s) => s.profile);
   const user = useSessionStore((s) => s.user);
   const navigate = useNavigate();
   const [status, setStatus] = useState<string | null>(null);
+  const [closing, setClosing] = useState(false);
 
   if (!profile) return null;
 
@@ -224,23 +228,29 @@ export function ProfileScreen() {
         ))}
       </fieldset>
 
-      <section className="sm-learned" aria-labelledby="titulo-aprendido">
-        <h2 id="titulo-aprendido">Lo que aprendí de ti</h2>
-        <p className="sm-page__lead">
-          Aún no he aprendido palabras tuyas. Cuando corrijas un término, aparecerá aquí y podrás
-          borrarlo.
-        </p>
-      </section>
+      {/* FE7: memoria persistente con control del usuario (HU-11 c. 4, HU-12, HU-13). */}
+      <LearnedWords />
+      {user?.rol === 'operario' ? (
+        <>
+          <MyBadges />
+          <EmotionsControl profile={profile} />
+        </>
+      ) : null}
 
       <Button
         variant="secondary"
         fullWidth
+        disabled={closing}
         onClick={() => {
-          logout();
-          navigate(LOGIN_PATH, { replace: true });
+          setClosing(true);
+          // FE7: al cerrar sesión se lee el resumen del turno si hay datos (HU-13, criterio 3).
+          void closeShift().then((shiftSummary) => {
+            const state: LoginLocationState = { shiftSummary };
+            navigate(LOGIN_PATH, { replace: true, state });
+          });
         }}
       >
-        Cerrar sesión
+        {closing ? 'Cerrando sesión…' : 'Cerrar sesión'}
       </Button>
     </section>
   );

@@ -9,11 +9,14 @@ import { ClarifyScreen } from './P04bClarify';
 import { SentScreen } from './P05Sent';
 import { EmergencyScreen } from './P06Emergency';
 import { MyReportsScreen } from './P07MyReports';
+import { HelpScreen } from './P08Help';
+import { OperatorSession } from './OperatorSession';
 import { EXTERNAL_PATHS, REPORT_PATHS } from './useFlowRoute';
 
 /**
  * Rutas de la feature operario. FE2 registra P00, P01 y P09; FE3, FE5 y FE7 agregan aquí las
- * suyas (P02–P08), envolviendo con `<RequireSession>` las que exigen sesión.
+ * suyas (P02–P08), envolviendo con `<RequireSession>` las que exigen sesión. Las pantallas solo
+ * del operario usan `<OperatorSession>` (FE7): sesión + tiempo real (acuses y reconocimientos).
  */
 export const routes: FeatureRoute[] = [
   // P00: primer uso. Sin `title`: no aparece en los menús.
@@ -35,9 +38,9 @@ export const routes: FeatureRoute[] = [
     path: REPORT_PATHS.main,
     title: 'Mantén para hablar',
     element: (
-      <RequireSession>
+      <OperatorSession>
         <MainScreen />
-      </RequireSession>
+      </OperatorSession>
     ),
     roles: ['operario'],
     platforms: ['mobile'],
@@ -45,9 +48,9 @@ export const routes: FeatureRoute[] = [
   {
     path: REPORT_PATHS.semaphore,
     element: (
-      <RequireSession>
+      <OperatorSession>
         <SemaphoreScreen />
-      </RequireSession>
+      </OperatorSession>
     ),
     roles: ['operario'],
     platforms: ['mobile'],
@@ -56,9 +59,9 @@ export const routes: FeatureRoute[] = [
   {
     path: REPORT_PATHS.clarify,
     element: (
-      <RequireSession>
+      <OperatorSession>
         <ClarifyScreen />
-      </RequireSession>
+      </OperatorSession>
     ),
     roles: ['operario'],
     platforms: ['mobile'],
@@ -66,9 +69,9 @@ export const routes: FeatureRoute[] = [
   {
     path: REPORT_PATHS.sent,
     element: (
-      <RequireSession>
+      <OperatorSession>
         <SentScreen />
-      </RequireSession>
+      </OperatorSession>
     ),
     roles: ['operario'],
     platforms: ['mobile'],
@@ -77,9 +80,9 @@ export const routes: FeatureRoute[] = [
   {
     path: EXTERNAL_PATHS.emergency,
     element: (
-      <RequireSession>
+      <OperatorSession>
         <EmergencyScreen />
-      </RequireSession>
+      </OperatorSession>
     ),
     roles: ['operario'],
     platforms: ['mobile'],
@@ -89,9 +92,21 @@ export const routes: FeatureRoute[] = [
     path: EXTERNAL_PATHS.myReports,
     title: 'Mis reportes',
     element: (
-      <RequireSession>
+      <OperatorSession>
         <MyReportsScreen />
-      </RequireSession>
+      </OperatorSession>
+    ),
+    roles: ['operario'],
+    platforms: ['mobile'],
+  },
+  // FE7: P08 Ayuda contextual (3 ejemplos según la pantalla de origen y tarjetas de riesgo).
+  {
+    path: EXTERNAL_PATHS.help,
+    title: 'Ayuda',
+    element: (
+      <OperatorSession>
+        <HelpScreen />
+      </OperatorSession>
     ),
     roles: ['operario'],
     platforms: ['mobile'],

@@ -75,6 +75,8 @@
 
 .sm-p06 h1 {
   margin: 0;
+  /* Mayúsculas solo visuales: el texto queda en minúsculas para el lector de pantalla. */
+  text-transform: uppercase;
   font-family: var(--font-family-display);
   font-size: var(--font-size-status);
   font-stretch: condensed;

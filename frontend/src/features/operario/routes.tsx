@@ -3,6 +3,11 @@ import { CONSENT_PATH, LOGIN_PATH, RequireSession } from '../../app/session';
 import { ConsentScreen } from './P00Consent';
 import { LoginScreen } from './P01Login';
 import { ProfileScreen } from './P09Profile';
+import { MainScreen } from './P02Main';
+import { SemaphoreScreen } from './P04Semaphore';
+import { ClarifyScreen } from './P04bClarify';
+import { SentScreen } from './P05Sent';
+import { REPORT_PATHS } from './useFlowRoute';
 
 /**
  * Rutas de la feature operario. FE2 registra P00, P01 y P09; FE3, FE5 y FE7 agregan aquí las
@@ -22,5 +27,48 @@ export const routes: FeatureRoute[] = [
         <ProfileScreen />
       </RequireSession>
     ),
+  },
+  // FE3: reporte por voz (P02 con P03, P04, P04b, P05). Solo operario, interfaz celular.
+  {
+    path: REPORT_PATHS.main,
+    title: 'Mantén para hablar',
+    element: (
+      <RequireSession>
+        <MainScreen />
+      </RequireSession>
+    ),
+    roles: ['operario'],
+    platforms: ['mobile'],
+  },
+  {
+    path: REPORT_PATHS.semaphore,
+    element: (
+      <RequireSession>
+        <SemaphoreScreen />
+      </RequireSession>
+    ),
+    roles: ['operario'],
+    platforms: ['mobile'],
+    fullScreen: true,
+  },
+  {
+    path: REPORT_PATHS.clarify,
+    element: (
+      <RequireSession>
+        <ClarifyScreen />
+      </RequireSession>
+    ),
+    roles: ['operario'],
+    platforms: ['mobile'],
+  },
+  {
+    path: REPORT_PATHS.sent,
+    element: (
+      <RequireSession>
+        <SentScreen />
+      </RequireSession>
+    ),
+    roles: ['operario'],
+    platforms: ['mobile'],
   },
 ];

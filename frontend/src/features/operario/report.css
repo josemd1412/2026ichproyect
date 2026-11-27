@@ -1,0 +1,394 @@
+/* Reporte por voz (FE3): P02, P03, P04, P04b y P05. Solo tokens del design system. */
+
+/* ---------- Botón push-to-talk ---------- */
+.sm-talk {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  width: 100%;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: var(--space-6) var(--space-4);
+  border: var(--border-width) solid var(--color-on-accent);
+  border-radius: calc(var(--radius) * 2);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-status);
+  font-weight: var(--font-weight-bold);
+  font-stretch: condensed;
+  line-height: 1.1;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: none; /* mantener presionado sin desplazar ni hacer zoom */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.sm-talk--hero {
+  flex: 1;
+  min-height: 50vh;
+  min-height: 50dvh;
+}
+
+.sm-talk--compact {
+  flex-direction: row;
+  font-size: var(--font-size-label);
+  padding: var(--space-3) var(--space-4);
+}
+
+.sm-talk__icon {
+  font-size: 1.6em;
+  line-height: 1;
+}
+
+.sm-talk--compact .sm-talk__icon {
+  font-size: 1.3em;
+}
+
+.sm-talk--escuchando {
+  background: var(--color-surface);
+  color: var(--color-accent-text);
+  border-color: var(--color-accent);
+  border-style: dashed;
+}
+
+.sm-talk--procesando {
+  cursor: progress;
+  border-style: dotted;
+}
+
+.sm-talk:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 4px;
+}
+
+/* ---------- P02 ---------- */
+.sm-p02 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius);
+}
+
+.sm-p02__top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sm-p02__speech {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border-left: var(--border-width) solid var(--color-accent);
+  background: var(--color-surface);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-p02__hint {
+  margin: 0;
+  color: var(--color-text-muted);
+  text-align: center;
+}
+
+.sm-p02__aux {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--touch-gap);
+}
+
+/* Borde pulsante mientras escucha (HU-02, criterio 1). */
+.sm-p02--listening {
+  border-color: var(--color-accent);
+  animation: sm-border-pulse 1s ease-in-out infinite;
+}
+
+@keyframes sm-border-pulse {
+  0%,
+  100% {
+    box-shadow: inset 0 0 0 0 var(--color-accent);
+  }
+  50% {
+    box-shadow: inset 0 0 0 10px var(--color-accent);
+  }
+}
+
+/* ---------- P03 ---------- */
+.sm-p03 {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.sm-p03__state {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-accent-text);
+}
+
+.sm-p03__transcript {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.25;
+}
+
+.sm-p03__slow {
+  margin: 0;
+  color: var(--color-text-muted);
+}
+
+.sm-p03__wave {
+  display: inline-block;
+  animation: sm-wave 1s ease-in-out infinite;
+}
+
+@keyframes sm-wave {
+  50% {
+    transform: scale(1.4);
+  }
+}
+
+/* Animación sobria de "Procesando…": tres puntos que se encienden por turno. */
+.sm-p03__dots {
+  display: inline-flex;
+  gap: 6px;
+  vertical-align: middle;
+}
+
+.sm-p03__dots span {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.3;
+  animation: sm-dot 1.2s ease-in-out infinite;
+}
+
+.sm-p03__dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.sm-p03__dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+@keyframes sm-dot {
+  40% {
+    opacity: 1;
+  }
+}
+
+/* ---------- P04 ---------- */
+.sm-p04 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-height: 100dvh;
+  padding: var(--space-4);
+  padding-bottom: max(var(--space-4), env(safe-area-inset-bottom));
+}
+
+.sm-p04--controlado {
+  background: var(--color-controlado);
+  color: var(--color-on-controlado);
+}
+
+.sm-p04--precaucion {
+  background: var(--color-precaucion);
+  color: var(--color-on-precaucion);
+}
+
+.sm-p04--peligro {
+  background: var(--color-peligro);
+  color: var(--color-on-peligro);
+}
+
+.sm-p04 .sm-p04__status {
+  min-height: auto;
+  padding: var(--space-4) 0;
+}
+
+.sm-p04 .sm-p04__status .sm-status__shape {
+  width: min(45vw, 11rem);
+  height: min(45vw, 11rem);
+}
+
+.sm-p04__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: center;
+}
+
+.sm-tag {
+  padding: var(--space-1) var(--space-3);
+  border: 2px solid currentColor;
+  border-radius: 999px;
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-tag--provisional {
+  border-style: dashed;
+}
+
+.sm-p04__summary {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.2;
+  text-align: center;
+}
+
+.sm-p04__fields {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+}
+
+.sm-p04__field {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) var(--space-3);
+  border: 2px solid transparent;
+  border-radius: var(--radius);
+}
+
+.sm-p04__field dt {
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-p04__field dd {
+  margin: 0;
+  text-align: right;
+}
+
+/* Campo corregido: marco grueso y la palabra "corregido" (no solo color, HU-06 criterio 4). */
+.sm-p04__field--changed {
+  border: var(--border-width) solid currentColor;
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-p04__protocol {
+  padding: var(--space-3) var(--space-4);
+  border: 2px solid currentColor;
+  border-radius: var(--radius);
+}
+
+.sm-p04__protocol p,
+.sm-p04__protocol ol {
+  margin: 0;
+}
+
+.sm-p04__protocol ol {
+  padding-left: var(--space-6);
+}
+
+.sm-p04__protocol-source {
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-p04__speech {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-p04__correct {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.sm-p04__correct p {
+  margin: 0;
+}
+
+.sm-p04__actions,
+.sm-p04b__options {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+/* ---------- P04b ---------- */
+.sm-p04b__proposal {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+}
+
+/* ---------- P05 ---------- */
+.sm-p05 {
+  align-items: center;
+  text-align: center;
+}
+
+.sm-p05 h1 {
+  margin: 0;
+  font-size: var(--font-size-status);
+}
+
+.sm-p05__message {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-p05__check svg {
+  width: min(50vw, 12rem);
+  height: min(50vw, 12rem);
+  fill: none;
+  stroke: var(--color-controlado);
+  stroke-width: 8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.sm-p05__check circle {
+  stroke-dasharray: 280;
+  stroke-dashoffset: 280;
+  animation: sm-draw 0.5s ease-out forwards;
+}
+
+.sm-p05__check path {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  animation: sm-draw 0.35s 0.45s ease-out forwards;
+}
+
+@keyframes sm-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sm-p02--listening,
+  .sm-p03__wave,
+  .sm-p03__dots span {
+    animation: none;
+  }
+  .sm-p03__dots span {
+    opacity: 1;
+  }
+  .sm-p05__check circle,
+  .sm-p05__check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+}

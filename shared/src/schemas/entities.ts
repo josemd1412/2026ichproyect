@@ -28,9 +28,25 @@ export const User = z.object({
 });
 export type User = z.infer<typeof User>;
 
+/** Límites de la velocidad de la voz (HU-24, criterio 1: 0.8×–1.3×). */
+export const TTS_RATE_MIN = 0.8;
+export const TTS_RATE_MAX = 1.3;
+
+/**
+ * Consentimiento granular del primer uso (P00, RNF-09, Ley 29733). Cada permiso es independiente:
+ * `voz` (usar el micrófono y guardar la transcripción), `emociones` (registrar el estado emocional
+ * para adaptar el tono) y `vocabulario` (aprender las correcciones habituales). Por defecto, `false`.
+ */
+export const Consents = z.object({
+  voz: z.boolean(),
+  emociones: z.boolean(),
+  vocabulario: z.boolean(),
+});
+export type Consents = z.infer<typeof Consents>;
+
 /** Preferencias que el usuario puede editar (RF-02, HU-24, pantalla P09). */
 export const ProfilePreferences = z.object({
-  ttsRate: z.number().min(0.5).max(2),
+  ttsRate: z.number().min(TTS_RATE_MIN).max(TTS_RATE_MAX),
   ttsVolume: z.number().min(0).max(1),
   tema: Theme,
   modoSilencio: z.boolean(),
@@ -38,6 +54,7 @@ export const ProfilePreferences = z.object({
   anonimoPorDefecto: z.boolean(),
   zonaHabitualId: Id.nullable(),
   turnoId: Id.nullable(),
+  consentimientos: Consents,
 });
 export type ProfilePreferences = z.infer<typeof ProfilePreferences>;
 

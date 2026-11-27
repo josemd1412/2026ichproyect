@@ -28,10 +28,12 @@ datasource db {
 // ---------------------------------------------------------------------------
 
 /// Rol del usuario (RF-01). Los valores coinciden con los de @safemine/shared.
+/// `brigada` (brigada de emergencia) lo agregó BE1 en la migración `add_brigada_role`.
 enum Role {
   operario
   supervisor
   hse
+  brigada
   admin
 }
 

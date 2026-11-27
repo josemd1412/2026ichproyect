@@ -40,8 +40,11 @@ export const REPORT_STATES = [
 export const ReportState = z.enum(REPORT_STATES);
 export type ReportState = z.infer<typeof ReportState>;
 
-/** Roles de usuario (RF-01). `admin` es soporte técnico (HU-21, CU-11), no un stakeholder. */
-export const ROLES = ['operario', 'supervisor', 'hse', 'admin'] as const;
+/**
+ * Roles de usuario (RF-01). `brigada` es la brigada de emergencia (stakeholder secundario, recibe las
+ * alertas rojas). `admin` es soporte técnico (HU-21, CU-11), no un stakeholder.
+ */
+export const ROLES = ['operario', 'supervisor', 'hse', 'brigada', 'admin'] as const;
 export const Role = z.enum(ROLES);
 export type Role = z.infer<typeof Role>;
 

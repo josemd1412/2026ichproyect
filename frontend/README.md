@@ -74,6 +74,17 @@ El rol, la zona y el turno vienen de `useSession()` (`src/app/session.tsx`), que
   - `/supervisor/reporte/:id` – **S03**: datos, transcripción, "Sugerido por IA", severidad IA frente a final, protocolo citado y acciones Recibido, Asignar (opciones rápidas por toque o dictado), Cerrar (nota opcional), Anular (falsa alarma o duplicado) y cambio de severidad, que se envía como `severidadFinal` con la siguiente acción.
   - Ganchos: `SupervisorScreen` (sesión + tiempo real + S02) y `useSupervisorStore` para la vista desktop (FE8); `RecognizeSlot.tsx` es el hueco del botón "Reconocer" (FE7).
 
+## Supervisor en desktop (FE8)
+
+- **Elección de vista:** las rutas `/supervisor` y `/supervisor/reporte/:id` envuelven su pantalla en `SupervisorPlatformView` (`features/supervisor/desktop/`). Con `usePlatform() === 'desktop'` (supervisor u HSE con ventana ≥ 1280 px) se ve `SupervisorDesktop`; en pantallas menores, la vista compacta de FE4 (S01 y S03 a pantalla completa).
+- **S01 completo 💻** en tres zonas:
+  1. Filtros por zona, estado, tipo y severidad en la _query_ (`?zona=z3&estado=ENVIADO&tipo=gas&severidad=rojo`), que se aplican sobre los reportes ya cargados, sin volver a pedirlos, y se pueden compartir como enlace. Debajo, "Mostrando N de M", contadores por severidad (abiertas) y estado, operarios conectados con su nombre y la lista de atajos.
+  2. Alertas agrupadas por zona (nombres de `GET /api/zones`), con rojo arriba y grupos ordenados por su alerta más grave. Una alerta nueva (`report:new`) aparece en su grupo con una animación breve (se anula con `prefers-reduced-motion`) y se anuncia en una región `aria-live` ("Nueva alerta precaución: Derrumbe en Zona 4").
+  3. Panel de detalle S03 integrado (`ReportDetail embedded`): `/supervisor/reporte/:id` conserva los filtros, y "Recibido" en S02 abre el reporte en este panel.
+- **Teclado (HU-17 c. 3, WCAG 2.2 AA):** ↑/↓, Inicio/Fin recorren la lista (un solo elemento tabulable); Enter abre el detalle y lleva el foco a su título; **R** = Recibido, **A** = Asignar (abre el formulario y enfoca "Responsable"), **C** = Cerrar (abre el formulario de cierre); Esc cierra el detalle y devuelve el foco a la tarjeta. Los atajos no actúan dentro de campos de texto y se declaran con `aria-keyshortcuts`. Mientras S02 está abierto, `useBlockingFocusTrap` atrapa el foco en el diálogo; Esc no lo cierra (solo "Recibido").
+- **Reutilización:** `useSupervisorStore`, `actions.ts` (vía `ReportDetail`), `AlertCard` (nuevas _props_ `to`, `zoneName` y atributos del enlace) y `S03ReportDetail` (`ReportDetail` con `embedded` y un `ref` con `run('ack' | 'assign' | 'close')`).
+- **Para FE9 (H01):** `SupervisorPlatformView` muestra cómo elegir la vista con `usePlatform()`; `desktop/filters.ts` (filtros en la URL, agrupar y contar) y `useBlockingFocusTrap` son reutilizables.
+
 ## Design system
 
 - **Tokens** (`design-system/tokens.css`): tipografía condensada gruesa, `--font-size-status` (44 px ≥ 32 pt), espaciado `--space-*`, `--touch-min` (76 px ≈ 20 mm) y `--touch-gap` (32 px ≈ 8 mm).

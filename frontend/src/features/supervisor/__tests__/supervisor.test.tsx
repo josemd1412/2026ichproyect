@@ -189,12 +189,14 @@ describe('S01 compacto (HU-15 c. 3 y 4, HU-17 c. 4)', () => {
     expect(await screen.findByText('En vivo')).toBeTruthy();
   });
 
-  it('a 1280 px se usa la misma interfaz móvil dentro del shell desktop', async () => {
+  it('a 1280 px el shell desktop muestra el S01 completo de FE8, no la lista compacta', async () => {
     const r = makeReport();
     mockSupervisorApi([r]);
     renderSupervisor('/supervisor', 1280);
-    await waitFor(() => expect(cardIds()).toEqual([r.id]));
+    await waitFor(() => expect(document.querySelector(`[data-report-id="${r.id}"]`)).toBeTruthy());
     expect(document.querySelector('[data-shell="desktop"]')).toBeTruthy();
+    expect(document.querySelector('[data-view="desktop"]')).toBeTruthy();
+    expect(screen.queryByRole('list', { name: 'Alertas de la sala' })).toBeNull();
   });
 });
 

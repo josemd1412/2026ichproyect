@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { SEVERITIES, type Protocol, type Report, type Severity } from '@safemine/shared';
 import { useSession } from '../../app/session';
@@ -89,6 +89,29 @@ function QuickOptions({
  */
 export function ReportDetailScreen() {
   const { id = '' } = useParams();
+  return <ReportDetail reportId={id} />;
+}
+
+/** Atajos de teclado del panel de detalle en desktop (FE8): R = Recibido, A = Asignar, C = Cerrar. */
+export type DetailCommand = 'ack' | 'assign' | 'close';
+
+export interface ReportDetailHandle {
+  /** Ejecuta la acción si el estado del reporte la admite; devuelve `false` si no. */
+  run(command: DetailCommand): boolean;
+}
+
+export interface ReportDetailProps {
+  reportId: string;
+  /**
+   * Panel dentro del S01 completo de desktop (FE8): título `h2`, sin enlace "Volver" y con
+   * `aria-keyshortcuts` en las acciones.
+   */
+  embedded?: boolean;
+  ref?: Ref<ReportDetailHandle>;
+}
+
+/** Contenido de S03 para un reporte. Lo usan la pantalla móvil y el panel derecho de desktop. */
+export function ReportDetail({ reportId: id, embedded = false, ref }: ReportDetailProps) {
   const { sala } = useSession();
   const realtime = useSupervisorRealtime();
   const stored = useSupervisorStore((s) => s.reports.find((r) => r.id === id));
@@ -107,7 +130,17 @@ export function ReportDetailScreen() {
   const [accion, setAccion] = useState('');
   const [nota, setNota] = useState('');
   const [motivo, setMotivo] = useState<VoidMotive | null>(null);
+  const [focusTarget, setFocusTarget] = useState<string | null>(null);
   const ids = useId();
+  const commandRef = useRef<(command: DetailCommand) => boolean>(() => false);
+  useImperativeHandle(ref, () => ({ run: (command) => commandRef.current(command) }), []);
+
+  // Al abrir un formulario con un atajo, el foco va a su primer campo.
+  useEffect(() => {
+    if (!focusTarget) return;
+    document.getElementById(focusTarget)?.focus();
+    setFocusTarget(null);
+  }, [focusTarget]);
 
   const report = stored ?? (local?.id === id ? local : null);
 
@@ -130,12 +163,16 @@ export function ReportDetailScreen() {
     if (protocolId && !protocol) void loadProtocol(protocolId).catch(() => undefined);
   }, [protocolId, protocol]);
 
+  const Heading = embedded ? 'h2' : 'h1';
+  const Subheading = embedded ? 'h3' : 'h2';
+  const shortcut = (key: string) => (embedded ? { 'aria-keyshortcuts': key } : {});
+
   if (!report) {
     return (
       <section className="sm-s03" aria-labelledby="s03-titulo">
-        <h1 id="s03-titulo">Detalle del reporte</h1>
+        <Heading id="s03-titulo">Detalle del reporte</Heading>
         <p role="status">{loadError ?? 'Cargando el reporte…'}</p>
-        <BackLink />
+        {embedded ? null : <BackLink />}
       </section>
     );
   }
@@ -204,13 +241,38 @@ export function ReportDetailScreen() {
     setPanel(panel === next ? 'none' : next);
   };
 
+  commandRef.current = (command) => {
+    if (busy || final) return false;
+    if (command === 'ack' && report.estado === 'ENVIADO') {
+      void onAck();
+      return true;
+    }
+    if (command === 'assign' && report.estado === 'RECIBIDO') {
+      setConfirmation(null);
+      setActionError(null);
+      setPanel('assign');
+      setFocusTarget(`${ids}-resp`);
+      return true;
+    }
+    if (command === 'close' && report.estado === 'EN_ATENCION') {
+      setConfirmation(null);
+      setActionError(null);
+      setPanel('close');
+      setFocusTarget(`${ids}-nota`);
+      return true;
+    }
+    return false;
+  };
+
   return (
     <section className="sm-s03" aria-labelledby="s03-titulo">
-      <BackLink />
+      {embedded ? null : <BackLink />}
       <header className="sm-s03__header">
         <StatusShape status={SEVERITY_STATUS[current]} size="compact" />
         <div>
-          <h1 id="s03-titulo">{RISK_TYPE_LABELS[report.tipo]}</h1>
+          <Heading id="s03-titulo" tabIndex={-1}>
+            {RISK_TYPE_LABELS[report.tipo]}
+          </Heading>
           <p className="sm-s03__state">
             Estado: <strong data-testid="estado-reporte">{STATE_LABELS[report.estado]}</strong>
             {report.emergencia ? (
@@ -302,7 +364,7 @@ export function ReportDetailScreen() {
 
       {!final ? (
         <section className="sm-s03__severity" aria-labelledby={`${ids}-sev`}>
-          <h2 id={`${ids}-sev`}>Cambiar severidad</h2>
+          <Subheading id={`${ids}-sev`}>Cambiar severidad</Subheading>
           <div className="sm-quick" role="group" aria-label="Severidad">
             {SEVERITIES.toReversed().map((sev) => {
               const selected = (severity ?? current) === sev;
@@ -330,7 +392,7 @@ export function ReportDetailScreen() {
       {!final ? (
         <section className="sm-s03__actions" aria-label="Acciones">
           {report.estado === 'ENVIADO' ? (
-            <Button variant="primary" fullWidth disabled={busy} onClick={onAck}>
+            <Button variant="primary" fullWidth disabled={busy} onClick={onAck} {...shortcut('R')}>
               Recibido
             </Button>
           ) : null}
@@ -341,6 +403,7 @@ export function ReportDetailScreen() {
               fullWidth
               aria-expanded={panel === 'assign'}
               onClick={() => openPanel('assign')}
+              {...shortcut('A')}
             >
               Asignar
             </Button>
@@ -398,6 +461,7 @@ export function ReportDetailScreen() {
               fullWidth
               aria-expanded={panel === 'close'}
               onClick={() => openPanel('close')}
+              {...shortcut('C')}
             >
               Cerrar
             </Button>

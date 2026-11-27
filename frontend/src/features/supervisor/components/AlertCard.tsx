@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, type LinkProps, type To } from 'react-router-dom';
 import type { AssignedRoom, PresenceUser, Report } from '@safemine/shared';
 import { StatusShape } from '../../../design-system';
 import {
@@ -14,22 +14,36 @@ import {
 export const detailPath = (reportId: string) =>
   `/supervisor/reporte/${encodeURIComponent(reportId)}`;
 
-interface AlertCardProps {
+interface AlertCardProps extends Omit<LinkProps, 'to' | 'className' | 'children'> {
   report: Report;
   sala: AssignedRoom | null;
   presence: readonly PresenceUser[];
+  /** Destino del enlace. Por defecto, la pantalla S03; desktop (FE8) conserva los filtros. */
+  to?: To;
+  /** Nombre de la zona si se conoce por el catálogo (desktop agrupa por zona). */
+  zoneName?: string;
+  className?: string;
 }
 
 /**
  * Tarjeta de alerta del dashboard compacto (S01): forma + texto de severidad, tipo, zona, hora,
  * autor y estado. Toda la tarjeta es un enlace grande (≥ 76 px) al detalle S03.
  */
-export function AlertCard({ report, sala, presence }: AlertCardProps) {
+export function AlertCard({
+  report,
+  sala,
+  presence,
+  to,
+  zoneName,
+  className,
+  ...linkProps
+}: AlertCardProps) {
   const severity = effectiveSeverity(report);
   return (
     <Link
-      to={detailPath(report.id)}
-      className={`sm-alert-card sm-alert-card--${severity}`}
+      {...linkProps}
+      to={to ?? detailPath(report.id)}
+      className={`sm-alert-card sm-alert-card--${severity}${className ? ` ${className}` : ''}`}
       data-report-id={report.id}
       data-severity={severity}
     >
@@ -40,7 +54,7 @@ export function AlertCard({ report, sala, presence }: AlertCardProps) {
           {report.emergencia ? <span className="sm-badge sm-badge--danger">Emergencia</span> : null}
         </span>
         <span className="sm-alert-card__meta">
-          {zoneLabel(report, sala)} · {formatTime(report.creadoEn)}
+          {zoneName ?? zoneLabel(report, sala)} · {formatTime(report.creadoEn)}
         </span>
         <span className="sm-alert-card__meta">{authorLabel(report, presence)}</span>
       </span>

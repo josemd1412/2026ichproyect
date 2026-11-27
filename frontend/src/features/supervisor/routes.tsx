@@ -1,13 +1,13 @@
 import type { FeatureRoute } from '../../app/featureRoutes';
+import { SupervisorPlatformView } from './desktop/SupervisorPlatformView';
 import { DashboardScreen } from './S01Dashboard';
 import { ReportDetailScreen } from './S03ReportDetail';
 import { SupervisorScreen } from './SupervisorScreen';
 
 /**
  * Rutas del supervisor (FE4). Roles de interfaz `supervisor` (incluye a la brigada, que FE2 mapea
- * a esta interfaz) y `hse`. Sin `platforms`: en ≥ 1280 px se ve la misma interfaz móvil dentro del
- * `DesktopShell` hasta que FE8 agregue el dashboard completo (puede elegir la vista con
- * `usePlatform()` dentro de estas mismas rutas).
+ * a esta interfaz) y `hse`. Sin `platforms`: `SupervisorPlatformView` (FE8) muestra en ≥ 1280 px
+ * el S01 completo con el detalle S03 en un panel, y en el celular las pantallas compactas.
  */
 export const routes: FeatureRoute[] = [
   {
@@ -15,7 +15,7 @@ export const routes: FeatureRoute[] = [
     title: 'Alertas del turno',
     element: (
       <SupervisorScreen>
-        <DashboardScreen />
+        <SupervisorPlatformView mobile={<DashboardScreen />} />
       </SupervisorScreen>
     ),
     roles: ['supervisor', 'hse'],
@@ -24,7 +24,7 @@ export const routes: FeatureRoute[] = [
     path: '/supervisor/reporte/:id',
     element: (
       <SupervisorScreen>
-        <ReportDetailScreen />
+        <SupervisorPlatformView mobile={<ReportDetailScreen />} />
       </SupervisorScreen>
     ),
     roles: ['supervisor', 'hse'],

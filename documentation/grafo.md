@@ -406,7 +406,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | BE12 | 🤖 | BE8, BE5 | ⬜ | | |
 | BE13 | 🤖 | BE7 | ⬜ | | |
 | FE1 | 🤖 | B2, B5 | 🟢 | agente W2 | `SpeechInput`, `SpeechOutput` (*barge-in*), `parseCommand` (~60 casos), `usePushToTalk`, feedback, telemetría. Teclas de volumen no llegan a la web en Android/iOS. Falta medir en un celular real |
-| FE2 | 🤖 | B5, BE1 | ⬜ | | |
+| FE2 | 🤖 | B5, BE1 | 🟢 | agente W3 | Cliente HTTP tipado, *store* de sesión persistido, P00/P01/P09 y `MicIndicator`. Login real probado con curl vía *proxy*. Pendiente para FE3: "habla más lento" (HU-24.3), cambio de zona por voz (HU-01.4) y saludo en texto |
 | FE3 | 🤖 | FE1, FE2, BE7 | ⬜ | | |
 | FE4 | 🤖 | FE2, BE8 | ⬜ | | |
 | FE5 | 🤖 | FE3, BE8 | ⬜ | | |

@@ -2,24 +2,28 @@
  * Socket.IO sobre el mismo servidor HTTP de Fastify (D1, D4), expuesto como `app.io`.
  *
  * El handshake exige un JWT en `auth.token` (cliente: `io(url, { auth: { token } })`).
- * Si es válido, el contenido queda en `socket.data.user`. Las salas `room:{zona}-{turno}`
- * y los eventos los implementa BE2 (módulo realtime); cuando B2 tipe los eventos en
- * `@safemine/shared`, basta con reemplazar los tipos de abajo.
+ * Si es válido, el contenido queda en `socket.data.user`. Los eventos están tipados con los mapas de
+ * `@safemine/shared` (B2); las salas y la presencia las implementa el módulo realtime (BE2).
  */
 import type { FastifyInstance } from 'fastify';
-import { Server } from 'socket.io';
+import type { ClientToServerEvents, ServerToClientEvents } from '@safemine/shared';
+import { Server, type Socket } from 'socket.io';
 import type { AuthTokenPayload } from './auth';
 
-/* eslint-disable @typescript-eslint/no-explicit-any -- tipos provisionales hasta que B2/BE2 tipen los eventos */
-export type ClientToServerEvents = Record<string, (...args: any[]) => void>;
-export type ServerToClientEvents = Record<string, (...args: any[]) => void>;
-/* eslint-enable @typescript-eslint/no-explicit-any */
+export type { ClientToServerEvents, ServerToClientEvents };
 export type InterServerEvents = Record<string, never>;
 export interface SocketData {
   user: AuthTokenPayload;
 }
 
 export type AppSocketServer = Server<
+  ClientToServerEvents,
+  ServerToClientEvents,
+  InterServerEvents,
+  SocketData
+>;
+
+export type AppSocket = Socket<
   ClientToServerEvents,
   ServerToClientEvents,
   InterServerEvents,

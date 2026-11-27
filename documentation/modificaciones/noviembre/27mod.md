@@ -22,3 +22,5 @@
 - **W8 – FE9 🟢:** H01 indicadores HSE con gráficos SVG accesibles (tabla alternativa en cada uno), exportación CSV y calidad de la conversación. Con los datos simulados: 64 reportes, precisión de la IA 77,8 %, p90 del LLM 3,6 s, brecha de WER 1,45 pp (cumple).
 - **W7 – FE7 🟢:** diseño emocional y ayuda contextual (P08, derivación, insignias, "Reconocer", resumen del turno, catálogo de *microcopy* auditado). El test de idempotencia del seed recibió 30 s de límite (era inestable bajo carga). Total en `main`: 649 tests.
 - Lanzado **EVF** (evaluación formativa, parte automática). Último requisito para G3.
+- **EVF 🟡 (parte automática terminada):** informe `evaluacion/evaluacion-formativa.md`; axe-core en 17 vistas (0 violaciones tras corregir un `aria-label` en el supervisor); Lighthouse en celular: accesibilidad 100, buenas prácticas 100, rendimiento 72. 12 hallazgos: 1 con S ≥ 4 (EVF-01, P05 sin resumen con TTS silenciado → corregido), 5 entre 3 y 4, 6 menores. Propuestos EVF.1–EVF.6. Total en `main`: 666 tests.
+- **Pausa a pedido del usuario:** se espera la revisión humana de los hallazgos antes de dar 🟢 a EVF y a la compuerta G3.

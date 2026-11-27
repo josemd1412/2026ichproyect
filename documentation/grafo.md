@@ -400,11 +400,11 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | BE6 | 🤖 | BE3, BE4, BE5 | 🟢 | agente W3 | `triage(texto, contexto, deps)` nunca lanza; reintento por esquema, respaldo por reglas, RAG con cita, red de seguridad de reglas sobre la severidad del LLM. Ollama en caliente: 12–16 s y tiende a subestimar la severidad (lo corrige la red de seguridad) |
 | BE7 | 🤖 | BE6, BE1 | 🟢 | agente W4 | draft/PATCH/confirm/GET, idempotencia por `clientId`, bus `onReportEvent`, `transitionReport` transaccional. Pendiente en `shared`: `clientId` en `DraftRequest` y `EmptyBody` → `nullish` |
 | BE8 | 🤖 | BE7, BE2 | ⬜ | | |
-| BE9 | 🤖 | BE7 | ⬜ | | |
+| BE9 | 🤖 | BE7 | 🟢 | agente W5 | Vocabulario aprendido tras el mismo par en 2 reportes (con consentimiento), emociones declaradas/inferidas, horas de uso y ppm (`duracionAudioMs`), `GET/DELETE /me/vocab` |
 | BE10 | 🤖 | BE8 | ⬜ | | |
 | BE11 | 🤖 | BE7 | 🟢 | agente W5 | `/analytics` (conteos, tiempos de acuse y cierre, precisión IA con matriz 3×3, serie diaria) y CSV (BOM, `;`, anti-fórmulas). Hora del sitio UTC−5 |
 | BE12 | 🤖 | BE8, BE5 | ⬜ | | |
-| BE13 | 🤖 | BE7 | ⬜ | | |
+| BE13 | 🤖 | BE7 | 🟢 | agente W5 | `POST /telemetry` estricto (sin datos personales), listener del triage, resumen con p50/p90, fallos por etapa, turnos, WER por grupo y equidad ≤ 5 pp. WER y reintentos guardados como etapas internas (sin columnas en el esquema) |
 | FE1 | 🤖 | B2, B5 | 🟢 | agente W2 | `SpeechInput`, `SpeechOutput` (*barge-in*), `parseCommand` (~60 casos), `usePushToTalk`, feedback, telemetría. Teclas de volumen no llegan a la web en Android/iOS. Falta medir en un celular real |
 | FE2 | 🤖 | B5, BE1 | 🟢 | agente W3 | Cliente HTTP tipado, *store* de sesión persistido, P00/P01/P09 y `MicIndicator`. Login real probado con curl vía *proxy*. Pendiente para FE3: "habla más lento" (HU-24.3), cambio de zona por voz (HU-01.4) y saludo en texto |
 | FE3 | 🤖 | FE1, FE2, BE7 | ⬜ | | |

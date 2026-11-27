@@ -73,3 +73,12 @@
 - **W4 – BE7 🟢:** API de reportes (borrador con triage, corrección por campo, confirmación idempotente, listado propio), bus de eventos de dominio y `transitionReport`. Pendientes en `shared`: agregar `clientId` a `DraftRequest` y cambiar `EmptyBody` a `nullish`.
 - **Pausa por límite de uso.** Siguiente paso: lanzar la W5 (BE8, BE9, BE11, BE13 y FE3, que ya tienen sus dependencias en 🟢).
 - Reanudación tras la pausa: `shared` ahora incluye `clientId` en `DraftRequest` y `EmptyBody` acepta `null` (pendientes de BE7); `reports/routes.ts` usa los esquemas del contrato. 418 tests en verde. Lanzada la **W5**: BE8, BE9, BE11, BE13 y FE3.
+
+## Prompt 3 – Análisis del estado actual frente al objetivo
+- Solo análisis: no se modificó código ni se cambiaron los documentos del proyecto (únicamente este registro).
+- En `main`: 418 tests en verde (2 omitidos); `build` y `lint` correctos.
+- La W5 (BE8, BE9, BE11, BE13 y FE3) tiene trabajo parcial sin *commit* en sus *worktrees*.
+- Pendientes detectados: `main` está 44 *commits* por delante de `origin/main` (según la referencia local); la matriz (informe PC2 §6) no marca ningún requerimiento como Implementado; el `README.md` todavía describe solo el nodo B1.
+- **W5 – BE11 🟢** (indicadores HSE y CSV), **BE9 🟢** (vocabulario aprendido, emociones con consentimiento, ritmo de habla, `/me/vocab`) y **BE13 🟢** (telemetría anónima y resumen con WER por grupo). Total en `main`: 479 tests.
+- Pendientes de alineación en `shared` (se harán al cerrar la W5): acceso de `admin` en `/analytics` y `/telemetry/summary`, `AnalyticsQuery` con fechas opcionales y `turnoId`, y campos extra del resumen de telemetría.
+- Pendiente señalado por BE9: con `adaptarEmocion` desactivado, el triage todavía guarda `Report.emocionInferida` (HU-12.4 al pie de la letra requiere ajustar BE7).

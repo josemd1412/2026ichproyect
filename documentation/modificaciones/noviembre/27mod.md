@@ -1,0 +1,19 @@
+# Modificaciones – 27/11/2026
+
+## Prompt 1 – Continuar las oleadas (W6 → W7)
+- Se retomaron los 4 agentes de la W6 cortados por el límite de la API (continuaron desde su trabajo sin commit).
+- **W6 completa:**
+  - **BE12 🟢:** seed completo con semilla fija (19 usuarios, 64 reportes, 164 términos, telemetría) y `npm run simulate`.
+  - **FE4 🟢:** supervisor en el celular (`core/realtime`, S01–S03).
+  - **FE5 🟢:** emergencia, P06, P07, deshacer, cancelar y `GET /api/zones`.
+  - **FE6 🟢:** modo offline con cola y sincronización.
+- Ajustes del orquestador:
+  - insignias del seed alineadas con el catálogo de BE10 (`primer-aviso`, `ojo-de-halcon`, `respaldo-del-equipo`);
+  - más margen de tiempo en el test inestable de sesión vencida (`login-flow.test.tsx`).
+- Total en `main`: 589 tests; `build`, `lint` y `format:check` en verde.
+- Pendientes señalados por los agentes:
+  - `clientId` en `/reports/emergency` (evita duplicar al reintentar offline);
+  - `getReport` en el contrato;
+  - migrar los acuses de FE5 a `core/realtime`;
+  - endpoint solo para cambiar la severidad.
+- Lanzada la **W7**: FE7 (emocional + ayuda + Reconocer), FE8 (escritorio) y EVF (evaluación formativa, parte automática).

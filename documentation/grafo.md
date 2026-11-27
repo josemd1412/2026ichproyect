@@ -403,14 +403,14 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | BE9 | 🤖 | BE7 | 🟢 | agente W5 | Vocabulario aprendido tras el mismo par en 2 reportes (con consentimiento), emociones declaradas/inferidas, horas de uso y ppm (`duracionAudioMs`), `GET/DELETE /me/vocab` |
 | BE10 | 🤖 | BE8 | 🟢 | agente W6 | Racha de 7 días, 4 insignias, mensajes variados, `POST /reports/:id/recognize` (supervisor y HSE), `/me/recognitions`, `/me/shift-summary`. Se integra con confirm vía hook, sin tocar BE7 |
 | BE11 | 🤖 | BE7 | 🟢 | agente W5 | `/analytics` (conteos, tiempos de acuse y cierre, precisión IA con matriz 3×3, serie diaria) y CSV (BOM, `;`, anti-fórmulas). Hora del sitio UTC−5 |
-| BE12 | 🤖 | BE8, BE5 | ⬜ | | |
+| BE12 | 🤖 | BE8, BE5 | 🟢 | agente W6 | 19 usuarios, 64 reportes, 268 eventos, 164 términos, 247 eventos de telemetría, semilla fija; `npm run simulate` probado contra el servidor real (mock). Personas Rubén (OP002), Lucía (SUP002), Jorge (HSE002) |
 | BE13 | 🤖 | BE7 | 🟢 | agente W5 | `POST /telemetry` estricto (sin datos personales), listener del triage, resumen con p50/p90, fallos por etapa, turnos, WER por grupo y equidad ≤ 5 pp. WER y reintentos guardados como etapas internas (sin columnas en el esquema) |
 | FE1 | 🤖 | B2, B5 | 🟢 | agente W2 | `SpeechInput`, `SpeechOutput` (*barge-in*), `parseCommand` (~60 casos), `usePushToTalk`, feedback, telemetría. Teclas de volumen no llegan a la web en Android/iOS. Falta medir en un celular real |
 | FE2 | 🤖 | B5, BE1 | 🟢 | agente W3 | Cliente HTTP tipado, *store* de sesión persistido, P00/P01/P09 y `MicIndicator`. Login real probado con curl vía *proxy*. Pendiente para FE3: "habla más lento" (HU-24.3), cambio de zona por voz (HU-01.4) y saludo en texto |
 | FE3 | 🤖 | FE1, FE2, BE7 | 🟢 | agente W5 | P02 (con P03 como estado), P04 semáforo con los 4 modos de confirmación, P04b, P05 con hueco de deshacer. Ganchos: `data-slot` ayuda/emergencia/deshacer, `registerUndoHandler`, `discardReport`, `registerZones`. Falta `GET /api/zones` |
-| FE4 | 🤖 | FE2, BE8 | ⬜ | | |
-| FE5 | 🤖 | FE3, BE8 | ⬜ | | |
-| FE6 | 🤖 | FE3, BE4 | ⬜ | | |
+| FE4 | 🤖 | FE2, BE8 | 🟢 | agente W6 | `core/realtime` (`useRealtime`), S01 compacto, S02 *overlay* bloqueante para rojos, S03 con acciones y severidad pendiente. `report:new` llegó en 175 ms en la prueba manual. Ganchos: `RecognizeSlot` (FE7), `SupervisorScreen` (FE8) |
+| FE5 | 🤖 | FE3, BE8 | 🟢 | agente W6 | Botón de emergencia de 2 s, P06 con acuse y falsa alarma, deshacer, cancelar en servidor, P07, `GET /api/zones`. Acuses por socket propio + *polling* (TODO migrar a `core/realtime`) |
+| FE6 | 🤖 | FE3, BE4 | 🟢 | agente W6 | Cola IndexedDB, borrador local por reglas, sincronización con emergencias primero (≤ 10 s), *Background Sync*, contador de pendientes, SW con `NavigationRoute`. `/reports/emergency` aún sin `clientId` |
 | FE7 | 🤖 | FE3, FE4, BE9, BE10 | ⬜ | | |
 | FE8 | 🤖 | FE4 | ⬜ | | |
 | FE9 | 🤖 | FE8, BE11 | ⬜ | | |

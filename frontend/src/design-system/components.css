@@ -1,0 +1,137 @@
+/* Componentes base del design system. Usan solo tokens (tokens.css y variables del tema). */
+
+/* ---------- Button ---------- */
+.sm-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding: var(--space-3) var(--space-6);
+  border: var(--border-width) solid transparent;
+  border-radius: var(--radius);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  font-stretch: condensed;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  cursor: pointer;
+  touch-action: manipulation; /* sin doble toque para zoom */
+  user-select: none;
+}
+
+.sm-button--full {
+  width: 100%;
+}
+
+.sm-button--primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+  border-color: var(--color-on-accent);
+}
+
+.sm-button--secondary {
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-text);
+}
+
+.sm-button--danger {
+  background: var(--color-peligro);
+  color: var(--color-on-peligro);
+  border-color: var(--color-on-peligro);
+}
+
+.sm-button:active {
+  transform: translateY(2px);
+}
+
+.sm-button:disabled {
+  cursor: not-allowed;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-style: dashed;
+}
+
+.sm-button__icon {
+  font-size: 1.5em;
+  line-height: 1;
+}
+
+/* ---------- StatusShape ---------- */
+.sm-status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius);
+  font-family: var(--font-family-display);
+  font-weight: var(--font-weight-bold);
+  font-stretch: condensed;
+}
+
+.sm-status--controlado {
+  background: var(--color-controlado);
+  color: var(--color-on-controlado);
+}
+
+.sm-status--precaucion {
+  background: var(--color-precaucion);
+  color: var(--color-on-precaucion);
+}
+
+.sm-status--peligro {
+  background: var(--color-peligro);
+  color: var(--color-on-peligro);
+}
+
+.sm-status__shape {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+/* El símbolo va en el color del estado, recortado sobre la forma (que usa el color del texto). */
+.sm-status__glyph {
+  font-family: var(--font-family-body);
+  font-size: 52px;
+  font-weight: 900;
+}
+
+.sm-status--controlado .sm-status__glyph {
+  fill: var(--color-controlado);
+}
+
+.sm-status--precaucion .sm-status__glyph {
+  fill: var(--color-precaucion);
+}
+
+.sm-status--peligro .sm-status__glyph {
+  fill: var(--color-peligro);
+}
+
+.sm-status__label {
+  font-size: var(--font-size-label);
+  letter-spacing: 0.04em;
+}
+
+/* Semáforo a pantalla completa (P04): forma grande y texto de estado ≥ 32 pt. */
+.sm-status--full {
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-6);
+  min-height: 100%;
+  border-radius: 0;
+  padding: var(--space-8) var(--space-4);
+}
+
+.sm-status--full .sm-status__shape {
+  width: min(60vw, 16rem);
+  height: min(60vw, 16rem);
+}
+
+.sm-status--full .sm-status__label {
+  font-size: var(--font-size-status);
+}

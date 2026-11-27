@@ -51,3 +51,5 @@
 - `guia-de-voz.md` §4: rojo con confianza < 0.6 → aclaración (coherente con la arquitectura y con `confirmationMode`).
 - **W1 – B3 🟢:** backend base con `buildApp()`, configuración validada con Zod, JWT (`authenticate`, `requireRole`), Socket.IO autenticado (`app.io`), registro de *health checks*, SPA estática y registro automático de módulos (`src/modules/<m>/routes.ts`, cargador propio porque `@fastify/autoload` falla en Vitest). 18 tests; total en `main`: 70.
 - Pendiente para BE1: unificar roles. B3 usa localmente `brigada`, que no está en el enum `Role` de `shared/`; se agregará a `shared/` (la brigada recibe alertas rojas, D-C4).
+- **W1 – B5 🟢:** PWA con manifest y *service worker*, `MobileShell`/`DesktopShell` elegidos por rol y ancho, router con registro automático (`src/features/<f>/routes.tsx`), *tokens* y 3 temas con contraste ≥ 7:1 verificado por test, `Button` y `StatusShape`, HTTPS opcional con mkcert. Lighthouse y prueba en celular real quedan para EVF. Total en `main`: 122 tests.
+- Lanzados en paralelo: **BE3** (LLM gateway) y **BE4** (clasificador por reglas), y luego **FE1** (núcleo de voz), apenas sus dependencias quedaron en 🟢.

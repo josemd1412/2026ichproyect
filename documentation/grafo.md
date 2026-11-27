@@ -390,7 +390,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | B2 | 🤖 | B1 | 🟢 | agente W1 | 32 endpoints en `apiContract`, eventos WS tipados, `confirmationMode`, `canTransition`. 52 tests |
 | B3 | 🤖 | B1 | 🟢 | agente W1 | Cargador propio de módulos (`src/modules/<m>/routes.ts`) en lugar de `@fastify/autoload` (falla en Vitest). Decoradores `authenticate`, `requireRole`, `io`, `health.register`. 18 tests |
 | B4 | 🤖 | B1 | ⬜ | | |
-| B5 | 🤖 | B1 | ⬜ | | |
+| B5 | 🤖 | B1 | 🟢 | agente W1 | PWA (manifest + SW), shells, router con `import.meta.glob`, 3 temas (`oscuro`, `claro`, `sol`) con contraste ≥ 7:1 probado. **Pendiente:** Lighthouse y prueba en un celular real (se verifican en EVF) |
 | G1 | 🏁 | B2, B3, B4, B5 | ⬜ | | |
 | BE1 | 🤖 | B2, B3, B4 | ⬜ | | |
 | BE2 | 🤖 | BE1 | ⬜ | | |

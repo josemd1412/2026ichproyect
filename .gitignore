@@ -26,3 +26,6 @@ certs/
 *.log
 npm-debug.log*
 .DS_Store
+
+# Worktrees de agentes (orquestación)
+.claude/worktrees/

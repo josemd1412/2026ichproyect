@@ -392,11 +392,11 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | B4 | 🤖 | B1 | 🟢 | agente W1 | Prisma 7 + `@prisma/adapter-better-sqlite3`, `prisma.config.ts`, migración `init` (con corrección manual de *defaults* Json), seed modular `seed/NN-*.ts`. Usuarios demo OP001/1111, SUP001/2222, HSE001/3333, ADM001/4444 |
 | B5 | 🤖 | B1 | 🟢 | agente W1 | PWA (manifest + SW), shells, router con `import.meta.glob`, 3 temas (`oscuro`, `claro`, `sol`) con contraste ≥ 7:1 probado. **Pendiente:** Lighthouse y prueba en un celular real (se verifican en EVF) |
 | G1 | 🏁 | B2, B3, B4, B5 | 🟢 | orquestador | 128 tests en verde en `main` |
-| BE1 | 🤖 | B2, B3, B4 | ⬜ | | |
+| BE1 | 🤖 | B2, B3, B4 | 🟢 | agente W2 | PIN/QR con JWT de 12 h, bloqueo tras 3 fallos (en memoria), perfil con modo silencio y consentimientos, rol `brigada` (BRI001/5555), health `db`. Sin *refresh token* |
 | BE2 | 🤖 | BE1 | ⬜ | | |
-| BE3 | 🤖 | B2, B3 | ⬜ | | |
+| BE3 | 🤖 | B2, B3 | 🟢 | agente W2 | `app.llm` con mock/Ollama/Anthropic, *timeout* 8 s. ⚠️ Ollama `qwen2.5:3b` en CPU: 13–18 s con el modelo cargado (bajo carga) |
 | BE4 | 🤖 | B2 | 🟢 | agente W2 | `classifyByRules` en `shared`. 100 % de tipo y severidad en el set de 30 frases (optimista: set y diccionario escritos juntos; 3 fallos corregidos con frases nuevas). 18 tests |
-| BE5 | 🤖 | B4 | ⬜ | | |
+| BE5 | 🤖 | B4 | 🟢 | agente W2 | 28 protocolos (todos los tipos), `findProtocol`, `formatCitation`, genérico `P-GEN-00`, seed `10-protocols.ts` |
 | BE6 | 🤖 | BE3, BE4, BE5 | ⬜ | | |
 | BE7 | 🤖 | BE6, BE1 | ⬜ | | |
 | BE8 | 🤖 | BE7, BE2 | ⬜ | | |
@@ -405,7 +405,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | BE11 | 🤖 | BE7 | ⬜ | | |
 | BE12 | 🤖 | BE8, BE5 | ⬜ | | |
 | BE13 | 🤖 | BE7 | ⬜ | | |
-| FE1 | 🤖 | B2, B5 | ⬜ | | |
+| FE1 | 🤖 | B2, B5 | 🟢 | agente W2 | `SpeechInput`, `SpeechOutput` (*barge-in*), `parseCommand` (~60 casos), `usePushToTalk`, feedback, telemetría. Teclas de volumen no llegan a la web en Android/iOS. Falta medir en un celular real |
 | FE2 | 🤖 | B5, BE1 | ⬜ | | |
 | FE3 | 🤖 | FE1, FE2, BE7 | ⬜ | | |
 | FE4 | 🤖 | FE2, BE8 | ⬜ | | |

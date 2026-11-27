@@ -57,3 +57,10 @@
 - **G1 🟢 (base lista):** 128 tests, `build`, `lint` y `format:check` en verde.
 - Lanzados: **BE1** (auth + perfil; agrega el rol `brigada` en `shared` y en Prisma como único cambio de esquema de esta ventana) y **BE5** (catálogo de protocolos y su seed).
 - **W2 – BE4 🟢:** clasificador por reglas en `shared/` (`classifyByRules`, vocabulario extra, negaciones, errores típicos de ASR, zona y personas afectadas). Precisión del 100 % en el set de 30 frases; el agente advierte que es optimista porque el set y el diccionario se escribieron juntos, así que se volverá a medir en EV2 con frases reales. Total en `main`: 146 tests.
+- **W2 completa (BE1, BE3, BE4, BE5, FE1 🟢).** En `main`: 331 tests, `build`, `lint` y `format:check` en verde.
+  - BE1: login por PIN/QR, perfil, rol `brigada`, health `db`.
+  - BE3: LLM gateway; la API de Anthropic ya no acepta `temperature` → RNF-18 y arquitectura §5 ajustados a "temperatura 0 en Ollama, salida estructurada en Anthropic".
+  - BE5: 28 protocolos y RAG ligero.
+  - FE1: núcleo de voz y capa de control híbrida.
+- Ajustes del orquestador en `shared/`: lectura de protocolos abierta a cualquier usuario autenticado; `HealthResponse` alineado con el backend (`ok | down | unknown`).
+- ⚠️ Latencia de Ollama (`qwen2.5:3b`, solo CPU): 13–18 s con el modelo cargado según BE3, bajo carga de otros agentes; con el *timeout* de 8 s el triage caería siempre al clasificador por reglas. Se consulta al usuario.

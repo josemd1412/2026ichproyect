@@ -261,7 +261,7 @@ Prioridad según MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | RNF-15 | Escalabilidad (demo) | Soporte multiusuario concurrente. | ≥ 50 usuarios conectados en ≥ 5 salas sin degradar la latencia de RNF-05. |
 | RNF-16 | Consumo | Uso moderado de la batería. | El micrófono solo se activa con *push-to-talk*. Sin escucha continua salvo que el usuario active la palabra de activación. |
 | RNF-17 | Documentación y licencia | Repositorio entregable. | README, guía de instalación, diagrama C4, datos simulados y archivo LICENSE (MIT). |
-| RNF-18 | Fiabilidad de la IA | Evitar alucinaciones en la clasificación. | El LLM responde en JSON validado contra un esquema. Si la confianza es baja o el JSON es inválido, se pide una aclaración al usuario. Los protocolos salen solo del catálogo, nunca son inventados. El triage usa temperatura 0 (o semilla fija) para respuestas consistentes. |
+| RNF-18 | Fiabilidad de la IA | Evitar alucinaciones en la clasificación. | El LLM responde en JSON validado contra un esquema. Si la confianza es baja o el JSON es inválido, se pide una aclaración al usuario. Los protocolos salen solo del catálogo, nunca son inventados. El triage usa temperatura 0 en Ollama y salida estructurada en Anthropic (cuya API actual ya no acepta `temperature`) para respuestas consistentes. |
 | RNF-19 | Observabilidad conversacional | Registrar los fallos de la conversación por etapa para poder evaluarlos y mejorarlos. | Cada interacción registra, de forma anonimizada: etapa del fallo (ASR, comprensión/LLM, lógica de negocio), turnos por diálogo, latencias por etapa y confianza. Disponible para el equipo y el ingeniero HSE. |
 | RNF-20 | Equidad del reconocimiento de voz | Evitar que el ASR funcione peor según el acento o el género. | Auditoría con hablantes de al menos 3 acentos peruanos (costa, sierra, selva) y ambos géneros: la diferencia de WER entre grupos es ≤ 5 puntos porcentuales. |
 
@@ -353,7 +353,7 @@ Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (in
 | RNF-15 | ≥ 50 usuarios en ≥ 5 salas | NFR | Media | Recibir alertas | HU-15 | Pendiente | Script de carga con clientes Socket.IO simulados. |
 | RNF-16 | Uso moderado de la batería | NFR | Media | Reportar hablando | HU-02 | Especificado | Micrófono inactivo fuera de *push-to-talk*. |
 | RNF-17 | Repositorio documentado y con licencia | NFR | Alta | Cargar datos simulados | HU-22 | Especificado | README, C4, guía de instalación y LICENSE MIT presentes. |
-| RNF-18 | Salida del LLM validada (anti-alucinación) | NFR | Alta | Que entienda mi reporte; recibir protocolo | HU-03, HU-05 | Especificado | JSON validado con esquema. Si no es válido, se reintenta una vez y luego se usa el clasificador por reglas. Temperatura 0 en el triage. |
+| RNF-18 | Salida del LLM validada (anti-alucinación) | NFR | Alta | Que entienda mi reporte; recibir protocolo | HU-03, HU-05 | Especificado | JSON validado con esquema. Si no es válido, se reintenta una vez y luego se usa el clasificador por reglas. Temperatura 0 (Ollama) o salida estructurada (Anthropic) en el triage. |
 | RNF-19 | Observabilidad conversacional por etapa | NFR | Media | Analizar los fallos de la conversación | HU-26 | Especificado | Cada fallo queda registrado con su etapa (ASR / LLM / lógica), turnos y latencias, sin datos personales. |
 | RNF-20 | Equidad del ASR por acento y género | NFR | Media | Analizar los fallos de la conversación; reportar hablando | HU-26, HU-02 | Pendiente | Diferencia de WER entre grupos ≤ 5 p.p. en la auditoría de sesgo. |
 

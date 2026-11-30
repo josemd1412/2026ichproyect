@@ -2,6 +2,7 @@
  * Fábrica de la aplicación: arma Fastify + plugins + Socket.IO + módulos sin llamar a `listen`,
  * para poder probarla con `app.inject` (arquitectura §4, §9 y §10).
  */
+import compress from '@fastify/compress';
 import cors from '@fastify/cors';
 import rateLimit from '@fastify/rate-limit';
 import Fastify, { type FastifyInstance, type FastifyPluginAsync } from 'fastify';
@@ -43,6 +44,14 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   // Validación y serialización con los esquemas Zod (los mismos que usa el frontend vía @safemine/shared).
   app.setValidatorCompiler(validatorCompiler);
   app.setSerializerCompiler(serializerCompiler);
+
+  // Compresión brotli/gzip según `accept-encoding` (EVF.5, hallazgo EVF-05): cubre los estáticos de la
+  // PWA y las respuestas JSON o CSV de la API. Se registra antes que cualquier ruta para que aplique a
+  // todas. Brotli usa calidad 4 (valor por defecto del plugin), rápida para comprimir al vuelo.
+  // Se prefirió a precomprimir en el build (`.br`/`.gz` + `preCompressed`) porque un solo plugin
+  // cubre también la API y no agrega pasos al build; el costo de CPU es bajo con pocos usuarios.
+  // Socket.IO no pasa por aquí: engine.io atiende `/socket.io/` directamente en `app.server`.
+  await app.register(compress, { global: true, encodings: ['br', 'gzip'] });
 
   if (isDev) {
     await app.register(cors, { origin: true, credentials: true });

@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 import type { AnalyticsResponse, TelemetrySummaryResponse } from '@safemine/shared';
 import { discoverFeatureRoutes } from '../../../app/featureRoutes';
 import { renderApp } from '../../../app/__tests__/renderApp';
@@ -175,6 +175,12 @@ function card(label: string): HTMLElement {
   const term = within(summary).getByText(label, { selector: 'dt' });
   return term.parentElement!;
 }
+
+// H01 se carga con `React.lazy` (EVF.5). Se precarga el módulo para que el tiempo de
+// transformación de Vitest no compita con los `findBy*` (la ruta sigue pasando por `lazy`).
+beforeAll(async () => {
+  await import('../H01Indicators');
+});
 
 beforeEach(() => {
   resetSessionStore();

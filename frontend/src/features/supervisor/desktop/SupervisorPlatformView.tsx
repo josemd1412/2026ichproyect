@@ -1,8 +1,17 @@
+import { lazy } from 'react';
 import type { ReactNode } from 'react';
 import { usePlatform } from '../../../app/AppShell';
+import { LazyBoundary } from '../../../app/LazyBoundary';
 import { useSupervisorStore } from '../supervisorStore';
-import { SupervisorDesktop } from './SupervisorDesktop';
 import { useBlockingFocusTrap } from './useFocusTrap';
+
+/**
+ * La vista 💻 se carga bajo demanda (EVF.5): en el celular nunca se descarga, así el *chunk*
+ * inicial del operario y del supervisor en campo es más liviano.
+ */
+const SupervisorDesktop = lazy(() =>
+  import('./SupervisorDesktop').then((m) => ({ default: m.SupervisorDesktop })),
+);
 
 /**
  * Elige la vista del supervisor según la interfaz activa (`usePlatform()`, arquitectura §4.2):
@@ -15,5 +24,10 @@ export function SupervisorPlatformView({ mobile }: { mobile: ReactNode }) {
   const platform = usePlatform();
   const blocked = useSupervisorStore((s) => s.blocking.length > 0);
   useBlockingFocusTrap(blocked);
-  return platform === 'desktop' ? <SupervisorDesktop /> : mobile;
+  if (platform !== 'desktop') return mobile;
+  return (
+    <LazyBoundary label="Cargando el panel del supervisor…">
+      <SupervisorDesktop />
+    </LazyBoundary>
+  );
 }

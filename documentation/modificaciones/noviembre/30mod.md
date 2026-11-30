@@ -25,3 +25,4 @@
 - `informe-avance-pc2.md` §6: columna *Estado* de los 48 requerimientos (33 Verificado, 9 Implementado, 6 Pendiente) y nota con los criterios usados.
 - `roadmap.md`: casillas de PC3.1 y PC3.2 hechas y alcance alcanzado. `README.md`: estado del proyecto, `seed`, `simulate` y HTTPS al día.
 - PQ2 queda a la espera de la revisión del equipo (nodo 🤝).
+- **PQ2 🟡 integrado:** informe PC3 completo y matriz actualizada; queda pendiente la revisión del equipo. 691 tests en verde. **Pausa:** lo que sigue depende del equipo (revisión, video, `mi-aporte`, zip) y de la decisión de hacer *push*.

@@ -417,7 +417,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | EVF | 🤝 | FE3, FE4 | 🟢 | agente + equipo | 12 hallazgos; EVF.1–EVF.6 corregidos (el equipo aceptó las recomendaciones). axe 0 violaciones; Lighthouse móvil: accesibilidad 100, buenas prácticas 100, rendimiento 97 |
 | G3 | 🏁 | FE4, FE5, FE6, FE7, BE12, BE13, EVF | 🟢 | orquestador | **80 % superado:** 15/16 pantallas (todas salvo H02, opcional): interfaz celular completa + desktop + H01. 688 tests en verde |
 | PQ1 | 🤖 | G3 | 🟢 | agente PC3 | `npm run capturas` (Chromium + puppeteer-core, voz simulada inyectada): 23 capturas en `entregables/capturas/`; columnas Código y Captura del informe PC3 completas. Pendientes manuales: HU-10, HU-12, HU-21 |
-| PQ2 | 🤝 | PQ1 | ⬜ | | |
+| PQ2 | 🤝 | PQ1 | 🟡 | agente + equipo | Informe PC3 completo con evidencia verificada: 15/16 pantallas, 23/23 HU M+S con código (20 con todos sus criterios probados), matriz 33 Verificado · 9 Implementado · 6 Pendiente. **Esperando revisión del equipo** (sección final del informe) |
 | PQ3 | 👤 | G3 | ⬜ | | |
 | PQ4 | 👤 | PQ2 | ⬜ | | |
 | M3 | 🏁 | PQ2, PQ3, PQ4 | ⬜ | | |

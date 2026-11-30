@@ -356,6 +356,43 @@
   margin: 0;
 }
 
+/* EVF.4: lugar por toque. Campo alto para usar con guantes (RNF-01). */
+.sm-p04__correct label {
+  font-weight: var(--font-weight-bold);
+}
+
+.sm-p04__input {
+  min-height: var(--touch-min);
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-label);
+}
+
+.sm-p04__input:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* EVF.1: cuenta regresiva del envío implícito (TTS silenciado). */
+.sm-p04__countdown {
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width) solid var(--color-accent);
+  border-radius: var(--radius);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+}
+
+/* EVF.3: "Deshacer (10 s)" bajo el aviso "Reporte descartado". */
+.sm-p02__discard {
+  display: flex;
+  flex-direction: column;
+}
+
 .sm-p04__actions,
 .sm-p04b__options {
   display: flex;

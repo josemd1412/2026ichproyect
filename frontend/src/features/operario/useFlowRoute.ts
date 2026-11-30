@@ -21,7 +21,12 @@ export const EXTERNAL_PATHS = {
   myReports: '/operario/reportes',
 } as const;
 
-export function pathForPhase(phase: FlowPhase): string {
+/**
+ * Ruta de cada fase. EVF.2: una emergencia ya enviada (la detectó el triage, confirmación
+ * `ninguna`) va directo a P06 con las instrucciones, el acuse y "Fue falsa alarma" (informe §10.2,
+ * `P03 → P06`), no a P05. P06 la adopta con `adoptEmergency` sin volver a llamar al servidor.
+ */
+export function pathForPhase(phase: FlowPhase, emergencia = false): string {
   switch (phase) {
     case 'inactivo':
     case 'procesando':
@@ -32,16 +37,17 @@ export function pathForPhase(phase: FlowPhase): string {
     case 'aclaracion':
       return REPORT_PATHS.clarify;
     case 'enviado':
-      return REPORT_PATHS.sent;
+      return emergencia ? EXTERNAL_PATHS.emergency : REPORT_PATHS.sent;
   }
 }
 
 /** Lleva a la pantalla que corresponde a la fase del reporte en curso. */
 export function useFlowRoute(): FlowPhase {
   const phase = useReportFlow((s) => s.phase);
+  const emergencia = useReportFlow((s) => s.emergencia);
   const location = useLocation();
   const navigate = useNavigate();
-  const target = pathForPhase(phase);
+  const target = pathForPhase(phase, emergencia);
 
   useEffect(() => {
     if (location.pathname !== target) navigate(target, { replace: true });

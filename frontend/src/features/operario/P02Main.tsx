@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../design-system';
 import { useSessionStore } from '../../core/store';
@@ -12,14 +12,54 @@ import { EMERGENCY_HOLD_RELEASED } from './emergencyCopy';
 import { buildGreeting } from './greeting';
 import type { MyReportsLocationState } from './P07MyReports';
 import { ListeningView } from './P03Listening';
-import { NO_REPORT_IN_PROGRESS } from './reportCopy';
-import { clearNotice, getReportFlowDeps, submitReport, useReportFlow } from './reportFlow';
+import { DISCARDED_MESSAGE, discardUndoLabel, NO_REPORT_IN_PROGRESS } from './reportCopy';
+import {
+  clearNotice,
+  getReportFlowDeps,
+  submitReport,
+  undoDiscard,
+  useReportFlow,
+} from './reportFlow';
 import { useSpokenText } from './spokenText';
 import { EXTERNAL_PATHS, useFlowRoute } from './useFlowRoute';
 import { useOperatorAcks } from './useOperatorAcks';
 import { changeSpeechRate, useReportTalk } from './useReportTalk';
 import { useZoneCatalogLoader } from './zoneCatalog';
 import './report.css';
+
+function secondsUntil(until: number): number {
+  return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+}
+
+/** "deshacer" por voz mientras el aviso de descarte sigue abierto (EVF.3). */
+function isUndoWord(texto: string): boolean {
+  const folded = texto
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+  return /^\W*deshac/.test(folded);
+}
+
+/**
+ * EVF.3: aviso "Reporte descartado · Deshacer (10 s)". Mientras corre el plazo el borrador sigue
+ * recuperable; al vencer, `reportFlow` lo anula en el servidor.
+ */
+function DiscardUndo({ until }: { until: number }) {
+  const [left, setLeft] = useState(() => secondsUntil(until));
+  useEffect(() => {
+    setLeft(secondsUntil(until));
+    const tick = setInterval(() => setLeft(secondsUntil(until)), 250);
+    return () => clearInterval(tick);
+  }, [until]);
+  if (left <= 0) return null;
+  return (
+    <div className="sm-p02__discard" role="group" aria-label={DISCARDED_MESSAGE}>
+      <Button variant="secondary" icon="↶" fullWidth onClick={() => void undoDiscard()}>
+        {discardUndoLabel(left)}
+      </Button>
+    </div>
+  );
+}
 
 /**
  * P02 – Principal "Mantén para hablar" (HU-02, RF-03, RF-04; informe §10.1 y §10.3). 📱
@@ -33,6 +73,7 @@ export function MainScreen() {
   const phase = useFlowRoute();
   const transcript = useReportFlow((s) => s.transcript);
   const notice = useReportFlow((s) => s.notice);
+  const discarded = useReportFlow((s) => s.discarded);
   const user = useSessionStore((s) => s.user);
   const sala = useSessionStore((s) => s.sala);
   const spoken = useSpokenText();
@@ -55,6 +96,10 @@ export function MainScreen() {
     const output = getReportFlowDeps().output();
     switch (comando.intencion) {
       case 'texto_libre':
+        if (useReportFlow.getState().discarded && isUndoWord(comando.texto)) {
+          void undoDiscard();
+          return;
+        }
         void submitReport(comando.texto);
         return;
       case 'emergencia':
@@ -117,6 +162,7 @@ export function MainScreen() {
             {status}
           </p>
         ) : null}
+        {discarded && !showP03 ? <DiscardUndo until={discarded.until} /> : null}
       </div>
 
       {showP03 ? (

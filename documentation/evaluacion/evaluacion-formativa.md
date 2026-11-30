@@ -223,3 +223,20 @@ Lección 13: la IA pre-filtra y **el experto humano descarta falsos positivos y 
 | EVF-11 | ¿Qué 5 tipos de riesgo van en las tarjetas según el ingeniero HSE? ¿Falta "Gas"? | 2.2 |
 | EVF-12 | ¿Alcanzan 10 s para deshacer con guantes? Se propone medirlo en la tarea T2 de la prueba sumativa. | 2.0 |
 | General | ¿Falta algún problema que solo se nota con el celular en la mano (brillo, ruido, guantes reales, casco)? Agréguenlo con su *S*. | — |
+
+---
+
+## Seguimiento de las correcciones (30/11/2026)
+
+El equipo indicó continuar con las recomendaciones del orquestador sin ajustar las severidades. Se implementaron todas las correcciones propuestas antes de la PC3:
+
+| Corrección | Hallazgo | Estado | Resultado |
+| :--- | :--- | :---: | :--- |
+| EVF.1 | EVF-01 (S 4.1) | ✅ | P04 queda visible ≥ 3 s, con cuenta regresiva, antes del envío implícito; se puede corregir o cancelar. |
+| EVF.2 | EVF-02 (S 3.6) | ✅ | La emergencia detectada por el triage va directo a P06 (instrucciones, acuse y "Fue falsa alarma"). |
+| EVF.3 | EVF-03 (S 3.2) | ✅ | "No" o "cancelar" descartan con deshacer de 10 s; la anulación en el servidor se hace al vencer el plazo. Respeta HU-06.5 y la guía de voz §8. |
+| EVF.4 | EVF-04 (S 3.1) | ✅ | En P04 se corrigen por toque el tipo (tarjetas de P08), la zona y el lugar. |
+| EVF.5 | EVF-05 (S 3.1) | ✅ | Compresión br/gzip y *code splitting*: chunk de entrada −73 %. Lighthouse móvil: rendimiento 72 → 97, FCP 4,4 s → 2,1 s, LCP 4,7 s → 2,3 s. Offline intacto. |
+| EVF.6 | Severidad pendiente en S03 | ✅ | `PATCH /api/reports/:id/severity`: la severidad se guarda al tocar, se conserva la de la IA y se avisa a la sala, al autor y a la brigada. |
+
+**Pendientes para la evaluación sumativa (Fase 4):** Lighthouse de las pantallas con sesión, instalación y prueba en un celular real, y pruebas con usuarios (EV3).

@@ -414,8 +414,8 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | FE7 | 🤖 | FE3, FE4, BE9, BE10 | 🟢 | agente W7 | P08 ayuda + 6 tarjetas + derivación al supervisor, insignia animada en P05, `recognition:new`, P09 (vocabulario, insignias, borrar emociones), resumen del turno, botón "Reconocer", catálogo de *microcopy* con auditoría RNF-10. Acuses de FE5 migrados a `core/realtime` |
 | FE8 | 🤖 | FE4 | 🟢 | agente W7 | Vista de 3 zonas desde 1280 px (filtros en la URL, grupos por zona, panel de detalle), teclado completo (↑↓, Enter, R/A/C, Esc), foco atrapado en S02, región `aria-live`. Patrón `SupervisorPlatformView` para FE9 |
 | FE9 | 🤖 | FE8, BE11 | 🟢 | agente W8 | H01 en `/hse` (desktop): tarjetas, barras/serie/matriz en SVG propio con tabla alternativa, exportar CSV con filtros, calidad de la conversación con equidad de WER. Con el seed: 64 reportes, precisión IA 77,8 % |
-| EVF | 🤝 | FE3, FE4 | 🟡 | agente + equipo | Parte automática hecha: axe en 17 vistas sin violaciones, Lighthouse (accesibilidad 100, buenas prácticas 100, rendimiento 72), 12 hallazgos (1 con S ≥ 4, ya corregido). **Esperando revisión del equipo** (`evaluacion/evaluacion-formativa.md`, sección "Para revisión del equipo"). Propuestos EVF.1–EVF.6 |
-| G3 | 🏁 | FE4, FE5, FE6, FE7, BE12, BE13, EVF | ⬜ | | 80 % PC3 |
+| EVF | 🤝 | FE3, FE4 | 🟢 | agente + equipo | 12 hallazgos; EVF.1–EVF.6 corregidos (el equipo aceptó las recomendaciones). axe 0 violaciones; Lighthouse móvil: accesibilidad 100, buenas prácticas 100, rendimiento 97 |
+| G3 | 🏁 | FE4, FE5, FE6, FE7, BE12, BE13, EVF | 🟢 | orquestador | **80 % alcanzado:** 16/16 pantallas del inventario salvo H02 (opcional), interfaz celular completa + desktop + H01. 688 tests en verde |
 | PQ1 | 🤖 | G3 | ⬜ | | |
 | PQ2 | 🤝 | PQ1 | ⬜ | | |
 | PQ3 | 👤 | G3 | ⬜ | | |

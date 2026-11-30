@@ -5,6 +5,8 @@
  * - Al confirmarse un reporte se emite `report:new` a su sala; si es rojo, también a la brigada y
  *   se arma el escalamiento de 30 s.
  * - ack → RECIBIDO, assign → EN_ATENCION + acción correctiva, close → CERRADO, void → ANULADO.
+ * - Cambio de severidad al instante (EVF.6): fija `severidadFinal` sin cambiar el estado y conserva
+ *   `severidadIA`; deja un `ReportEvent` con nota JSON `cambio_severidad`.
  *   Cada cambio deja un `ReportEvent` (vía `transitionReport`) y emite `report:updated` a la sala y
  *   al autor (acuse).
  * - El autor puede deshacer en 10 s (no rojos), marcar una alerta roja como falsa alarma o
@@ -29,6 +31,7 @@ import {
   type ReportState,
   type RoomReportsQuery,
   type Severity,
+  type SeverityChangeRequest,
   type VoidReason,
   type VoidRequest,
 } from '@safemine/shared';
@@ -58,6 +61,7 @@ import {
   isRedAlert,
   joinNotes,
   sentAt,
+  SEVERITY_LABELS,
   severityChangeNote,
   toApiCorrectiveAction,
 } from '../reports/supervisor';
@@ -93,6 +97,9 @@ const VOID_LABELS: Readonly<Record<VoidReason, string>> = {
 
 /** Estados que el dashboard muestra si no se filtra por estado (HU-08 c. 1: el anulado desaparece). */
 const DASHBOARD_HIDDEN_STATES: readonly ReportState[] = ['BORRADOR', 'ANULADO'];
+
+/** Estados en los que la severidad ya no se cambia (EVF.6): borrador del operario o finales. */
+const SEVERITY_LOCKED_STATES: readonly ReportState[] = ['BORRADOR', 'CERRADO', 'ANULADO'];
 
 const notFound = () =>
   new ReportServiceError(404, 'reporte_no_encontrado', 'No encontramos ese reporte.');
@@ -269,6 +276,73 @@ export class AlertsService {
     );
     await this.emitVoided(result.row, body.motivo);
     return { report: toApiReport(result.row, viewer) };
+  }
+
+  /**
+   * `PATCH /reports/:id/severity` (EVF.6; HU-16 c. 2, RNF-11): guarda la severidad final al
+   * instante, sin cambiar el estado y sin tocar la de la IA. Deja un `ReportEvent` con la nota JSON
+   * `{accion:'cambio_severidad', anterior, nuevo}` y avisa a la sala, al autor y, si el reporte es
+   * o era rojo, a la brigada. En ENVIADO, pasar a rojo arma el escalamiento y bajar de rojo lo
+   * cancela.
+   */
+  async changeSeverity(viewer: ReportViewer, id: string, body: SeverityChangeRequest) {
+    const row = await this.prisma.report.findUnique({ where: { id } });
+    if (!row) throw notFound();
+    if (SEVERITY_LOCKED_STATES.includes(row.estado)) {
+      throw new ReportServiceError(
+        409,
+        'severidad_no_editable',
+        `Este reporte está ${STATE_LABELS[row.estado]}; su severidad ya no cambia.`,
+        { estado: row.estado },
+      );
+    }
+    const nuevo = body.severidadFinal;
+    // Reintento (doble toque o cola sin red): misma severidad final, sin otro evento.
+    if (row.severidadFinal === nuevo) return { report: toApiReport(row, viewer) };
+
+    const anterior = effectiveSeverity(row);
+    const eraRoja = isRedAlert(row);
+    const nota = JSON.stringify({ accion: 'cambio_severidad', anterior, nuevo });
+    const conflict = () =>
+      new ReportServiceError(
+        409,
+        'reporte_cambiado',
+        'El reporte cambió hace un momento. Vuelve a intentarlo.',
+      );
+    const updated = await this.prisma.$transaction(async (tx) => {
+      // `where` con el estado leído: si otra petición lo cerró o anuló antes, no se pisa (409).
+      const res = await tx.report.updateMany({
+        where: { id, estado: row.estado },
+        data: { severidadFinal: nuevo },
+      });
+      if (res.count !== 1) throw conflict();
+      await tx.reportEvent.create({
+        data: { reportId: id, actorId: viewer.id, deEstado: row.estado, aEstado: row.estado, nota },
+      });
+      return tx.report.findUniqueOrThrow({ where: { id } });
+    });
+
+    const esRoja = isRedAlert(updated);
+    if (updated.estado === 'ENVIADO') {
+      if (esRoja && !eraRoja) this.escalation.schedule(id);
+      if (!esRoja && eraRoja) this.escalation.cancel(id);
+    }
+    const legible = joinNotes(
+      `Severidad ajustada de ${SEVERITY_LABELS[anterior]} a ${SEVERITY_LABELS[nuevo]}.`,
+      body.nota,
+    );
+    await this.notify(updated, updated.estado, updated.estado, legible, eraRoja || esRoja);
+    void emitReportEvent({
+      type: 'severidadCambiada',
+      reportId: id,
+      actorId: viewer.id,
+      report: toApiReport(updated),
+      row: updated,
+      en: this.now().toISOString(),
+      anterior,
+      nuevo,
+    });
+    return { report: toApiReport(updated, viewer) };
   }
 
   // ── Acciones del autor (HU-08, RF-25, CU-02 9b) ───────────────────────────
@@ -663,17 +737,21 @@ export class AlertsService {
     return { report: toApiReport(row, viewer) };
   }
 
-  /** Acuse de un cambio: a la sala, a la brigada (si es rojo) y al autor (HU-16 c. 3). */
+  /**
+   * Acuse de un cambio: a la sala, a la brigada (si es rojo, o si `brigada` lo pide) y al autor
+   * (HU-16 c. 3).
+   */
   private async notify(
     row: DbReport,
     deEstado: ReportState,
     aEstado: ReportState,
     nota: string | null,
+    brigada = isRedAlert(row),
   ): Promise<void> {
     const sala = { report: toApiReport(row), deEstado, aEstado, nota };
     if (row.roomId)
       await this.safely(() => emitToRoom(row.roomId!, 'report:updated', sala), row.id);
-    if (isRedAlert(row)) await this.safely(() => emitToBrigade('report:updated', sala), row.id);
+    if (brigada) await this.safely(() => emitToBrigade('report:updated', sala), row.id);
     const autor = { ...sala, report: toApiReport(row, { id: row.autorId, role: 'operario' }) };
     await this.safely(() => emitToUser(row.autorId, 'report:updated', autor), row.id);
   }

@@ -50,7 +50,8 @@ type Handler = (call: RecordedCall) => MockReply | undefined;
 
 /**
  * Backend simulado del supervisor: la lista de la sala y las rutas de BE8 (`ack`, `assign`,
- * `close`, `void`), que aplican la transición sobre la copia en memoria.
+ * `close`, `void`), que aplican la transición sobre la copia en memoria, más el cambio de
+ * severidad al instante (`PATCH /severity`, EVF.6), que no cambia el estado.
  */
 export function mockSupervisorApi(initial: Report[], extra?: Handler) {
   const db = new Map(initial.map((r) => [r.id, { ...r }]));
@@ -93,6 +94,15 @@ export function mockSupervisorApi(initial: Report[], extra?: Handler) {
           },
         };
       }
+      return { body: { report: next } };
+    }
+    const severity = /^\/api\/reports\/([^/]+)\/severity$/.exec(url);
+    if (method === 'PATCH' && severity) {
+      const current = db.get(severity[1]!);
+      if (!current) return { status: 404, body: { error: 'no_encontrado', mensaje: 'No existe' } };
+      const b = body as { severidadFinal: Report['severidadFinal'] };
+      const next: Report = { ...current, severidadFinal: b.severidadFinal };
+      db.set(current.id, next);
       return { body: { report: next } };
     }
     if (method === 'GET' && url === `/api/protocols/${PROTOCOL.id}`) {

@@ -674,6 +674,117 @@ describe('emergencia sin LLM (HU-07, CU-04)', () => {
   });
 });
 
+describe('cambio de severidad al instante (EVF.6; HU-16 c. 2, RNF-11)', () => {
+  function patchSeverity(id: string, token: string, payload: unknown) {
+    return app.inject({
+      method: 'PATCH',
+      url: `/api/reports/${id}/severity`,
+      headers: auth(token),
+      payload: payload as Record<string, unknown>,
+    });
+  }
+
+  it('guarda severidadFinal sin cambiar el estado, conserva severidadIA, registra y avisa', async () => {
+    const row = await insertReport({ severidadIA: 'verde', estado: 'RECIBIDO' });
+    const op = await connected(ids.op1, 'operario');
+    const sup = await inRoom1(ids.sup, 'supervisor');
+    const bri = await connected(ids.bri, 'brigada');
+    const brigada = record(bri, 'report:updated');
+    const acuse = waitFor(op, 'report:updated', forReport(row.id));
+    const enSala = waitFor(sup, 'report:updated', forReport(row.id));
+
+    const res = await patchSeverity(row.id, tokens.sup, {
+      severidadFinal: 'ambar',
+      nota: 'Hay más aceite',
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    const report = res.json<ReportResponse>().report;
+    expect([report.estado, report.severidadIA, report.severidadFinal]).toEqual([
+      'RECIBIDO',
+      'verde',
+      'ambar',
+    ]);
+
+    const db = await prisma.report.findUniqueOrThrow({ where: { id: row.id } });
+    expect([db.estado, db.severidadIA, db.severidadFinal]).toEqual(['RECIBIDO', 'verde', 'ambar']);
+    const evs = await events(row.id);
+    expect(evs).toHaveLength(1);
+    expect(evs[0]).toMatchObject({ actorId: ids.sup, deEstado: 'RECIBIDO', aEstado: 'RECIBIDO' });
+    expect(JSON.parse(evs[0]!.nota!)).toEqual({
+      accion: 'cambio_severidad',
+      anterior: 'verde',
+      nuevo: 'ambar',
+    });
+
+    const [a, b] = await Promise.all([acuse, enSala]);
+    expect(a.report.severidadFinal).toBe('ambar');
+    expect(a.report.autorId).toBe(ids.op1);
+    expect([b.deEstado, b.aEstado]).toEqual(['RECIBIDO', 'RECIBIDO']);
+    expect(b.nota).toMatch(/de verde a ámbar\. Hay más aceite/);
+    await pause(100);
+    expect(brigada.filter(forReport(row.id))).toHaveLength(0); // ámbar: la brigada no
+
+    // Mismo valor otra vez (doble toque o reintento): 200 sin otro evento.
+    const again = await patchSeverity(row.id, tokens.hse, { severidadFinal: 'ambar' });
+    expect(again.statusCode).toBe(200);
+    expect(await events(row.id)).toHaveLength(1);
+  });
+
+  it('si pasa a rojo también lo recibe la brigada y se arma el escalamiento; al bajar se cancela', async () => {
+    const row = await insertReport({ severidadIA: 'ambar' });
+    const sup = await inRoom1(ids.sup, 'supervisor');
+    const bri = await connected(ids.bri, 'brigada');
+    const enSala = waitFor(sup, 'report:updated', forReport(row.id));
+    const enBrigada = waitFor(bri, 'report:updated', forReport(row.id));
+
+    const res = await patchSeverity(row.id, tokens.hse, { severidadFinal: 'rojo' });
+    expect(res.statusCode, res.body).toBe(200);
+    const [a, b] = await Promise.all([enSala, enBrigada]);
+    expect(a.report.severidadFinal).toBe('rojo');
+    expect(b.report.severidadFinal).toBe('rojo');
+    expect(alerts.escalation.isPending(row.id)).toBe(true);
+
+    // Bajar de rojo: la brigada se entera y el escalamiento se cancela.
+    const bajada = waitFor(bri, 'report:updated', (p) => p.report.severidadFinal === 'verde');
+    const down = await patchSeverity(row.id, tokens.sup, { severidadFinal: 'verde' });
+    expect(down.statusCode).toBe(200);
+    await bajada;
+    expect(alerts.escalation.isPending(row.id)).toBe(false);
+    expect((await events(row.id)).map((e) => JSON.parse(e.nota!).nuevo)).toEqual(['rojo', 'verde']);
+  });
+
+  it('responde 409 en BORRADOR, CERRADO y ANULADO, sin cambiar nada', async () => {
+    for (const estado of ['BORRADOR', 'CERRADO', 'ANULADO'] as const) {
+      const row = await insertReport({ estado, severidadIA: 'ambar' });
+      const res = await patchSeverity(row.id, tokens.sup, { severidadFinal: 'rojo' });
+      expect(res.statusCode, estado).toBe(409);
+      expect(res.json().error).toBe('severidad_no_editable');
+      expect(res.json().mensaje).not.toMatch(/error/i);
+      const db = await prisma.report.findUniqueOrThrow({ where: { id: row.id } });
+      expect(db.severidadFinal).toBeNull();
+      expect(await events(row.id)).toHaveLength(0);
+    }
+  });
+
+  it('403 al operario y a la brigada; 404 si no existe; 400 con una severidad inválida', async () => {
+    const row = await insertReport();
+    expect((await patchSeverity(row.id, tokens.op1, { severidadFinal: 'rojo' })).statusCode).toBe(
+      403,
+    );
+    expect((await patchSeverity(row.id, tokens.bri, { severidadFinal: 'rojo' })).statusCode).toBe(
+      403,
+    );
+    expect(
+      (await patchSeverity('no-existe', tokens.sup, { severidadFinal: 'rojo' })).statusCode,
+    ).toBe(404);
+    expect((await patchSeverity(row.id, tokens.sup, { severidadFinal: 'morado' })).statusCode).toBe(
+      400,
+    );
+    const db = await prisma.report.findUniqueOrThrow({ where: { id: row.id } });
+    expect(db.severidadFinal).toBeNull();
+  });
+});
+
 describe('escalamiento a los 30 s (CU-04 5a)', () => {
   it('sin acuse, reemite y avisa a los demás supervisores conectados', async () => {
     const sup = await inRoom1(ids.sup, 'supervisor');
@@ -834,6 +945,7 @@ describe('autenticación y roles (401 / 403)', () => {
       ['POST', `/api/reports/${row.id}/cancel`],
       ['POST', '/api/reports/emergency'],
       ['PATCH', `/api/reports/${row.id}/emergency`],
+      ['PATCH', `/api/reports/${row.id}/severity`],
       ['GET', `/api/rooms/${ids.room1}/reports`],
       ['POST', '/api/rooms/me/help'],
     ];

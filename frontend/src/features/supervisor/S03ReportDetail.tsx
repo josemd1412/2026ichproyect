@@ -2,12 +2,13 @@ import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref } fro
 import { Link, useParams } from 'react-router-dom';
 import { SEVERITIES, type Protocol, type Report, type Severity } from '@safemine/shared';
 import { useSession } from '../../app/session';
-import { toFriendlyMessage } from '../../core/api';
+import { ApiRequestError, toFriendlyMessage } from '../../core/api';
 import { vibrate } from '../../core/feedback';
 import { Button, StatusShape } from '../../design-system';
 import {
   ackReport,
   assignReport,
+  changeSeverity,
   closeReport,
   fetchReport,
   loadProtocol,
@@ -47,7 +48,15 @@ export const QUICK_CLOSE_NOTES = ['Riesgo corregido', 'Área limpia y segura'] a
 type Panel = 'none' | 'assign' | 'close' | 'void';
 type VoidMotive = keyof typeof VOID_REASON_LABELS;
 
-/** Próxima acción que guarda una severidad cambiada, según el estado. */
+/** Color del semáforo en palabras, para la confirmación del cambio de severidad (EVF.6). */
+const SEVERITY_COLORS: Record<Severity, string> = { verde: 'verde', ambar: 'ámbar', rojo: 'rojo' };
+
+/** Confirmación del cambio de severidad: "Severidad actualizada a precaución (ámbar)." */
+export function severityConfirmation(severity: Severity): string {
+  return `Severidad actualizada a ${SEVERITY_LABELS[severity].toLowerCase()} (${SEVERITY_COLORS[severity]}).`;
+}
+
+/** Sin red: próxima acción que guarda la severidad elegida como respaldo, según el estado. */
 const NEXT_ACTION: Partial<Record<Report['estado'], string>> = {
   ENVIADO: 'Recibido',
   RECIBIDO: 'Asignar',
@@ -85,7 +94,7 @@ function QuickOptions({
  * S03 – Detalle del reporte (📱 y 💻; CU-07, HU-16): datos, transcripción, etiqueta "Sugerido por
  * IA", severidad de la IA frente a la final, protocolo citado y acciones con botones grandes
  * (Recibido, Asignar, Cerrar, Anular y cambio de severidad). Cada acción confirma en pantalla y
- * refleja el nuevo estado. El botón "Reconocer" (FE7) va en `RecognizeSlot`.
+ * refleja el nuevo estado. La severidad se guarda al tocarla, sin cambiar el estado (EVF.6). El botón "Reconocer" (FE7) va en `RecognizeSlot`.
  */
 export function ReportDetailScreen() {
   const { id = '' } = useParams();
@@ -125,7 +134,9 @@ export function ReportDetail({ reportId: id, embedded = false, ref }: ReportDeta
   const [busy, setBusy] = useState(false);
   const [confirmation, setConfirmation] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  /** Severidad elegida sin red (respaldo): viaja con la siguiente acción (EVF.6). */
   const [severity, setSeverity] = useState<Severity | null>(null);
+  const [savingSeverity, setSavingSeverity] = useState(false);
   const [responsable, setResponsable] = useState('');
   const [accion, setAccion] = useState('');
   const [nota, setNota] = useState('');
@@ -225,6 +236,37 @@ export function ReportDetail({ reportId: id, embedded = false, ref }: ReportDeta
       () => closeReport(report.id, { nota, severidadFinal: pendingSeverity }),
       (r) => `Listo: el reporte quedó ${stateText(r)}. Avisamos al operario.`,
     );
+
+  /**
+   * EVF.6: el selector guarda al instante con `PATCH /reports/:id/severity`, sin cambiar el estado.
+   * Sin red, la elección queda como respaldo y se envía con la siguiente acción.
+   */
+  const onPickSeverity = async (next: Severity) => {
+    if (busy || savingSeverity) return;
+    if (next === report.severidadFinal) {
+      setSeverity(null);
+      return;
+    }
+    setSavingSeverity(true);
+    setActionError(null);
+    setConfirmation(null);
+    try {
+      const updated = await changeSeverity(report.id, next);
+      setLocal(updated);
+      setSeverity(null);
+      vibrate('doble');
+      setConfirmation(severityConfirmation(next));
+    } catch (error) {
+      if (error instanceof ApiRequestError && error.status === 0 && nextAction) {
+        setSeverity(next);
+      } else {
+        setSeverity(null);
+        setActionError(toFriendlyMessage(error));
+      }
+    } finally {
+      setSavingSeverity(false);
+    }
+  };
 
   const onVoid = () => {
     if (!motivo) return;
@@ -365,6 +407,7 @@ export function ReportDetail({ reportId: id, embedded = false, ref }: ReportDeta
       {!final ? (
         <section className="sm-s03__severity" aria-labelledby={`${ids}-sev`}>
           <Subheading id={`${ids}-sev`}>Cambiar severidad</Subheading>
+          <p className="sm-s03__hint">Se guarda al tocar. La sugerencia de la IA se conserva.</p>
           <div className="sm-quick" role="group" aria-label="Severidad">
             {SEVERITIES.toReversed().map((sev) => {
               const selected = (severity ?? current) === sev;
@@ -373,7 +416,8 @@ export function ReportDetail({ reportId: id, embedded = false, ref }: ReportDeta
                   key={sev}
                   variant={selected ? 'primary' : 'secondary'}
                   aria-pressed={selected}
-                  onClick={() => setSeverity(sev)}
+                  aria-busy={savingSeverity && selected ? true : undefined}
+                  onClick={() => void onPickSeverity(sev)}
                 >
                   {SEVERITY_LABELS[sev]}
                 </Button>
@@ -382,8 +426,7 @@ export function ReportDetail({ reportId: id, embedded = false, ref }: ReportDeta
           </div>
           {pendingSeverity && nextAction ? (
             <p role="status">
-              Nueva severidad: {SEVERITY_LABELS[pendingSeverity]}. Se guarda al tocar &quot;
-              {nextAction}&quot;, junto con la que sugirió la IA.
+              {`Sin señal. ${SEVERITY_LABELS[pendingSeverity]} se guarda al tocar "${nextAction}".`}
             </p>
           ) : null}
         </section>

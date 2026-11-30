@@ -115,6 +115,15 @@ describe('esquemas de request', () => {
     expect(VoidRequest.safeParse({ motivo: 'aburrido' }).success).toBe(false);
   });
 
+  it('changeSeverity (EVF.6) exige una severidad válida y es solo de supervisión', () => {
+    const { body, access, method, path } = apiContract.changeSeverity;
+    expect(`${method} ${path}`).toBe('PATCH /api/reports/:id/severity');
+    expect(access).toEqual(['supervisor', 'hse']);
+    expect(body.safeParse({ severidadFinal: 'rojo', nota: 'Hay gas' }).success).toBe(true);
+    expect(body.safeParse({ severidadFinal: 'morado' }).success).toBe(false);
+    expect(body.safeParse({}).success).toBe(false);
+  });
+
   it('MyReportsQuery convierte mine=1 en booleano', () => {
     expect(MyReportsQuery.parse({ mine: '1' })).toEqual({ mine: true });
     expect(MyReportsQuery.parse({ mine: 'false' })).toEqual({ mine: false });

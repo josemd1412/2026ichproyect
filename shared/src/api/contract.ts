@@ -49,6 +49,16 @@ export const AssignWithSeverityRequest = S.AssignRequest.extend({
 });
 export type AssignWithSeverityRequest = z.infer<typeof AssignWithSeverityRequest>;
 
+/**
+ * EVF.6: el supervisor (o HSE) fija la severidad final al instante, sin cambiar el estado
+ * (HU-16, criterio 2; RNF-11). La severidad original de la IA se conserva.
+ */
+export const SeverityChangeRequest = z.object({
+  severidadFinal: Severity,
+  nota: z.string().max(500).optional(),
+});
+export type SeverityChangeRequest = z.infer<typeof SeverityChangeRequest>;
+
 /** Completa la descripción de una emergencia propia cuando el operario habla después (CU-04, paso 6). */
 export const EmergencyDetailsRequest = z.object({
   texto: z.string().trim().min(1).max(2000),
@@ -260,6 +270,15 @@ export const apiContract = {
     access: SUPERVISION,
     params: S.IdParams,
     body: S.VoidRequest,
+    response: S.ReportResponse,
+  }),
+  /** EVF.6: guarda la severidad final sin cambiar el estado (409 en BORRADOR, CERRADO o ANULADO). */
+  changeSeverity: endpoint({
+    method: 'PATCH',
+    path: '/api/reports/:id/severity',
+    access: SUPERVISION,
+    params: S.IdParams,
+    body: SeverityChangeRequest,
     response: S.ReportResponse,
   }),
   /** HU-18, CU-08: el supervisor (o HSE) reconoce el reporte; idempotente por supervisor y reporte. */

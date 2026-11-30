@@ -391,6 +391,11 @@
   font-size: var(--font-size-label);
 }
 
+.sm-s03__hint {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-label);
+}
+
 .sm-s03__confirmation:empty {
   display: none;
 }

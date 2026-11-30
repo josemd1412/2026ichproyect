@@ -5,6 +5,7 @@
  *   POST  /api/reports/:id/assign     supervisor, hse            → EN_ATENCION + acción correctiva
  *   POST  /api/reports/:id/close      supervisor, hse            EN_ATENCION → CERRADO
  *   POST  /api/reports/:id/void       supervisor, hse            → ANULADO (falsa alarma, duplicado)
+ *   PATCH /api/reports/:id/severity   supervisor, hse            severidad final al instante (EVF.6)
  *   GET   /api/rooms/:id/reports      supervisor, hse            dashboard de la sala
  *   POST  /api/reports/:id/undo       operario (autor)           deshacer ≤ 10 s / falsa alarma
  *   POST  /api/reports/:id/cancel     operario (autor)           cancelar un borrador
@@ -164,6 +165,25 @@ const alertRoutes: FastifyPluginAsyncZod<AlertRoutesOptions> = async (app, opts)
     async (request, reply) => {
       try {
         return await service.voidReport(viewerOf(request), request.params.id, request.body);
+      } catch (error) {
+        return sendError(reply, error);
+      }
+    },
+  );
+
+  app.patch(
+    '/reports/:id/severity',
+    {
+      onRequest: [app.requireRole(...C.changeSeverity.access)],
+      schema: {
+        params: C.changeSeverity.params,
+        body: C.changeSeverity.body,
+        response: { 200: ReportResponse, ...errors },
+      },
+    },
+    async (request, reply) => {
+      try {
+        return await service.changeSeverity(viewerOf(request), request.params.id, request.body);
       } catch (error) {
         return sendError(reply, error);
       }

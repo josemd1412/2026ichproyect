@@ -171,6 +171,52 @@ describe('FE8 – contadores y presencia (HU-17 c. 1)', () => {
   });
 });
 
+describe('EVF.6 – severidad al instante en el panel de detalle', () => {
+  it('el selector llama a la ruta, confirma y reordena la lista y los contadores', async () => {
+    const { ambarZ4, verde, calls } = setup();
+    await screen.findByRole('list', { name: 'Alertas de Zona 4 – Chancado' });
+    expect(idsIn(screen.getByRole('list', { name: 'Alertas de Zona 4 – Chancado' }))).toEqual([
+      ambarZ4.id,
+      verde.id,
+    ]);
+
+    card(verde.id).focus();
+    key(card(verde.id), 'Enter');
+    const detail = screen.getByRole('region', { name: 'Detalle del reporte' });
+    await within(detail).findByRole('heading', { level: 2, name: 'Falta de EPP' });
+
+    fireEvent.click(
+      within(within(detail).getByRole('group', { name: 'Severidad' })).getByRole('button', {
+        name: 'Peligro',
+      }),
+    );
+    expect(await within(detail).findByText('Severidad actualizada a peligro (rojo).')).toBeTruthy();
+    expect(calls.filter((c) => c.method === 'PATCH').map((c) => [c.url, c.body])).toEqual([
+      [`/api/reports/${verde.id}/severity`, { severidadFinal: 'rojo' }],
+    ]);
+    // Estado sin cambios y la sugerencia de la IA a la vista.
+    expect(within(detail).getByTestId('estado-reporte').textContent).toBe('Nuevo');
+    expect(within(detail).getByText('Sugerido por IA')).toBeTruthy();
+    expect(within(detail).getByText(/la IA sugirió controlado/)).toBeTruthy();
+
+    // La lista refleja el cambio: el verde pasa arriba en su zona y cuenta como peligro.
+    await waitFor(() =>
+      expect(idsIn(screen.getByRole('list', { name: 'Alertas de Zona 4 – Chancado' }))).toEqual([
+        verde.id,
+        ambarZ4.id,
+      ]),
+    );
+    expect(within(card(verde.id)).getByRole('img', { name: /peligro/ })).toBeTruthy();
+    const summary = screen.getByRole('region', { name: 'Resumen del turno' });
+    const peligro = within(within(summary).getByLabelText('Alertas abiertas por severidad'))
+      .getByText('Peligro')
+      .closest('div')!
+      .querySelector('dd')!.textContent;
+    expect(peligro).toBe('2');
+    expect(roomLoads(calls)).toBe(1);
+  });
+});
+
 describe('FE8 – filtros en la URL, sin recargar (HU-17 c. 2)', () => {
   it('cada filtro reduce la lista, se refleja en la query y no vuelve a pedir los reportes', async () => {
     const { rojo, ambar, verde, ambarZ4, calls, router } = setup();

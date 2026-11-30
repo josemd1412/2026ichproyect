@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetRealtime } from '../../../core/realtime';
 import type { FakeRealtime } from '../../../core/realtime/testing';
 import { resetSessionStore } from '../../../core/store';
-import { resetSupervisorStore } from '../supervisorStore';
+import { resetSupervisorStore, useSupervisorStore } from '../supervisorStore';
 import {
   CHANNEL,
   PROTOCOL,
@@ -300,28 +300,64 @@ describe('S03 – detalle y acciones (HU-16, CU-07)', () => {
     expect(screen.queryByRole('button', { name: 'Anular' })).toBeNull();
   });
 
-  it('el cambio de severidad envía severidadFinal con la siguiente acción', async () => {
+  it('el selector guarda la severidad al instante y la refleja en la lista (EVF.6)', async () => {
     const r = makeReport({ id: 's1', estado: 'RECIBIDO' });
-    const { calls } = mockSupervisorApi([r]);
+    const otro = makeReport({ id: 's2', severidadIA: 'rojo', tipo: 'gas' });
+    const { calls } = mockSupervisorApi([r, otro]);
     renderSupervisor('/supervisor/reporte/s1');
     await screen.findByRole('heading', { name: 'Derrame' });
 
     press('Peligro', screen.getByRole('group', { name: 'Severidad' }));
-    expect(screen.getByText(/Se guarda al tocar "\s*Asignar"/)).toBeTruthy();
+    expect(await screen.findByText('Severidad actualizada a peligro (rojo).')).toBeTruthy();
+    const patches = calls.filter((c) => c.method === 'PATCH');
+    expect(patches.map((c) => [c.url, c.body])).toEqual([
+      ['/api/reports/s1/severity', { severidadFinal: 'rojo' }],
+    ]);
+    // Sin otra acción: el estado no cambia y se conserva la sugerencia de la IA.
+    expect(screen.getByTestId('estado-reporte').textContent).toBe('Recibido');
+    expect(screen.getByText('Sugerido por IA')).toBeTruthy();
+    expect(screen.getByText(/la IA sugirió precaución/)).toBeTruthy();
+    expect(screen.queryByText(/Se guarda al tocar "/)).toBeNull();
+    expect(vibrateMock).toHaveBeenCalled();
+
+    // La lista de la sala ya lo tiene como rojo.
+    const reports = useSupervisorStore.getState().reports;
+    expect(reports.find((x) => x.id === 's1')?.severidadFinal).toBe('rojo');
+
+    // La siguiente acción ya no reenvía la severidad.
     press('Asignar');
     press('Mantenimiento');
-    fireEvent.change(screen.getByLabelText('Acción correctiva'), {
-      target: { value: 'Cambiar la manguera' },
-    });
+    press('Revisar y reparar');
     press('Confirmar asignación');
     await waitFor(() => expect(postCalls(calls, '/api/reports/s1/assign')).toHaveLength(1));
     expect(postCalls(calls, '/api/reports/s1/assign')[0]!.body).toEqual({
       responsable: 'Mantenimiento',
-      accion: 'Cambiar la manguera',
+      accion: 'Revisar y reparar',
+    });
+  });
+
+  it('sin red, la severidad queda de respaldo y viaja con la siguiente acción', async () => {
+    const r = makeReport({ id: 's3', estado: 'RECIBIDO' });
+    const { calls } = mockSupervisorApi([r], (call) => {
+      if (call.method === 'PATCH') throw new TypeError('Failed to fetch');
+      return undefined;
+    });
+    renderSupervisor('/supervisor/reporte/s3');
+    await screen.findByRole('heading', { name: 'Derrame' });
+
+    press('Peligro', screen.getByRole('group', { name: 'Severidad' }));
+    expect(
+      await screen.findByText('Sin señal. Peligro se guarda al tocar "Asignar".'),
+    ).toBeTruthy();
+    press('Asignar');
+    press('Mantenimiento');
+    press('Revisar y reparar');
+    press('Confirmar asignación');
+    await waitFor(() => expect(postCalls(calls, '/api/reports/s3/assign')).toHaveLength(1));
+    expect(postCalls(calls, '/api/reports/s3/assign')[0]!.body).toMatchObject({
       severidadFinal: 'rojo',
     });
-    await screen.findByText(/Severidad final:/);
-    expect(screen.getByText(/la IA sugirió precaución/)).toBeTruthy();
+    await screen.findByText(/Asignado a Mantenimiento/);
   });
 
   it('Anular pide el motivo y no borra: llama a void con falsa_alarma', async () => {

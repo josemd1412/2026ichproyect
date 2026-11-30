@@ -57,6 +57,18 @@ export async function closeReport(
   return save(report);
 }
 
+/**
+ * Cambio de severidad al instante (EVF.6; HU-16 criterio 2, RNF-11): guarda la severidad final
+ * sin cambiar el estado. La original de la IA se conserva en `severidadIA`.
+ */
+export async function changeSeverity(reportId: string, severidadFinal: Severity): Promise<Report> {
+  const { report } = await api.call('changeSeverity', {
+    params: { id: reportId },
+    body: { severidadFinal },
+  });
+  return save(report);
+}
+
 /** "Anular": falsa alarma o duplicado → ANULADO (no se borra, RNF-08, HU-16 criterio 4). */
 export async function voidReport(
   reportId: string,

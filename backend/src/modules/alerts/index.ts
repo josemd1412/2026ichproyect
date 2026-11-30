@@ -5,6 +5,7 @@
  *   onReportEvent('emergencia', (e) => …);
  *   onReportEvent('escalado', (e) => …);
  *   onReportEvent('falsaAlarma', (e) => …);
+ *   onReportEvent('severidadCambiada', (e) => …);   // EVF.6
  *
  * Las rutas se registran solas desde `routes.ts` (ver la lista en ese archivo).
  */

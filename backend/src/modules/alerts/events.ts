@@ -5,7 +5,10 @@
  *   onReportEvent('emergencia', (e) => …);   // emergencia enviada sin LLM (CU-04)
  *   onReportEvent('escalado', (e) => …);     // alerta roja sin acuse a los 30 s (CU-04, 5a)
  *   onReportEvent('falsaAlarma', (e) => …);  // el autor marcó su alerta roja como falsa alarma
+ *   onReportEvent('severidadCambiada', (e) => …); // el supervisor fijó la severidad final (EVF.6)
  */
+import type { Severity } from '@safemine/shared';
+
 export {};
 
 declare module '../reports/events' {
@@ -23,6 +26,12 @@ declare module '../reports/events' {
     /** El autor indicó que su alerta roja fue una falsa alarma; el estado sigue activo. */
     falsaAlarma: {
       nota: string;
+    };
+    /** El supervisor (o HSE) fijó la severidad final sin cambiar el estado (EVF.6, HU-16 c. 2). */
+    severidadCambiada: {
+      /** Severidad vigente antes del cambio (la final previa o la de la IA). */
+      anterior: Severity;
+      nuevo: Severity;
     };
   }
 }

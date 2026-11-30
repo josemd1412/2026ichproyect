@@ -9,3 +9,9 @@
 - **EVF.5 ✅ (rendimiento):** `@fastify/compress` (br y gzip, sin afectar Socket.IO), librerías en *chunks* propios y carga diferida de H01 y de la vista desktop. Chunk de entrada del operario −73 %; Lighthouse móvil 72 → 97. Total en `main`: 688 tests.
 - `evaluacion/evaluacion-formativa.md`: sección de seguimiento con EVF.1–EVF.6 corregidos.
 - **EVF 🟢 y G3 🟢 (80 % para la PC3).** Siguiente: PQ1 (capturas y enlaces al código).
+
+## Prompt 2 – PQ1: capturas de pantalla y enlaces al código
+- Nuevo `npm run capturas` (`scripts/capturas/`, con `puppeteer-core` y Chromium del sistema): base SQLite temporal con migraciones y seed, servidor con `LLM_PROVIDER=mock` en un puerto libre, sesión por API en `localStorage`, voz simulada (`SpeechRecognition` y `speechSynthesis` falsos, sin tocar la app) y cierre del servidor por su PID.
+- 23 capturas en `entregables/capturas/`: las 14 pantallas del celular (P04 en verde, ámbar y rojo), los 3 temas, S01 completo y H01 en desktop, y versiones de página completa de S03 y H01.
+- `informe-avance-pc3.md`: columnas *Código* y *Captura* de §3, *Programada* y *Captura* de §6, y nota sobre los enlaces (funcionan tras el *push*). Pendientes de captura manual: HU-10 (offline), HU-12 (emoción) y HU-21 (`.env` + `/api/health`).
+- README raíz y `eslint.config.js` (globals de `scripts/`) actualizados.

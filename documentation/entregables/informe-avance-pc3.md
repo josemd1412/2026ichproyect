@@ -14,6 +14,7 @@
 | Versión | 0.3 (avance PC3, meta 80 %) |
 
 > **Estado de este documento:** plantilla. Las celdas marcadas con ⬜ se completan con enlaces y capturas reales a medida que los nodos del [grafo](../grafo.md) reciben bandera verde.
+> **Enlaces al código y capturas (PQ1):** la columna *Código* apunta a `https://github.com/josemd1412/2026ichproyect/tree/main/…`; los enlaces funcionarán cuando se haga *push* de `main`. Las capturas están en [`capturas/`](capturas/) y se regeneran con `npm run capturas` (cómo se simula la voz: [`scripts/capturas/README.md`](../../scripts/capturas/README.md)). "Pendiente de captura manual" marca estados que el navegador *headless* no reproduce de forma fiable.
 > Rúbrica: [`labpc3.md`](labpc3.md). Requerimientos y matriz: [`informe-avance-pc2.md`](informe-avance-pc2.md) §4–§6. HU: [`../propuesta.md`](../propuesta.md). Plan: [`../roadmap.md`](../roadmap.md).
 
 ---
@@ -51,28 +52,28 @@ Estados: ⬜ pendiente · 🟡 en curso · ✅ implementado (criterios de acepta
 
 | HU | RF / RNF | Módulo backend | Módulo frontend | Código | Captura | Estado |
 | :--- | :--- | :--- | :--- | :--- | :--- | :---: |
-| HU-01 Iniciar turno | RF-01, RF-13, RNF-07, RNF-09 | `modules/auth`, `modules/realtime` | `operario/P00`, `P01` | ⬜ | ⬜ `capturas/P00.png`, `P01.png` | ⬜ |
-| HU-02 Reportar hablando | RF-03, RF-04, RNF-01, RNF-04 | — | `core/voice`, `operario/P02`, `P03` | ⬜ | ⬜ `capturas/P02.png`, `P03.png` | ⬜ |
-| HU-03 Entender el reporte | RF-05, RNF-18 | `modules/triage`, `llm-gateway` | `operario/P04b` | ⬜ | ⬜ `capturas/P04b.png` | ⬜ |
-| HU-04 Semáforo | RF-06, RNF-02, RNF-03 | `modules/triage` | `operario/P04` | ⬜ | ⬜ `capturas/P04-verde/ambar/rojo.png` | ⬜ |
-| HU-05 Protocolo | RF-07, RNF-18 | `modules/protocols` | `operario/P04` | ⬜ | ⬜ | ⬜ |
-| HU-06 Confirmar / corregir | RF-08, RF-09, RF-28 | `modules/reports` | `operario/P04`, `core/voice` | ⬜ | ⬜ | ⬜ |
-| HU-07 Emergencia | RF-10, RF-11, RNF-05 | `modules/alerts` | `operario/P06` | ⬜ | ⬜ `capturas/P06.png` | ⬜ |
-| HU-08 Deshacer | RF-25 | `modules/alerts` | `operario/P05` | ⬜ | ⬜ `capturas/P05.png` | ⬜ |
-| HU-09 Estado de mi reporte | RF-12, RF-15 | `modules/reports` | `operario/P07` | ⬜ | ⬜ `capturas/P07.png` | ⬜ |
-| HU-10 Sin señal | RF-20, RNF-06 | — | `core/offline` | ⬜ | ⬜ | ⬜ |
-| HU-11 Vocabulario | RF-16, RNF-12 | `modules/profile/personalization` | `operario/P09` | ⬜ | ⬜ `capturas/P09.png` | ⬜ |
-| HU-12 Emoción | RF-17, RNF-10 | `modules/profile/personalization` | `content/microcopy` | ⬜ | ⬜ | ⬜ |
-| HU-13 Reconocimiento | RF-18 | `modules/recognition` | `operario/P05` | ⬜ | ⬜ | ⬜ |
-| HU-14 Ayuda | RF-19 | — | `operario/P08` | ⬜ | ⬜ `capturas/P08.png` | ⬜ |
-| HU-15 Alertas | RF-11, RF-13 | `modules/alerts`, `modules/realtime` | `supervisor/S01`, `S02` | ⬜ | ⬜ `capturas/S01-movil.png`, `S02.png` | ⬜ |
-| HU-16 Gestionar | RF-12, RNF-08, RNF-11 | `modules/alerts` | `supervisor/S03` | ⬜ | ⬜ `capturas/S03.png` | ⬜ |
-| HU-17 Dashboard (compacto) | RF-14 | `modules/reports` | `supervisor/S01` | ⬜ | ⬜ | ⬜ |
-| HU-18 Reconocer | RF-18 | `modules/recognition` | `supervisor/Recognize` | ⬜ | ⬜ | ⬜ |
-| HU-21 Proveedor LLM | RF-23, RNF-14 | `modules/llm-gateway` | — | ⬜ | ⬜ captura de `.env` + `/api/health` | ⬜ |
-| HU-22 Datos simulados | RF-21 | `prisma/seed`, `scripts/simulate` | — | ⬜ | ⬜ | ⬜ |
-| HU-24 Voz y tema | RF-02, RNF-03 | `modules/profile` | `operario/P09` | ⬜ | ⬜ `capturas/temas.png` | ⬜ |
-| HU-26 Fallos por etapa | RNF-19, RNF-20 | `modules/telemetry` | — | ⬜ | ⬜ | ⬜ |
+| HU-01 Iniciar turno | RF-01, RF-13, RNF-07, RNF-09 | `modules/auth`, `modules/realtime` | `operario/P00`, `P01` | [`modules/auth`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/auth)<br>[`modules/realtime`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/realtime)<br>[`features/operario/P00Consent.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/P00Consent.tsx)<br>[`features/operario/P01Login.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/P01Login.tsx)<br>[`core/store`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/core/store) | [`P00.png`](capturas/P00.png), [`P01.png`](capturas/P01.png) | ⬜ |
+| HU-02 Reportar hablando | RF-03, RF-04, RNF-01, RNF-04 | — | `core/voice`, `operario/P02`, `P03` | [`core/voice`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/core/voice)<br>[`features/operario/P02Main.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/P02Main.tsx)<br>[`features/operario/P03Listening.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/P03Listening.tsx) | [`P02.png`](capturas/P02.png), [`P03.png`](capturas/P03.png) | ⬜ |
+| HU-03 Entender el reporte | RF-05, RNF-18 | `modules/triage`, `llm-gateway` | `operario/P04b` | [`modules/triage`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/triage)<br>[`modules/llm-gateway`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/llm-gateway)<br>[`features/operario/P04bClarify.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/P04bClarify.tsx) | [`P04b.png`](capturas/P04b.png) | ⬜ |
+| HU-04 Semáforo | RF-06, RNF-02, RNF-03 | `modules/triage` | `operario/P04` | [`modules/triage`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/triage)<br>[`features/operario/P04Semaphore.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/P04Semaphore.tsx)<br>[`design-system/StatusShape.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/design-system/StatusShape.tsx) | [`P04-verde.png`](capturas/P04-verde.png), [`P04-ambar.png`](capturas/P04-ambar.png), [`P04-rojo.png`](capturas/P04-rojo.png) | ⬜ |
+| HU-05 Protocolo | RF-07, RNF-18 | `modules/protocols` | `operario/P04` | [`modules/protocols`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/protocols)<br>[`features/operario/P04Semaphore.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/P04Semaphore.tsx) | [`P04-ambar.png`](capturas/P04-ambar.png), [`P04-rojo.png`](capturas/P04-rojo.png) | ⬜ |
+| HU-06 Confirmar / corregir | RF-08, RF-09, RF-28 | `modules/reports` | `operario/P04`, `core/voice` | [`modules/reports`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/reports)<br>[`features/operario/reportFlow.ts`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/reportFlow.ts)<br>[`core/voice/CommandParser.ts`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/core/voice/CommandParser.ts) | [`P04-verde.png`](capturas/P04-verde.png), [`P04-ambar.png`](capturas/P04-ambar.png) | ⬜ |
+| HU-07 Emergencia | RF-10, RF-11, RNF-05 | `modules/alerts` | `operario/P06` | [`modules/alerts`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/alerts)<br>[`features/operario/P06Emergency.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/P06Emergency.tsx)<br>[`features/operario/emergency.ts`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/emergency.ts) | [`P06.png`](capturas/P06.png) | ⬜ |
+| HU-08 Deshacer | RF-25 | `modules/alerts` | `operario/P05` | [`modules/alerts`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/alerts)<br>[`modules/reports`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/reports)<br>[`features/operario/P05Sent.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/P05Sent.tsx)<br>[`features/operario/undo.ts`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/undo.ts) | [`P05.png`](capturas/P05.png) | ⬜ |
+| HU-09 Estado de mi reporte | RF-12, RF-15 | `modules/reports` | `operario/P07` | [`modules/reports`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/reports)<br>[`features/operario/P07MyReports.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/P07MyReports.tsx) | [`P07.png`](capturas/P07.png) | ⬜ |
+| HU-10 Sin señal | RF-20, RNF-06 | — | `core/offline` | [`core/offline`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/core/offline) | pendiente de captura manual (modo avión) | ⬜ |
+| HU-11 Vocabulario | RF-16, RNF-12 | `modules/profile/personalization` | `operario/P09` | [`modules/profile/personalization`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/profile/personalization)<br>[`features/operario/P09Learned.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/P09Learned.tsx) | [`P09.png`](capturas/P09.png) | ⬜ |
+| HU-12 Emoción | RF-17, RNF-10 | `modules/profile/personalization` | `content/microcopy` | [`modules/profile/personalization/emotions.ts`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/profile/personalization/emotions.ts)<br>[`features/operario/emotionPacing.ts`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/emotionPacing.ts)<br>[`content/microcopy`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/content/microcopy) | pendiente de captura manual (ritmo adaptado a la emoción) | ⬜ |
+| HU-13 Reconocimiento | RF-18 | `modules/recognition` | `operario/P05` | [`modules/recognition`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/recognition)<br>[`features/operario/P05Sent.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/P05Sent.tsx)<br>[`features/operario/BadgeReveal.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/BadgeReveal.tsx) | [`P05.png`](capturas/P05.png) | ⬜ |
+| HU-14 Ayuda | RF-19 | — | `operario/P08` | [`features/operario/P08Help.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/P08Help.tsx)<br>[`content/microcopy/help.ts`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/content/microcopy/help.ts) | [`P08.png`](capturas/P08.png) | ⬜ |
+| HU-15 Alertas | RF-11, RF-13 | `modules/alerts`, `modules/realtime` | `supervisor/S01`, `S02` | [`modules/alerts`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/alerts)<br>[`modules/realtime`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/realtime)<br>[`features/supervisor/S01Dashboard.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/supervisor/S01Dashboard.tsx)<br>[`features/supervisor/S02AlertOverlay.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/supervisor/S02AlertOverlay.tsx)<br>[`core/realtime`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/core/realtime) | [`S01-movil.png`](capturas/S01-movil.png), [`S02.png`](capturas/S02.png) | ⬜ |
+| HU-16 Gestionar | RF-12, RNF-08, RNF-11 | `modules/alerts` | `supervisor/S03` | [`modules/alerts`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/alerts)<br>[`modules/reports/supervisor.ts`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/reports/supervisor.ts)<br>[`features/supervisor/S03ReportDetail.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/supervisor/S03ReportDetail.tsx)<br>[`features/supervisor/actions.ts`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/supervisor/actions.ts) | [`S03.png`](capturas/S03.png), [`S03-completo.png`](capturas/S03-completo.png) | ⬜ |
+| HU-17 Dashboard (compacto) | RF-14 | `modules/reports` | `supervisor/S01` | [`modules/reports`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/reports)<br>[`features/supervisor/S01Dashboard.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/supervisor/S01Dashboard.tsx)<br>[`features/supervisor/desktop`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/supervisor/desktop) | [`S01-movil.png`](capturas/S01-movil.png), [`S01-desktop.png`](capturas/S01-desktop.png) | ⬜ |
+| HU-18 Reconocer | RF-18 | `modules/recognition` | `supervisor/Recognize` | [`modules/recognition`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/recognition)<br>[`features/supervisor/RecognizeButton.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/supervisor/RecognizeButton.tsx) | [`S03-completo.png`](capturas/S03-completo.png) | ⬜ |
+| HU-21 Proveedor LLM | RF-23, RNF-14 | `modules/llm-gateway` | — | [`modules/llm-gateway`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/llm-gateway)<br>[`config/env.ts`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/config/env.ts)<br>[`plugins/health.ts`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/plugins/health.ts) | pendiente de captura manual (`.env` + `/api/health`) | ⬜ |
+| HU-22 Datos simulados | RF-21 | `prisma/seed`, `scripts/simulate` | — | [`backend/prisma/seed`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/prisma/seed)<br>[`backend/scripts/simulate.ts`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/scripts/simulate.ts) | [`S01-desktop.png`](capturas/S01-desktop.png), [`H01.png`](capturas/H01.png) | ⬜ |
+| HU-24 Voz y tema | RF-02, RNF-03 | `modules/profile` | `operario/P09` | [`modules/profile`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/profile)<br>[`features/operario/P09Profile.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/operario/P09Profile.tsx)<br>[`design-system/themes.ts`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/design-system/themes.ts) | [`P09.png`](capturas/P09.png), [`temas-oscuro.png`](capturas/temas-oscuro.png), [`temas-claro.png`](capturas/temas-claro.png), [`temas-sol.png`](capturas/temas-sol.png) | ⬜ |
+| HU-26 Fallos por etapa | RNF-19, RNF-20 | `modules/telemetry` | — | [`modules/telemetry`](https://github.com/josemd1412/2026ichproyect/tree/main/backend/src/modules/telemetry)<br>[`core/telemetry`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/core/telemetry)<br>[`features/hse/ConversationQuality.tsx`](https://github.com/josemd1412/2026ichproyect/tree/main/frontend/src/features/hse/ConversationQuality.tsx) | [`H01-completo.png`](capturas/H01-completo.png) | ⬜ |
 
 ---
 
@@ -106,22 +107,22 @@ Resumen que se actualiza al cierre de la PC3. El detalle por requerimiento está
 
 | ID | Pantalla | Interfaz | Programada | Captura |
 | :--- | :--- | :--- | :---: | :--- |
-| P00 | Consentimiento | 📱 | ⬜ | ⬜ |
-| P01 | Inicio de turno | 📱 💻 | ⬜ | ⬜ |
-| P02 | Mantén para hablar | 📱 | ⬜ | ⬜ |
-| P03 | Escuchando / procesando | 📱 | ⬜ | ⬜ |
-| P04 | Semáforo + resumen | 📱 | ⬜ | ⬜ |
-| P04b | Aclaración | 📱 | ⬜ | ⬜ |
-| P05 | Enviado + reconocimiento | 📱 | ⬜ | ⬜ |
-| P06 | Emergencia | 📱 | ⬜ | ⬜ |
-| P07 | Mis reportes | 📱 | ⬜ | ⬜ |
-| P08 | Ayuda contextual | 📱 | ⬜ | ⬜ |
-| P09 | Perfil y preferencias | 📱 | ⬜ | ⬜ |
-| S01 | Dashboard del turno (compacto) | 📱 | ⬜ | ⬜ |
-| S02 | Alerta entrante | 📱 💻 | ⬜ | ⬜ |
-| S03 | Detalle del reporte | 📱 💻 | ⬜ | ⬜ |
-| S01 | Dashboard completo | 💻 | — (después de la PC3) | — |
-| H01 | Indicadores | 💻 | — (después de la PC3) | — |
+| P00 | Consentimiento | 📱 | ✅ | [`P00.png`](capturas/P00.png) |
+| P01 | Inicio de turno | 📱 💻 | ✅ | [`P01.png`](capturas/P01.png) |
+| P02 | Mantén para hablar | 📱 | ✅ | [`P02.png`](capturas/P02.png) |
+| P03 | Escuchando / procesando | 📱 | ✅ | [`P03.png`](capturas/P03.png) |
+| P04 | Semáforo + resumen | 📱 | ✅ | [`P04-verde.png`](capturas/P04-verde.png), [`P04-ambar.png`](capturas/P04-ambar.png), [`P04-rojo.png`](capturas/P04-rojo.png) |
+| P04b | Aclaración | 📱 | ✅ | [`P04b.png`](capturas/P04b.png) |
+| P05 | Enviado + reconocimiento | 📱 | ✅ | [`P05.png`](capturas/P05.png) |
+| P06 | Emergencia | 📱 | ✅ | [`P06.png`](capturas/P06.png) |
+| P07 | Mis reportes | 📱 | ✅ | [`P07.png`](capturas/P07.png) |
+| P08 | Ayuda contextual | 📱 | ✅ | [`P08.png`](capturas/P08.png) |
+| P09 | Perfil y preferencias | 📱 | ✅ | [`P09.png`](capturas/P09.png) |
+| S01 | Dashboard del turno (compacto) | 📱 | ✅ | [`S01-movil.png`](capturas/S01-movil.png) |
+| S02 | Alerta entrante | 📱 💻 | ✅ | [`S02.png`](capturas/S02.png) |
+| S03 | Detalle del reporte | 📱 💻 | ✅ | [`S03.png`](capturas/S03.png), [`S03-completo.png`](capturas/S03-completo.png) |
+| S01 | Dashboard completo | 💻 | ✅ (adelantada; fuera del alcance de la PC3) | [`S01-desktop.png`](capturas/S01-desktop.png) |
+| H01 | Indicadores | 💻 | ✅ (adelantada; fuera del alcance de la PC3) | [`H01.png`](capturas/H01.png), [`H01-completo.png`](capturas/H01-completo.png) |
 | H02 | Protocolos | 💻 | — (opcional) | — |
 
 ---

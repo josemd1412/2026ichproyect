@@ -50,17 +50,18 @@ cp .env.example .env   # ajusta las variables (por defecto LLM_PROVIDER=mock)
 npm run dev            # backend (tsx watch, :3000) y frontend (Vite, :5173) en paralelo
 ```
 
-| Script              | Qué hace                                                                                  |
-| :------------------ | :---------------------------------------------------------------------------------------- |
-| `npm run dev`       | Levanta backend y frontend en paralelo (`concurrently`).                                  |
-| `npm run build`     | Compila `shared` (verificación de tipos), `backend` (`tsup`) y `frontend` (`vite build`). |
-| `npm start`         | Ejecuta el backend compilado (`backend/dist/server.js`).                                  |
-| `npm test`          | Ejecuta Vitest en los tres workspaces.                                                    |
-| `npm run lint`      | ESLint en todo el monorepo.                                                               |
-| `npm run format`    | Formatea el código con Prettier (`format:check` solo verifica).                           |
-| `npm run typecheck` | `tsc --noEmit` en cada workspace.                                                         |
-| `npm run seed`      | Carga datos simulados (pendiente: lo implementa BE12).                                    |
-| `npm run simulate`  | Simula reportes en tiempo real (pendiente: lo implementa BE12).                           |
+| Script              | Qué hace                                                                                       |
+| :------------------ | :--------------------------------------------------------------------------------------------- |
+| `npm run dev`       | Levanta backend y frontend en paralelo (`concurrently`).                                       |
+| `npm run build`     | Compila `shared` (verificación de tipos), `backend` (`tsup`) y `frontend` (`vite build`).      |
+| `npm start`         | Ejecuta el backend compilado (`backend/dist/server.js`).                                       |
+| `npm test`          | Ejecuta Vitest en los tres workspaces.                                                         |
+| `npm run lint`      | ESLint en todo el monorepo.                                                                    |
+| `npm run format`    | Formatea el código con Prettier (`format:check` solo verifica).                                |
+| `npm run typecheck` | `tsc --noEmit` en cada workspace.                                                              |
+| `npm run seed`      | Carga datos simulados (pendiente: lo implementa BE12).                                         |
+| `npm run simulate`  | Simula reportes en tiempo real (pendiente: lo implementa BE12).                                |
+| `npm run capturas`  | Regenera las capturas de la PC3 con Chromium del sistema ([guía](scripts/capturas/README.md)). |
 
 > HTTPS es obligatorio para usar el micrófono en el celular. La configuración con `mkcert` llega con el nodo B5.
 

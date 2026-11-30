@@ -24,13 +24,14 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['backend/**/*.{ts,js}', 'shared/**/*.{ts,js}', '*.{ts,js}'],
+    files: ['backend/**/*.{ts,js}', 'shared/**/*.{ts,js}', 'scripts/**/*.{js,mjs}', '*.{ts,js}'],
     languageOptions: {
       globals: { ...globals.node },
     },
   },
   {
-    files: ['frontend/**/*.{ts,tsx,js}'],
+    // La voz simulada de las capturas se ejecuta dentro del navegador.
+    files: ['frontend/**/*.{ts,tsx,js}', 'scripts/capturas/voz-simulada.js'],
     languageOptions: {
       globals: { ...globals.browser },
     },

@@ -80,10 +80,14 @@
 }
 
 /* ---------- Aviso de reconocimiento (recognition:new) ---------- */
+/* IT0: abajo, sobre la zona segura; no tapa la cabecera ni el check de P05. La página reserva su
+   alto (variable que fija OperatorSession) para que nada quede debajo del aviso sin poder verse. */
 .sm-recognition-toast {
   position: fixed;
-  inset: var(--space-4) var(--space-4) auto;
+  inset: auto var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
   z-index: 20;
+  max-height: 40dvh;
+  overflow-y: auto;
   display: flex;
   align-items: center;
   gap: var(--space-3);
@@ -117,10 +121,14 @@
   cursor: pointer;
 }
 
+body:has(.sm-recognition-toast) {
+  padding-bottom: calc(var(--sm-toast-reserve, 0px) + 2 * var(--space-4));
+}
+
 @keyframes sm-toast-in {
   from {
     opacity: 0;
-    transform: translateY(-8px);
+    transform: translateY(8px);
   }
 }
 

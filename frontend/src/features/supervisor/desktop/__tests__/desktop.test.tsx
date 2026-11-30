@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Report } from '@safemine/shared';
@@ -176,6 +178,28 @@ describe('FE8 – contadores y presencia (HU-17 c. 1)', () => {
     expect(within(people).getByText('2 operarios conectados')).toBeTruthy();
     expect(within(people).getByText('Rubén Flores')).toBeTruthy();
     expect(within(people).queryByText('Rosa Huamán')).toBeNull();
+  });
+});
+
+describe('IT0 – resumen del turno sin desbordes en desktop', () => {
+  it('renderiza los 3 contadores por severidad con número, forma y texto, en una sola columna', async () => {
+    setup();
+    await screen.findByRole('list', { name: 'Alertas de Zona 3' });
+    const summary = screen.getByRole('region', { name: 'Resumen del turno' });
+    const group = within(summary).getByLabelText('Alertas abiertas por severidad');
+    const cards = Array.from(group.querySelectorAll('.sm-counter'));
+    expect(cards).toHaveLength(3);
+    expect(cards.map((c) => c.querySelector('dt')!.textContent)).toEqual([
+      '✕ Peligro',
+      '! Precaución',
+      '✓ Controlado',
+    ]);
+    for (const card of cards) expect(card.querySelector('dd')!.textContent).toMatch(/^\d+$/);
+
+    // Las tarjetas se ajustan al ancho de la columna: una por fila, con minmax(0, 1fr).
+    const css = readFileSync(resolve(__dirname, '../desktop.css'), 'utf8');
+    const block = css.slice(css.indexOf('.sm-desk__counters {'));
+    expect(block.slice(0, block.indexOf('}'))).toContain('grid-template-columns: minmax(0, 1fr)');
   });
 });
 

@@ -47,7 +47,8 @@
 
 .sm-desk__columns {
   display: grid;
-  grid-template-columns: minmax(14rem, 16rem) minmax(18rem, 1fr) minmax(22rem, 28rem);
+  /* IT0: la columna izquierda se ensancha para que "Todas las severidades" se lea completo. */
+  grid-template-columns: minmax(16rem, 18rem) minmax(18rem, 1fr) minmax(22rem, 28rem);
   gap: var(--space-4);
   align-items: start;
 }
@@ -94,21 +95,40 @@
 .sm-desk__filter .sm-input {
   min-height: 3rem;
   padding: var(--space-2);
+  font-size: var(--font-size-body);
+  font-weight: normal;
+  text-overflow: ellipsis;
 }
 
 .sm-desk__shown {
   margin: var(--space-3) 0;
 }
 
+/* IT0: una tarjeta por fila, al ancho de la columna (nunca desborda): número, forma y texto. */
 .sm-desk__counters {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-2);
   margin: 0 0 var(--space-3);
 }
 
 .sm-desk__counters .sm-counter {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
   min-height: 3.5rem;
+}
+
+.sm-desk__counters .sm-counter dd {
+  min-width: 2ch;
+  text-align: right;
+}
+
+.sm-desk__counters .sm-counter dt {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .sm-desk__presence {
@@ -177,13 +197,23 @@
   outline-offset: 3px;
 }
 
-/* Tarjeta abierta en el panel: borde de acento y marcador de texto. */
+/* Tarjeta abierta en el panel: borde de acento y marcador de texto. IT0: el título fluye en
+   línea para que "· abierta" quede pegado al tipo de riesgo y se lea como una unidad. */
 .sm-desk-card--open {
   box-shadow: inset 0 0 0 3px var(--color-accent);
 }
 
+.sm-desk-card--open .sm-alert-card__title {
+  display: block;
+}
+
+.sm-desk-card--open .sm-alert-card__title .sm-badge {
+  margin-left: var(--space-2);
+}
+
 .sm-desk-card--open .sm-alert-card__title::after {
-  content: ' · abierta';
+  content: '\00a0· abierta';
+  white-space: nowrap;
   font-weight: normal;
   font-size: 0.85em;
   color: var(--color-text-muted);

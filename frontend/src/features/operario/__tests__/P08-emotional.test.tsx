@@ -532,6 +532,51 @@ describe('reconocimiento del operario (HU-13, HU-18)', () => {
     expect(spoken.length).toBe(count);
   });
 
+  it('IT0: la insignia que llega por socket antes del confirm no se repite en un aviso de P05', async () => {
+    // El servidor emite `recognition:new` mientras responde el `confirm` (antes de que P05 exista).
+    backend({
+      'POST /api/reports/r1/confirm': () => {
+        realtime.socket.serverEmit('recognition:new', {
+          recognition: recognition({
+            id: 'ins-guardian',
+            tipo: 'insignia',
+            mensaje: 'Nueva insignia: Guardián de la zona 4. Tres riesgos cerrados ahí.',
+          }),
+        });
+        realtime.socket.serverEmit('recognition:new', {
+          recognition: recognition({
+            id: 'ins-otra',
+            tipo: 'insignia',
+            mensaje: 'Nueva insignia: Constancia. Una semana reportando.',
+          }),
+        });
+        return { body: makeConfirm(['Primer aviso', 'Guardián de la zona 4']) };
+      },
+    });
+    await openMain();
+    await say('Reporto derrame de aceite cerca del chute, zona 4');
+    await screen.findByRole('heading', { name: 'Resultado del reporte' });
+    await say('sí');
+    await screen.findByRole('heading', { name: 'Enviado' });
+
+    expect(screen.getAllByTestId('insignia-nueva')).toHaveLength(2);
+    // La insignia que P05 ya muestra no se anuncia otra vez; la que P05 no muestra, sí.
+    expect(spoken.some((s) => s.includes('Guardián de la zona 4. Tres riesgos'))).toBe(false);
+    const toast = screen.getByTestId('reconocimiento');
+    expect(toast.textContent).toContain('Constancia');
+    expect(toast.textContent).not.toContain('Guardián');
+    expect(spoken).toContain('Nueva insignia: Constancia. Una semana reportando.');
+  });
+
+  it('IT0: el aviso va abajo, sobre la zona segura, y la página reserva su espacio', () => {
+    const css = readFileSync(resolve(__dirname, '../recognition.css'), 'utf8');
+    const block = cssBlock(css, '.sm-recognition-toast');
+    expect(block).toContain(
+      'inset: auto var(--space-4) max(var(--space-4), env(safe-area-inset-bottom))',
+    );
+    expect(css).toContain('body:has(.sm-recognition-toast)');
+  });
+
   it('sin insignias nuevas no hay animación', async () => {
     backend();
     await openMain();

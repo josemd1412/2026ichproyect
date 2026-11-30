@@ -15,3 +15,5 @@
 - 23 capturas en `entregables/capturas/`: las 14 pantallas del celular (P04 en verde, ámbar y rojo), los 3 temas, S01 completo y H01 en desktop, y versiones de página completa de S03 y H01.
 - `informe-avance-pc3.md`: columnas *Código* y *Captura* de §3, *Programada* y *Captura* de §6, y nota sobre los enlaces (funcionan tras el *push*). Pendientes de captura manual: HU-10 (offline), HU-12 (emoción) y HU-21 (`.env` + `/api/health`).
 - README raíz y `eslint.config.js` (globals de `scripts/`) actualizados.
+- **PQ1 🟢:** 23 capturas reproducibles y enlaces al código en el informe PC3. Margen de espera agregado al primer test de H01 (inestable bajo carga).
+- Revisión visual del orquestador: el resumen del turno en S01 desktop se desborda y el aviso de insignia en P05 tapa la cabecera y duplica la insignia. Se lanza una corrección visual (IT0) antes de PQ2.

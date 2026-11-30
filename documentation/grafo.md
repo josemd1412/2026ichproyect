@@ -416,7 +416,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | FE9 | 🤖 | FE8, BE11 | 🟢 | agente W8 | H01 en `/hse` (desktop): tarjetas, barras/serie/matriz en SVG propio con tabla alternativa, exportar CSV con filtros, calidad de la conversación con equidad de WER. Con el seed: 64 reportes, precisión IA 77,8 % |
 | EVF | 🤝 | FE3, FE4 | 🟢 | agente + equipo | 12 hallazgos; EVF.1–EVF.6 corregidos (el equipo aceptó las recomendaciones). axe 0 violaciones; Lighthouse móvil: accesibilidad 100, buenas prácticas 100, rendimiento 97 |
 | G3 | 🏁 | FE4, FE5, FE6, FE7, BE12, BE13, EVF | 🟢 | orquestador | **80 % superado:** 15/16 pantallas (todas salvo H02, opcional): interfaz celular completa + desktop + H01. 688 tests en verde |
-| PQ1 | 🤖 | G3 | ⬜ | | |
+| PQ1 | 🤖 | G3 | 🟢 | agente PC3 | `npm run capturas` (Chromium + puppeteer-core, voz simulada inyectada): 23 capturas en `entregables/capturas/`; columnas Código y Captura del informe PC3 completas. Pendientes manuales: HU-10, HU-12, HU-21 |
 | PQ2 | 🤝 | PQ1 | ⬜ | | |
 | PQ3 | 👤 | G3 | ⬜ | | |
 | PQ4 | 👤 | PQ2 | ⬜ | | |

@@ -1,6 +1,6 @@
 # SafeMine Hands-Free
 
-> **Estado: en construcción.** Por ahora el repositorio tiene la base del monorepo (nodo B1 del [grafo de tareas](documentation/grafo.md)). La lógica de cada módulo llega en los nodos siguientes.
+> **Estado: prototipo funcional (avance PC3).** 15 de 16 pantallas programadas (interfaz celular completa, S01 completo en desktop y H01) y las 23 HU Must + Should con código. Evidencia en el [informe PC3](documentation/entregables/informe-avance-pc3.md) y avance en el [grafo de tareas](documentation/grafo.md).
 
 PWA _voice-first_ para reportar riesgos de seguridad en minería y construcción **sin usar las manos**. El operario describe el riesgo por voz, el sistema lo clasifica (tipo, zona, severidad) con un LLM y reglas de respaldo, y el supervisor lo recibe en tiempo real. Proyecto del curso **CC451 Interacción Humano Computador** (UNI, 2026-2), Tema 18.
 
@@ -50,20 +50,20 @@ cp .env.example .env   # ajusta las variables (por defecto LLM_PROVIDER=mock)
 npm run dev            # backend (tsx watch, :3000) y frontend (Vite, :5173) en paralelo
 ```
 
-| Script              | Qué hace                                                                                       |
-| :------------------ | :--------------------------------------------------------------------------------------------- |
-| `npm run dev`       | Levanta backend y frontend en paralelo (`concurrently`).                                       |
-| `npm run build`     | Compila `shared` (verificación de tipos), `backend` (`tsup`) y `frontend` (`vite build`).      |
-| `npm start`         | Ejecuta el backend compilado (`backend/dist/server.js`).                                       |
-| `npm test`          | Ejecuta Vitest en los tres workspaces.                                                         |
-| `npm run lint`      | ESLint en todo el monorepo.                                                                    |
-| `npm run format`    | Formatea el código con Prettier (`format:check` solo verifica).                                |
-| `npm run typecheck` | `tsc --noEmit` en cada workspace.                                                              |
-| `npm run seed`      | Carga datos simulados (pendiente: lo implementa BE12).                                         |
-| `npm run simulate`  | Simula reportes en tiempo real (pendiente: lo implementa BE12).                                |
-| `npm run capturas`  | Regenera las capturas de la PC3 con Chromium del sistema ([guía](scripts/capturas/README.md)). |
+| Script              | Qué hace                                                                                        |
+| :------------------ | :---------------------------------------------------------------------------------------------- |
+| `npm run dev`       | Levanta backend y frontend en paralelo (`concurrently`).                                        |
+| `npm run build`     | Compila `shared` (verificación de tipos), `backend` (`tsup`) y `frontend` (`vite build`).       |
+| `npm start`         | Ejecuta el backend compilado (`backend/dist/server.js`).                                        |
+| `npm test`          | Ejecuta Vitest en los tres workspaces.                                                          |
+| `npm run lint`      | ESLint en todo el monorepo.                                                                     |
+| `npm run format`    | Formatea el código con Prettier (`format:check` solo verifica).                                 |
+| `npm run typecheck` | `tsc --noEmit` en cada workspace.                                                               |
+| `npm run seed`      | Carga datos simulados: usuarios, 3 zonas, 2 turnos, protocolos, ≥ 60 reportes y ≥ 100 términos. |
+| `npm run simulate`  | Envía reportes simulados en vivo a una sala (`npm run simulate -- --ayuda`).                    |
+| `npm run capturas`  | Regenera las capturas de la PC3 con Chromium del sistema ([guía](scripts/capturas/README.md)).  |
 
-> HTTPS es obligatorio para usar el micrófono en el celular. La configuración con `mkcert` llega con el nodo B5.
+> HTTPS es obligatorio para usar el micrófono en el celular. Configuración con `mkcert`: [`frontend/README.md`](frontend/README.md#https-local-necesario-para-el-micrófono-en-el-celular).
 
 ## Documentación
 

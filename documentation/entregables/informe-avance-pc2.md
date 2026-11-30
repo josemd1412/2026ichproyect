@@ -306,55 +306,57 @@ Las historias completas, con criterios de aceptación en formato *Dado / Cuando 
 
 Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (incluido en el prototipo de fidelidad media), **Pendiente** (implementación). Durante la construcción se agregan **Implementado** (código terminado) y **Verificado** (criterios de aceptación probados). Ver la hoja de ruta: [`../roadmap.md`](../roadmap.md).
 
+> **Estado al 30/11/2026 (PC3):** *Verificado* = hay tests automatizados que cubren el criterio de la fila; *Implementado* = el código existe, pero el criterio pide una medición de la evaluación sumativa o una prueba manual; *Pendiente* = medición de la Fase 4 o requerimiento *Could* no hecho. Conteo y justificación en el [informe PC3 §4](informe-avance-pc3.md#4-avance-de-la-matriz-de-trazabilidad).
+
 | ID Req | Descripción del Requerimiento | Tipo (FR/NFR) | Prioridad | Historia(s) de Usuario que lo cubre(n) | ID HU | Estado | Evidencia / Criterio de Aceptación |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| RF-01 | Inicio de sesión con PIN o QR y rol | FR | Alta (M) | Iniciar turno y unirme a mi sala | HU-01 | Diseñado | Con PIN válido, ingresa en ≤ 10 s. Tras 3 PIN fallidos, se ofrece QR. Pantalla P01. |
-| RF-02 | Perfil de usuario persistente | FR | Alta (M) | Personalizar voz y tema | HU-24 | Diseñado | Las preferencias (incluido el modo silencio) persisten tras cerrar la app. Pantalla P09. |
-| RF-03 | Captura de voz *push-to-talk* / palabra de activación | FR | Alta (M) | Reportar hablando | HU-02 | Diseñado | Al mantener presionado, el borde pulsa y se oye un "bip". Al soltar, se detiene. Pantalla P02→P03. |
-| RF-04 | Transcripción STT en español | FR | Alta (M) | Reportar hablando | HU-02 | Diseñado | La transcripción aparece en vivo y el WER ≤ 15 % en la prueba con ruido. |
-| RF-05 | Estructuración del reporte con LLM | FR | Alta (M) | Que el sistema entienda mi reporte | HU-03 | Especificado | JSON válido con tipo, zona y descripción. Si falta la zona, el asistente la pregunta. |
-| RF-06 | Clasificación de severidad en semáforo | FR | Alta (M) | Ver semáforo gigante | HU-04 | Diseñado | Color + forma + texto a pantalla completa. Coincidencia ≥ 80 % con el experto HSE en los datos simulados. Pantalla P04. |
-| RF-07 | Sugerencia de protocolo | FR | Alta (M) | Recibir el protocolo | HU-05 | Diseñado | El protocolo pertenece al catálogo y la respuesta cita su identificador. Se leen como máximo 3 pasos. Pantalla P04. |
-| RF-08 | Resumen TTS y confirmación | FR | Alta (M) | Confirmar o corregir por voz | HU-06 | Diseñado | Verde con confianza ≥ 0.8 → confirmación implícita con deshacer. Ámbar, rojo o confianza baja → confirmación explícita ("sí / enviar / corregir / cancelar"). Vibración diferente para cada estado. |
-| RF-09 | Corrección de campos por voz | FR | Media (S) | Confirmar o corregir por voz | HU-06 | Especificado | "La zona es 4" actualiza solo la zona y vuelve a leer el resumen. |
-| RF-10 | Modo emergencia | FR | Alta (M) | Reportar emergencia con una palabra | HU-07 | Diseñado | "Emergencia" o mantener presionado 2 s envía la alerta roja sin confirmación. Pantalla P06. |
-| RF-11 | Alerta en tiempo real a la sala y la brigada | FR | Alta (M) | Reportar emergencia; recibir alertas | HU-07, HU-15 | Diseñado | El supervisor recibe la alerta en ≤ 2 s con sonido y vibración. Pantalla S02. |
-| RF-12 | Confirmar, asignar y cerrar (supervisor) y acuse al operario | FR | Alta (M) | Confirmar, asignar y cerrar; saber qué pasó | HU-16, HU-09 | Diseñado | Cada cambio de estado notifica al operario. Pantallas S03, P07. |
-| RF-13 | Salas por zona y turno | FR | Alta (M) | Iniciar turno; recibir alertas | HU-01, HU-15 | Especificado | El usuario se une automáticamente según su perfil y puede cambiar de zona por voz. |
-| RF-14 | Dashboard de supervisor | FR | Alta (M) | Ver dashboard del turno | HU-17 | Diseñado | Rojo arriba, filtros por zona, estado y tipo, y contadores. Pantalla S01. |
-| RF-15 | Historial y estado de mis reportes | FR | Media (S) | Saber qué pasó con mi reporte | HU-09 | Diseñado | "¿Qué pasó con mi reporte?" lee el estado del último reporte. Pantalla P07. |
-| RF-16 | Personalización continua (vocabulario, ritmo, correcciones) | FR | Alta (M) | Que aprenda mi vocabulario; administrar vocabulario | HU-11, HU-20 | Especificado | Después de 2 correcciones del mismo término, se agrega al vocabulario personal y no vuelve a fallar en la prueba. |
-| RF-17 | Emoción declarada o inferida y adaptación del tono | FR | Media (S) | Que se adapte a cómo me siento | HU-12 | Especificado | "Estoy nervioso" → respuestas más cortas, voz más lenta y mensaje de calma. Se registra en el perfil. |
-| RF-18 | Reconocimiento positivo | FR | Alta (M) | Recibir reconocimiento; reconocer a operario | HU-13, HU-18 | Diseñado | Tras confirmar, mensaje personalizado y racha. Insignia al 5.º reporte. Pantalla P05. |
-| RF-19 | Ayuda contextual | FR | Alta (M) | Pedir ayuda por voz | HU-14 | Diseñado | "Ayuda" lee 3 ejemplos según la pantalla actual. Tras 2 fallos ofrece avisar al supervisor. Pantalla P08. |
-| RF-20 | Cola offline y sincronización | FR | Media (S) | Reportar sin señal | HU-10 | Especificado | Sin red, muestra "Pendiente de envío" y sincroniza en ≤ 10 s tras reconectar. |
-| RF-21 | Datos simulados | FR | Alta (M) | Cargar datos simulados | HU-22 | Pendiente | `npm run seed` carga ≥ 60 reportes, 3 zonas, 2 turnos y 10 usuarios. |
+| RF-01 | Inicio de sesión con PIN o QR y rol | FR | Alta (M) | Iniciar turno y unirme a mi sala | HU-01 | Verificado | Con PIN válido, ingresa en ≤ 10 s. Tras 3 PIN fallidos, se ofrece QR. Pantalla P01. |
+| RF-02 | Perfil de usuario persistente | FR | Alta (M) | Personalizar voz y tema | HU-24 | Verificado | Las preferencias (incluido el modo silencio) persisten tras cerrar la app. Pantalla P09. |
+| RF-03 | Captura de voz *push-to-talk* / palabra de activación | FR | Alta (M) | Reportar hablando | HU-02 | Verificado | Al mantener presionado, el borde pulsa y se oye un "bip". Al soltar, se detiene. Pantalla P02→P03. |
+| RF-04 | Transcripción STT en español | FR | Alta (M) | Reportar hablando | HU-02 | Implementado | La transcripción aparece en vivo y el WER ≤ 15 % en la prueba con ruido. |
+| RF-05 | Estructuración del reporte con LLM | FR | Alta (M) | Que el sistema entienda mi reporte | HU-03 | Verificado | JSON válido con tipo, zona y descripción. Si falta la zona, el asistente la pregunta. |
+| RF-06 | Clasificación de severidad en semáforo | FR | Alta (M) | Ver semáforo gigante | HU-04 | Implementado | Color + forma + texto a pantalla completa. Coincidencia ≥ 80 % con el experto HSE en los datos simulados. Pantalla P04. |
+| RF-07 | Sugerencia de protocolo | FR | Alta (M) | Recibir el protocolo | HU-05 | Verificado | El protocolo pertenece al catálogo y la respuesta cita su identificador. Se leen como máximo 3 pasos. Pantalla P04. |
+| RF-08 | Resumen TTS y confirmación | FR | Alta (M) | Confirmar o corregir por voz | HU-06 | Verificado | Verde con confianza ≥ 0.8 → confirmación implícita con deshacer. Ámbar, rojo o confianza baja → confirmación explícita ("sí / enviar / corregir / cancelar"). Vibración diferente para cada estado. |
+| RF-09 | Corrección de campos por voz | FR | Media (S) | Confirmar o corregir por voz | HU-06 | Verificado | "La zona es 4" actualiza solo la zona y vuelve a leer el resumen. |
+| RF-10 | Modo emergencia | FR | Alta (M) | Reportar emergencia con una palabra | HU-07 | Verificado | "Emergencia" o mantener presionado 2 s envía la alerta roja sin confirmación. Pantalla P06. |
+| RF-11 | Alerta en tiempo real a la sala y la brigada | FR | Alta (M) | Reportar emergencia; recibir alertas | HU-07, HU-15 | Verificado | El supervisor recibe la alerta en ≤ 2 s con sonido y vibración. Pantalla S02. |
+| RF-12 | Confirmar, asignar y cerrar (supervisor) y acuse al operario | FR | Alta (M) | Confirmar, asignar y cerrar; saber qué pasó | HU-16, HU-09 | Verificado | Cada cambio de estado notifica al operario. Pantallas S03, P07. |
+| RF-13 | Salas por zona y turno | FR | Alta (M) | Iniciar turno; recibir alertas | HU-01, HU-15 | Implementado | El usuario se une automáticamente según su perfil y puede cambiar de zona por voz. |
+| RF-14 | Dashboard de supervisor | FR | Alta (M) | Ver dashboard del turno | HU-17 | Verificado | Rojo arriba, filtros por zona, estado y tipo, y contadores. Pantalla S01. |
+| RF-15 | Historial y estado de mis reportes | FR | Media (S) | Saber qué pasó con mi reporte | HU-09 | Verificado | "¿Qué pasó con mi reporte?" lee el estado del último reporte. Pantalla P07. |
+| RF-16 | Personalización continua (vocabulario, ritmo, correcciones) | FR | Alta (M) | Que aprenda mi vocabulario; administrar vocabulario | HU-11, HU-20 | Implementado | Después de 2 correcciones del mismo término, se agrega al vocabulario personal y no vuelve a fallar en la prueba. |
+| RF-17 | Emoción declarada o inferida y adaptación del tono | FR | Media (S) | Que se adapte a cómo me siento | HU-12 | Implementado | "Estoy nervioso" → respuestas más cortas, voz más lenta y mensaje de calma. Se registra en el perfil. |
+| RF-18 | Reconocimiento positivo | FR | Alta (M) | Recibir reconocimiento; reconocer a operario | HU-13, HU-18 | Verificado | Tras confirmar, mensaje personalizado y racha. Insignia al 5.º reporte. Pantalla P05. |
+| RF-19 | Ayuda contextual | FR | Alta (M) | Pedir ayuda por voz | HU-14 | Verificado | "Ayuda" lee 3 ejemplos según la pantalla actual. Tras 2 fallos ofrece avisar al supervisor. Pantalla P08. |
+| RF-20 | Cola offline y sincronización | FR | Media (S) | Reportar sin señal | HU-10 | Verificado | Sin red, muestra "Pendiente de envío" y sincroniza en ≤ 10 s tras reconectar. |
+| RF-21 | Datos simulados | FR | Alta (M) | Cargar datos simulados | HU-22 | Verificado | `npm run seed` carga ≥ 60 reportes, 3 zonas, 2 turnos y 10 usuarios. |
 | RF-22 | Adjuntar foto | FR | Baja (C) | Adjuntar foto | HU-25 | Pendiente | Botón de cámara opcional después de confirmar. |
-| RF-23 | Cambio de proveedor de LLM | FR | Alta (M) | Cambiar proveedor de LLM | HU-21 | Especificado | Cambiar `LLM_PROVIDER` en `.env` (anthropic / ollama / mock) sin tocar el código de negocio. |
-| RF-24 | Exportación CSV e indicadores | FR | Media (S) | Exportar indicadores | HU-19 | Diseñado | El CSV contiene todos los campos del reporte. Gráficos por zona y tipo. Pantalla H01. |
-| RF-25 | Deshacer envío (10 s) | FR | Media (S) | Deshacer envío | HU-08 | Diseñado | El botón y el comando "cancelar" están activos 10 s. La alerta se retira del supervisor. |
+| RF-23 | Cambio de proveedor de LLM | FR | Alta (M) | Cambiar proveedor de LLM | HU-21 | Verificado | Cambiar `LLM_PROVIDER` en `.env` (anthropic / ollama / mock) sin tocar el código de negocio. |
+| RF-24 | Exportación CSV e indicadores | FR | Media (S) | Exportar indicadores | HU-19 | Verificado | El CSV contiene todos los campos del reporte. Gráficos por zona y tipo. Pantalla H01. |
+| RF-25 | Deshacer envío (10 s) | FR | Media (S) | Deshacer envío | HU-08 | Verificado | El botón y el comando "cancelar" están activos 10 s. La alerta se retira del supervisor. |
 | RF-26 | Administrar protocolos y vocabulario | FR | Baja (C) | Administrar protocolos | HU-20 | Pendiente | CRUD de protocolos por tipo de riesgo. |
-| RF-27 | Reporte anónimo | FR | Baja (C) | Reportar anónimamente | HU-23 | Especificado | La sala ve "Operario anónimo" y solo HSE ve la identidad. |
-| RF-28 | Interrumpir al asistente (*barge-in*) | FR | Alta (M) | Confirmar o corregir por voz | HU-06 | Especificado | Al presionar el botón mientras habla el TTS, el audio se detiene en ≤ 200 ms y se abre el micrófono. |
-| RNF-01 | Uso con guantes (objetivos ≥ 20 mm) | NFR | Alta | Reportar hablando | HU-02 | Diseñado | Medición sobre el prototipo: todos los objetivos del operario ≥ 20 mm, separados ≥ 8 mm. Ningún flujo exige gestos finos. |
-| RNF-02 | No solo color ni solo sonido | NFR | Alta | Ver semáforo gigante | HU-04 | Diseñado | Revisión: cada estado tiene 4 canales (color, forma, texto, vibración). Simulación de daltonismo aprobada. |
-| RNF-03 | Contraste ≥ 7:1, texto ≥ 32 pt, temas | NFR | Alta | Ver semáforo; personalizar tema | HU-04, HU-24 | Diseñado | Verificador de contraste WCAG sobre la paleta de los 3 temas. |
+| RF-27 | Reporte anónimo | FR | Baja (C) | Reportar anónimamente | HU-23 | Verificado | La sala ve "Operario anónimo" y solo HSE ve la identidad. |
+| RF-28 | Interrumpir al asistente (*barge-in*) | FR | Alta (M) | Confirmar o corregir por voz | HU-06 | Verificado | Al presionar el botón mientras habla el TTS, el audio se detiene en ≤ 200 ms y se abre el micrófono. |
+| RNF-01 | Uso con guantes (objetivos ≥ 20 mm) | NFR | Alta | Reportar hablando | HU-02 | Verificado | Medición sobre el prototipo: todos los objetivos del operario ≥ 20 mm, separados ≥ 8 mm. Ningún flujo exige gestos finos. |
+| RNF-02 | No solo color ni solo sonido | NFR | Alta | Ver semáforo gigante | HU-04 | Implementado | Revisión: cada estado tiene 4 canales (color, forma, texto, vibración). Simulación de daltonismo aprobada. |
+| RNF-03 | Contraste ≥ 7:1, texto ≥ 32 pt, temas | NFR | Alta | Ver semáforo; personalizar tema | HU-04, HU-24 | Verificado | Verificador de contraste WCAG sobre la paleta de los 3 temas. |
 | RNF-04 | WER ≤ 15 % con ruido de 85 dB | NFR | Alta | Reportar hablando | HU-02 | Pendiente | Prueba con 30 frases grabadas sobre ruido de maquinaria. |
 | RNF-05 | Latencia: local ≤ 300 ms, primer audio ≤ 700 ms, severidad ≤ 4 s, alerta ≤ 2 s | NFR | Alta | Reportar hablando; reportar emergencia; recibir alertas | HU-02, HU-07, HU-15 | Pendiente | Medición p90 por etapa (telemetría RNF-19) en la demo con 50 clientes simulados. |
-| RNF-06 | Funcionamiento offline | NFR | Media | Reportar sin señal | HU-10 | Pendiente | Prueba en modo avión. |
-| RNF-07 | HTTPS, JWT y roles | NFR | Alta | Iniciar turno | HU-01 | Especificado | Un endpoint sin token responde 401 y uno con rol incorrecto, 403. |
-| RNF-08 | Historial auditable | NFR | Alta | Confirmar, asignar y cerrar | HU-16 | Especificado | La tabla `report_events` registra cada transición. |
-| RNF-09 | Privacidad y Ley N.° 29733 | NFR | Alta | Reportar anónimamente; iniciar turno; que se adapte a cómo me siento | HU-23, HU-01, HU-12 | Diseñado | Consentimiento granular en el primer uso. No hay audio en la base de datos. Indicador de micrófono activo. *Opt-out* y borrado probados. *Logs* sin datos personales. |
-| RNF-10 | Tono no punitivo (Shneiderman) | NFR | Alta | Adaptación emocional; reconocimiento | HU-12, HU-13 | Diseñado | Revisión del catálogo de mensajes con la lista de verificación del curso. |
-| RNF-11 | Transparencia IA y *human-in-the-loop* | NFR | Alta | Confirmar, asignar y cerrar | HU-16 | Diseñado | Etiqueta "Sugerido por IA" y el supervisor puede cambiar la severidad. |
-| RNF-12 | Español peruano y vocabulario técnico | NFR | Media | Que aprenda mi vocabulario | HU-11 | Especificado | Diccionario con ≥ 100 términos en los datos simulados. |
-| RNF-13 | PWA con interfaz celular (prioritaria) y desktop | NFR | Alta | Iniciar turno; recibir alertas; ver dashboard; exportar indicadores | HU-01, HU-15, HU-17, HU-19 | Pendiente | Lighthouse: instalable. Prueba de los flujos del operario en Android (360 px) y del dashboard y H01 en desktop (1280 px). |
-| RNF-14 | Capa de abstracción del LLM | NFR | Alta | Cambiar proveedor de LLM | HU-21 | Especificado | Interfaz `LlmProvider` con 3 implementaciones. |
+| RNF-06 | Funcionamiento offline | NFR | Media | Reportar sin señal | HU-10 | Implementado | Prueba en modo avión. |
+| RNF-07 | HTTPS, JWT y roles | NFR | Alta | Iniciar turno | HU-01 | Verificado | Un endpoint sin token responde 401 y uno con rol incorrecto, 403. |
+| RNF-08 | Historial auditable | NFR | Alta | Confirmar, asignar y cerrar | HU-16 | Verificado | La tabla `report_events` registra cada transición. |
+| RNF-09 | Privacidad y Ley N.° 29733 | NFR | Alta | Reportar anónimamente; iniciar turno; que se adapte a cómo me siento | HU-23, HU-01, HU-12 | Verificado | Consentimiento granular en el primer uso. No hay audio en la base de datos. Indicador de micrófono activo. *Opt-out* y borrado probados. *Logs* sin datos personales. |
+| RNF-10 | Tono no punitivo (Shneiderman) | NFR | Alta | Adaptación emocional; reconocimiento | HU-12, HU-13 | Verificado | Revisión del catálogo de mensajes con la lista de verificación del curso. |
+| RNF-11 | Transparencia IA y *human-in-the-loop* | NFR | Alta | Confirmar, asignar y cerrar | HU-16 | Verificado | Etiqueta "Sugerido por IA" y el supervisor puede cambiar la severidad. |
+| RNF-12 | Español peruano y vocabulario técnico | NFR | Media | Que aprenda mi vocabulario | HU-11 | Verificado | Diccionario con ≥ 100 términos en los datos simulados. |
+| RNF-13 | PWA con interfaz celular (prioritaria) y desktop | NFR | Alta | Iniciar turno; recibir alertas; ver dashboard; exportar indicadores | HU-01, HU-15, HU-17, HU-19 | Implementado | Lighthouse: instalable. Prueba de los flujos del operario en Android (360 px) y del dashboard y H01 en desktop (1280 px). |
+| RNF-14 | Capa de abstracción del LLM | NFR | Alta | Cambiar proveedor de LLM | HU-21 | Verificado | Interfaz `LlmProvider` con 3 implementaciones. |
 | RNF-15 | ≥ 50 usuarios en ≥ 5 salas | NFR | Media | Recibir alertas | HU-15 | Pendiente | Script de carga con clientes Socket.IO simulados. |
-| RNF-16 | Uso moderado de la batería | NFR | Media | Reportar hablando | HU-02 | Especificado | Micrófono inactivo fuera de *push-to-talk*. |
-| RNF-17 | Repositorio documentado y con licencia | NFR | Alta | Cargar datos simulados | HU-22 | Especificado | README, C4, guía de instalación y LICENSE MIT presentes. |
-| RNF-18 | Salida del LLM validada (anti-alucinación) | NFR | Alta | Que entienda mi reporte; recibir protocolo | HU-03, HU-05 | Especificado | JSON validado con esquema. Si no es válido, se reintenta una vez y luego se usa el clasificador por reglas. Temperatura 0 (Ollama) o salida estructurada (Anthropic) en el triage. |
-| RNF-19 | Observabilidad conversacional por etapa | NFR | Media | Analizar los fallos de la conversación | HU-26 | Especificado | Cada fallo queda registrado con su etapa (ASR / LLM / lógica), turnos y latencias, sin datos personales. |
+| RNF-16 | Uso moderado de la batería | NFR | Media | Reportar hablando | HU-02 | Verificado | Micrófono inactivo fuera de *push-to-talk*. |
+| RNF-17 | Repositorio documentado y con licencia | NFR | Alta | Cargar datos simulados | HU-22 | Implementado | README, C4, guía de instalación y LICENSE MIT presentes. |
+| RNF-18 | Salida del LLM validada (anti-alucinación) | NFR | Alta | Que entienda mi reporte; recibir protocolo | HU-03, HU-05 | Verificado | JSON validado con esquema. Si no es válido, se reintenta una vez y luego se usa el clasificador por reglas. Temperatura 0 (Ollama) o salida estructurada (Anthropic) en el triage. |
+| RNF-19 | Observabilidad conversacional por etapa | NFR | Media | Analizar los fallos de la conversación | HU-26 | Verificado | Cada fallo queda registrado con su etapa (ASR / LLM / lógica), turnos y latencias, sin datos personales. |
 | RNF-20 | Equidad del ASR por acento y género | NFR | Media | Analizar los fallos de la conversación; reportar hablando | HU-26, HU-02 | Pendiente | Diferencia de WER entre grupos ≤ 5 p.p. en la auditoría de sesgo. |
 
 ---

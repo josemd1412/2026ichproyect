@@ -19,3 +19,9 @@
 - Revisión visual del orquestador: el resumen del turno en S01 desktop se desborda y el aviso de insignia en P05 tapa la cabecera y duplica la insignia. Se lanza una corrección visual (IT0) antes de PQ2.
 - **IT0 ✅:** S01 desktop (resumen del turno en una columna, selector de severidad completo, título y estado en línea) y P05 (sin aviso duplicado de insignia; el aviso va abajo, en la zona segura). Capturas regeneradas y revisadas. Total en `main`: 691 tests.
 - Lanzado **PQ2** (completar el informe PC3 y el estado de la matriz).
+
+## Prompt 3 – PQ2: informe de la PC3 y estado de la matriz
+- `informe-avance-pc3.md` completado con datos verificados en el código, los tests y las ejecuciones del día: §2 alcance real (15/16 pantallas = 93.8 %; 23/23 HU Must + Should con código, 20 con todos sus criterios probados = 87 %), §3 columna *Estado* con test por criterio (fila nueva de HU-19; parciales HU-01, HU-11 y HU-12) y cómo se muestran en el video las 3 capturas manuales, §4 conteo de la matriz, §5 evidencia por capacidad obligatoria, §7 números reales de `build`, `test` (691 de 693 en verde, 2 omitidos de Ollama), `lint` y `format:check`, §8 teoría implementada, §9 demos ajustadas, §10 entregables hechos y la sección "Para revisión del equipo".
+- `informe-avance-pc2.md` §6: columna *Estado* de los 48 requerimientos (33 Verificado, 9 Implementado, 6 Pendiente) y nota con los criterios usados.
+- `roadmap.md`: casillas de PC3.1 y PC3.2 hechas y alcance alcanzado. `README.md`: estado del proyecto, `seed`, `simulate` y HTTPS al día.
+- PQ2 queda a la espera de la revisión del equipo (nodo 🤝).

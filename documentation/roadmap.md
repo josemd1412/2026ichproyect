@@ -172,15 +172,17 @@ Rúbrica: [`labpc3.md`](entregables/labpc3.md). Informe: [`informe-avance-pc3.md
 
 **Meta del 80 %:** 14/16 pantallas (87.5 %) y 21/23 HU Must + Should (91 %). Si hay retraso, se pueden recortar HU-10 y HU-12 y queda en 83 %.
 
+**Alcanzado (30/11/2026):** 15/16 pantallas (93.8 %) y 23/23 HU Must + Should con código (20 con todos sus criterios probados; HU-01, HU-11 y HU-12 parciales). Detalle en el [informe PC3](entregables/informe-avance-pc3.md) §2–§4.
+
 ### PC3.1 Evaluación formativa (24/12 → 25/12)
-- [ ] Pre-filtrado con IA de las capturas + escaneo *axe-core* y Lighthouse (plan de evaluación §4).
-- [ ] Revisión heurística (Nielsen + heurísticas VUI de la guía de voz) y recorrido cognitivo de los Flujos 1–4.
-- [ ] Calcular la severidad *S* de cada hallazgo y corregir los de *S* ≥ 4 antes de la entrega.
+- [x] Pre-filtrado con IA de las capturas + escaneo *axe-core* y Lighthouse (plan de evaluación §4).
+- [x] Revisión heurística (Nielsen + heurísticas VUI de la guía de voz) y recorrido cognitivo de los Flujos 1–4.
+- [x] Calcular la severidad *S* de cada hallazgo y corregir los de *S* ≥ 4 antes de la entrega.
 
 ### PC3.2 Evidencias y entrega (27/12 → 28/12)
-- [ ] Capturas de las 14 pantallas en 360 px (script automático) y enlaces al código de cada módulo.
-- [ ] Completar el informe PC3: evidencia por HU (§3), avance de la matriz (§4), capacidades obligatorias (§5), pantallas (§6), calidad (§7).
-- [ ] Actualizar la columna *Estado* de la matriz (informe PC2 §6) a Implementado o Verificado.
+- [x] Capturas de las 14 pantallas en 360 px (script automático) y enlaces al código de cada módulo.
+- [x] Completar el informe PC3 (pendiente la revisión del equipo): evidencia por HU (§3), avance de la matriz (§4), capacidades obligatorias (§5), pantallas (§6), calidad (§7).
+- [x] Actualizar la columna *Estado* de la matriz (informe PC2 §6) a Implementado o Verificado.
 - [ ] Publicar el código en GitHub (`main` al día, `lint`, `build` y `test` en verde).
 - [ ] Video: **3 min por integrante, ≤ 9 min**, cada uno demostrando su parte funcionando (informe PC3 §9).
 - [ ] `mi-aporte-nombre-apellido.doc` de cada integrante y zip `CC451-PCL03-Proy-<Nombre_apellido>.zip` (confirmar el nombre con el docente).

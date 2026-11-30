@@ -1,4 +1,5 @@
 import { cleanup, screen } from '@testing-library/react';
+import { lazy } from 'react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { collectFeatureRoutes } from '../featureRoutes';
 import type { FeatureRouteModule } from '../featureRoutes';
@@ -65,5 +66,27 @@ describe('registro automático de rutas', () => {
   it('muestra el inicio temporal en "/"', async () => {
     renderApp();
     expect(await screen.findByRole('heading', { name: 'SafeMine Hands-Free' })).toBeTruthy();
+  });
+
+  it('carga una ruta diferida con React.lazy y muestra un aviso accesible mientras llega (EVF.5)', async () => {
+    let resolver: (mod: { default: () => React.JSX.Element }) => void = () => {};
+    const Diferida = lazy(
+      () =>
+        new Promise<{ default: () => React.JSX.Element }>((resolve) => {
+          resolver = resolve;
+        }),
+    );
+    const routes = collectFeatureRoutes({
+      '../features/diferida/routes.tsx': { routes: [{ path: '/diferida', element: <Diferida /> }] },
+    });
+    renderApp({ routes, path: '/diferida' });
+
+    const texto = await screen.findByText('Cargando la pantalla…');
+    const aviso = texto.closest('[role="status"]');
+    expect(aviso?.getAttribute('aria-busy')).toBe('true');
+
+    resolver({ default: () => <h1>Pantalla diferida</h1> });
+    expect(await screen.findByRole('heading', { name: 'Pantalla diferida' })).toBeTruthy();
+    expect(screen.queryByText('Cargando la pantalla…')).toBeNull();
   });
 });

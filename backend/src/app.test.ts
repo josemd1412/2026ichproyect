@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { brotliDecompressSync, gunzipSync } from 'node:zlib';
 import { io as connectClient } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp, type BuildAppOptions } from './app';
@@ -148,6 +149,83 @@ describe('fallback de la SPA', () => {
       expect(res.statusCode, url).toBe(404);
       expect(res.headers['content-type'], url).toMatch(/application\/json/);
     }
+  });
+});
+
+describe('compresión de respuestas (EVF.5)', () => {
+  const staticDir = join(tmpRoot, 'frontend-dist-compress');
+  const bigJs = `console.log(${JSON.stringify('riesgo '.repeat(2000))});`;
+  const rows = Array.from({ length: 300 }, (_, i) => ({ id: `r${i}`, tipo: 'derrame', zona: 3 }));
+  const csv = ['id;tipo;zona', ...rows.map((r) => `${r.id};${r.tipo};${r.zona}`)].join('\n');
+
+  const datos: FastifyPluginAsync = async (api) => {
+    api.get('/datos', async () => ({ reportes: rows }));
+    api.get('/datos.csv', async (_req, reply) =>
+      reply.type('text/csv; charset=utf-8').header('content-disposition', 'attachment').send(csv),
+    );
+  };
+
+  beforeAll(() => {
+    mkdirSync(staticDir, { recursive: true });
+    writeFileSync(join(staticDir, 'index.html'), '<!doctype html><title>SafeMine</title>');
+    writeFileSync(join(staticDir, 'app.js'), bigJs);
+  });
+
+  it('entrega los estáticos con brotli o gzip según accept-encoding', async () => {
+    const server = await build({ staticDir });
+    const br = await server.inject({
+      method: 'GET',
+      url: '/app.js',
+      headers: { 'accept-encoding': 'br, gzip' },
+    });
+    expect(br.statusCode).toBe(200);
+    expect(br.headers['content-encoding']).toBe('br');
+    expect(brotliDecompressSync(br.rawPayload).toString()).toBe(bigJs);
+
+    const gz = await server.inject({
+      method: 'GET',
+      url: '/app.js',
+      headers: { 'accept-encoding': 'gzip' },
+    });
+    expect(gz.headers['content-encoding']).toBe('gzip');
+    expect(gunzipSync(gz.rawPayload).toString()).toBe(bigJs);
+
+    const plano = await server.inject({ method: 'GET', url: '/app.js' });
+    expect(plano.headers['content-encoding']).toBeUndefined();
+    expect(plano.body).toBe(bigJs);
+  });
+
+  it('comprime las respuestas JSON y CSV de la API sin alterar su contenido', async () => {
+    const server = await build({ extraModules: [datos] });
+    const json = await server.inject({
+      method: 'GET',
+      url: '/api/datos',
+      headers: { 'accept-encoding': 'gzip' },
+    });
+    expect(json.headers['content-encoding']).toBe('gzip');
+    expect(JSON.parse(gunzipSync(json.rawPayload).toString())).toEqual({ reportes: rows });
+
+    const archivo = await server.inject({
+      method: 'GET',
+      url: '/api/datos.csv',
+      headers: { 'accept-encoding': 'br' },
+    });
+    expect(archivo.headers['content-type']).toMatch(/text\/csv/);
+    expect(archivo.headers['content-disposition']).toBe('attachment');
+    expect(archivo.headers['content-encoding']).toBe('br');
+    expect(brotliDecompressSync(archivo.rawPayload).toString()).toBe(csv);
+  });
+
+  it('no comprime el handshake de Socket.IO', async () => {
+    const server = await build();
+    await server.listen({ port: 0, host: '127.0.0.1' });
+    const { port } = server.server.address() as AddressInfo;
+    const res = await fetch(`http://127.0.0.1:${port}/socket.io/?EIO=4&transport=polling`, {
+      headers: { 'accept-encoding': 'br' },
+    });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-encoding')).not.toBe('br');
+    expect(await res.text()).toMatch(/"sid"/);
   });
 });
 

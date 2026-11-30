@@ -1,5 +1,5 @@
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { Report } from '@safemine/shared';
 import { resetRealtime } from '../../../../core/realtime';
 import type { FakeRealtime } from '../../../../core/realtime/testing';
@@ -30,6 +30,12 @@ const ZONES = {
   turnos: [],
   supervisor: null,
 };
+
+// La vista 💻 se carga con `React.lazy` (EVF.5). Se precarga el módulo para que el tiempo de
+// transformación de Vitest no compita con los `findBy*` (la ruta sigue pasando por `lazy`).
+beforeAll(async () => {
+  await import('../SupervisorDesktop');
+});
 
 beforeEach(() => {
   resetSessionStore();
@@ -96,6 +102,8 @@ describe('FE8 – vista según la interfaz (HU-17 c. 1 y 4)', () => {
   it('a 1280 px: tres zonas (filtros y resumen | alertas por zona | detalle)', async () => {
     const { rojo, ambar, verde, ambarZ4 } = setup();
     await screen.findByRole('list', { name: 'Alertas de Zona 3' });
+    // El catálogo de zonas lo pide la vista diferida: se espera a que lleguen los nombres.
+    await screen.findByRole('list', { name: 'Alertas de Zona 4 – Chancado' });
 
     expect(document.querySelector('[data-shell="desktop"] [data-view="desktop"]')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Alertas del turno' })).toBeTruthy();

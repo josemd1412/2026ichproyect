@@ -120,3 +120,11 @@ También se pueden indicar rutas propias con `HTTPS_CERT_FILE` y `HTTPS_KEY_FILE
 ## PWA
 
 `npm run build` genera `dist/manifest.webmanifest` (nombre "SafeMine Hands-Free", `standalone`, `portrait`) y `dist/sw.js` (Workbox, `registerType: 'autoUpdate'`, caché del _app shell_). La cola offline de reportes la agrega FE6.
+
+## Rendimiento de carga (EVF.5)
+
+- **Chunks de librerías** (`build.rolldownOptions.output.codeSplitting` en `vite.config.ts`): `react`, `router`, `zod` y `socket` van aparte del código de la app, así el navegador los conserva entre despliegues.
+- **Pantallas diferidas:** H01 (`features/hse/routes.tsx`) y la vista 💻 del supervisor (`SupervisorPlatformView`) se importan con `React.lazy`, así que el celular no las descarga. `app/LazyBoundary.tsx` da el `Suspense` con un aviso accesible (`role="status"`, `aria-busy`); el router envuelve además cada ruta en un `LazyBoundary`, por lo que una feature puede registrar un elemento `lazy` sin poner el suyo.
+- **Offline:** el _precache_ de Workbox sigue incluyendo todos los `.js` y `.css`, también los diferidos (unos 40 KB), así que ninguna pantalla necesita red para abrir.
+- `registerSW.js` se carga con `defer` (`injectRegister: 'script-defer'`) y no bloquea el primer pintado.
+- La compresión brotli/gzip la hace el backend con `@fastify/compress` (ver `backend/src/app.ts`).

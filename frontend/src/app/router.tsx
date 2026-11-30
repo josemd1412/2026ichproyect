@@ -4,6 +4,7 @@ import type { RouteObject } from 'react-router-dom';
 import { AppShell } from './AppShell';
 import { discoverFeatureRoutes } from './featureRoutes';
 import type { RegisteredRoute } from './featureRoutes';
+import { LazyBoundary } from './LazyBoundary';
 import { HomePage } from './pages/HomePage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RouteGuard } from './RouteGuard';
@@ -21,7 +22,13 @@ export function buildAppRoutes(featureRoutes: readonly RegisteredRoute[]): Route
         { index: true, element: <HomePage routes={featureRoutes} /> },
         ...featureRoutes.map((route): RouteObject => ({
           path: route.path,
-          element: <RouteGuard route={route}>{route.element}</RouteGuard>,
+          // `LazyBoundary` permite que una feature registre elementos con `React.lazy` (EVF.5)
+          // aunque no ponga su propio `Suspense`.
+          element: (
+            <RouteGuard route={route}>
+              <LazyBoundary>{route.element}</LazyBoundary>
+            </RouteGuard>
+          ),
           handle: { fullScreen: route.fullScreen ?? false, feature: route.feature },
         })),
         { path: '*', element: <NotFoundPage /> },

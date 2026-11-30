@@ -44,6 +44,8 @@ function generated(): Array<[string, string]> {
   add('learnedDeletedMessage', recognition.learnedDeletedMessage('shotcrete'));
   add('proposeCurrentZone', reportCopy.proposeCurrentZone('3'));
   add('zoneChangedMessage', reportCopy.zoneChangedMessage('4'));
+  add('discardUndoLabel', reportCopy.discardUndoLabel(10));
+  add('autoSendCountdown', reportCopy.autoSendCountdown(3));
   add('emergencyAckMessage', emergencyCopy.emergencyAckMessage('Rosa Huamán'));
   add('emergencyAckMessage(null)', emergencyCopy.emergencyAckMessage(null));
   for (const estado of ['ENVIADO', 'RECIBIDO', 'EN_ATENCION', 'CERRADO', 'ANULADO'] as const) {

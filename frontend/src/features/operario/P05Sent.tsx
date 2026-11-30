@@ -33,6 +33,7 @@ function secondsLeft(until: string | null): number {
  * acción la conecta FE5 con `registerUndoHandler`. La doble vibración la da `confirmReport`.
  */
 export function SentScreen() {
+  // EVF.2: una emergencia del triage no se queda aquí; `useFlowRoute` la lleva a P06.
   useFlowRoute();
   const navigate = useNavigate();
   const undoMessage = useUndo((s) => s.message);
@@ -133,13 +134,6 @@ export function SentScreen() {
         <p className="sm-p05__undo-message" role="alert">
           {undoMessage}
         </p>
-      ) : null}
-
-      {emergencia ? (
-        // Emergencia detectada por el triage: en P06 se ve el acuse y "falsa alarma" (HU-07, HU-08).
-        <Button variant="danger" fullWidth onClick={() => navigate(EXTERNAL_PATHS.emergency)}>
-          Ver la alerta
-        </Button>
       ) : null}
 
       <Button variant="primary" fullWidth onClick={() => finishReport()}>

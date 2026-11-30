@@ -491,15 +491,19 @@ describe('P05 deshacer y P04 cancelar (HU-08)', () => {
     expect(screen.getByRole('heading', { name: 'Enviado' })).toBeTruthy();
   });
 
-  it('"Cancelar" en P04 anula el borrador en el servidor (POST /cancel)', async () => {
+  it('"Cancelar" en P04 anula el borrador en el servidor (POST /cancel) al vencer el deshacer', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     const net = backend();
     await openMain();
     await say('Reporto derrame de aceite cerca del chute, zona 4');
     await screen.findByRole('heading', { name: 'Resultado del reporte' });
     fireEvent.click(screen.getByRole('button', { name: /Cancelar/ }));
     await screen.findByRole('heading', { name: 'Reportar un riesgo' });
-    await waitFor(() => expect(calls(net.calls, '/api/reports/r1/cancel')).toHaveLength(1));
     expect(spoken).toContain(DISCARDED_MESSAGE);
+    // EVF.3: la anulación espera a que venza "Deshacer (10 s)".
+    expect(calls(net.calls, '/api/reports/r1/cancel')).toHaveLength(0);
+    await advance(10_000);
+    await waitFor(() => expect(calls(net.calls, '/api/reports/r1/cancel')).toHaveLength(1));
   });
 });
 

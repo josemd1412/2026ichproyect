@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import type { FormEvent } from 'react';
+import type { RiskType } from '@safemine/shared';
+import { RISK_CARDS } from '../../content/microcopy/help';
 import { useNavigate } from 'react-router-dom';
 import { Button, StatusShape } from '../../design-system';
 import type { ParsedCommand, PushToTalkResult } from '../../core/voice';
@@ -6,9 +9,16 @@ import { parseCommand } from '../../core/voice';
 import { OFFLINE_SAVED_MESSAGE, PendingTag, useOfflineQueue } from '../../core/offline';
 import { MicIndicator } from './components/MicIndicator';
 import { TalkButton } from './components/TalkButton';
+import { RiskCardIcon } from './P08RiskCardIcon';
 import {
+  autoSendCountdown,
   buildSummary,
+  CORRECT_PLACE_LABEL,
+  CORRECT_PLACE_PROMPT,
   CORRECT_PROMPT,
+  CORRECT_TYPE_LABEL,
+  CORRECT_TYPE_PROMPT,
+  CORRECT_ZONE_LABEL,
   FINISH_FIRST,
   GENERIC_INSTRUCTION,
   HELP_ON_SEMAPHORE,
@@ -17,6 +27,8 @@ import {
   moreDetailsText,
   NO_MORE_DETAILS,
   NOT_UNDERSTOOD_MESSAGE,
+  PLACE_FIELD_LABEL,
+  PLACE_SAVE_LABEL,
   REPEAT_YES_MESSAGE,
   REPROMPT_MESSAGE,
   resolveRiskType,
@@ -44,7 +56,35 @@ import {
 import { useSpokenText } from './spokenText';
 import { EXTERNAL_PATHS, useFlowRoute } from './useFlowRoute';
 import { changeSpeechRate, useReportTalk } from './useReportTalk';
+import './P08help.css';
 import './report.css';
+
+/** Tipos que se pueden elegir por toque: las tarjetas de P08 (sin "Hablar"). */
+const TYPE_CARDS = RISK_CARDS.filter(
+  (card): card is (typeof RISK_CARDS)[number] & { tipo: RiskType } => card.tipo !== null,
+);
+
+type TouchEditor = 'menu' | 'tipo' | 'lugar';
+
+function secondsUntil(until: number): number {
+  return Math.max(0, Math.ceil((until - Date.now()) / 1000));
+}
+
+/** EVF.1: "Se envía en 3 s…" mientras P04 espera antes del envío implícito. */
+function AutoSendCountdown({ until }: { until: number }) {
+  const [left, setLeft] = useState(() => secondsUntil(until));
+  useEffect(() => {
+    setLeft(secondsUntil(until));
+    const tick = setInterval(() => setLeft(secondsUntil(until)), 250);
+    return () => clearInterval(tick);
+  }, [until]);
+  if (left <= 0) return null;
+  return (
+    <p className="sm-p04__countdown" data-testid="auto-send">
+      {autoSendCountdown(left)}
+    </p>
+  );
+}
 
 /** Plazo sin respuesta antes de repreguntar y, después, dejar el borrador (HU-06, criterio 6). */
 export const RESPONSE_TIMEOUT_MS = 15_000;
@@ -128,15 +168,19 @@ export function SemaphoreScreen() {
   const busy = useReportFlow((s) => s.busy);
   const promptSeq = useReportFlow((s) => s.promptSeq);
   const userActed = useReportFlow((s) => s.userActed);
+  const autoSendAt = useReportFlow((s) => s.autoSendAt);
   const spoken = useSpokenText();
-  const [correcting, setCorrecting] = useState(false);
+  // EVF.4: corrección por toque (menú → tipo, zona o lugar).
+  const [editor, setEditor] = useState<TouchEditor | null>(null);
+  const [place, setPlace] = useState('');
   // Guardado sin señal (FE6): ya está en la cola; solo queda "Listo" o cancelarlo.
   const offline = useOfflineQueue();
   const pending = offline.isPending(draft?.report.id);
 
   function cancelPending(): void {
     if (draft) void offline.remove(draft.report.id);
-    discardReport();
+    // Ya salió de la cola sin señal: no hay borrador en el servidor que recuperar.
+    discardReport({ undoable: false });
   }
 
   async function handlePendingCommand(comando: ParsedCommand): Promise<void> {
@@ -256,6 +300,29 @@ export function SemaphoreScreen() {
   const steps = protocolo ? protocolo.pasosInmediatos.slice(0, MAX_PROTOCOL_STEPS) : [];
   const sending = phase === 'enviando';
   const changed = (campo: string) => (highlight === campo ? ' sm-p04__field--changed' : '');
+  const countingDown = autoSendAt !== null && !userActed && phase === 'semaforo';
+
+  /** EVF.4: el tipo elegido por toque hace el mismo PATCH que "corregir, el tipo es…". */
+  async function chooseType(tipo: RiskType): Promise<void> {
+    markUserActed();
+    if (await correctReport({ tipo }, 'tipo')) setEditor(null);
+  }
+
+  async function savePlace(event: FormEvent<HTMLFormElement>): Promise<void> {
+    event.preventDefault();
+    const ubicacion = place.trim().slice(0, 200);
+    if (!ubicacion) return;
+    markUserActed();
+    if (await correctReport({ ubicacion }, 'ubicacion')) setEditor(null);
+  }
+
+  function openEditor(next: TouchEditor, prompt: string): void {
+    markUserActed();
+    countTurn();
+    if (next === 'lugar') setPlace(triage.ubicacion ?? '');
+    setEditor(next);
+    void speakPrompt(prompt);
+  }
 
   return (
     <section
@@ -279,9 +346,12 @@ export function SemaphoreScreen() {
       <p className="sm-p04__summary">{buildSummary(triage)}</p>
 
       <dl className="sm-p04__fields">
-        <div className={`sm-p04__field${changed('tipo')}`}>
+        <div className={`sm-p04__field${changed('tipo')}`} data-field="tipo">
           <dt>Tipo</dt>
-          <dd>{RISK_LABELS[triage.tipo]}</dd>
+          <dd>
+            {RISK_LABELS[triage.tipo]}
+            {highlight === 'tipo' ? <span className="sm-p04__changed"> · corregido</span> : null}
+          </dd>
         </div>
         <div className={`sm-p04__field${changed('zona')}`} data-field="zona">
           <dt>Zona</dt>
@@ -291,9 +361,14 @@ export function SemaphoreScreen() {
           </dd>
         </div>
         {triage.ubicacion ? (
-          <div className={`sm-p04__field${changed('ubicacion')}`}>
+          <div className={`sm-p04__field${changed('ubicacion')}`} data-field="ubicacion">
             <dt>Lugar</dt>
-            <dd>{triage.ubicacion}</dd>
+            <dd>
+              {triage.ubicacion}
+              {highlight === 'ubicacion' ? (
+                <span className="sm-p04__changed"> · corregido</span>
+              ) : null}
+            </dd>
           </div>
         ) : null}
         {triage.personasAfectadas ? (
@@ -325,13 +400,82 @@ export function SemaphoreScreen() {
         {spoken?.texto ?? draft.mensaje}
       </p>
 
-      {correcting ? (
+      {countingDown ? <AutoSendCountdown until={autoSendAt} /> : null}
+
+      {editor === 'menu' ? (
         <div className="sm-p04__correct" role="group" aria-label="Corregir">
           <p>{CORRECT_PROMPT}</p>
-          <Button variant="secondary" fullWidth onClick={() => void askZone()}>
-            Cambiar zona
+          <Button
+            variant="secondary"
+            fullWidth
+            disabled={busy || sending}
+            onClick={() => openEditor('tipo', CORRECT_TYPE_PROMPT)}
+          >
+            {CORRECT_TYPE_LABEL}
+          </Button>
+          <Button
+            variant="secondary"
+            fullWidth
+            disabled={busy || sending}
+            onClick={() => void askZone()}
+          >
+            {CORRECT_ZONE_LABEL}
+          </Button>
+          <Button
+            variant="secondary"
+            fullWidth
+            disabled={busy || sending}
+            onClick={() => openEditor('lugar', CORRECT_PLACE_PROMPT)}
+          >
+            {CORRECT_PLACE_LABEL}
           </Button>
         </div>
+      ) : null}
+
+      {editor === 'tipo' ? (
+        <div className="sm-p04__correct">
+          <p id="sm-p04-type-prompt">{CORRECT_TYPE_PROMPT}</p>
+          <ul className="sm-p08__cards" aria-labelledby="sm-p04-type-prompt">
+            {TYPE_CARDS.map((card) => (
+              <li key={card.tipo}>
+                <button
+                  type="button"
+                  className="sm-p08__card"
+                  data-risk={card.tipo}
+                  aria-pressed={card.tipo === triage.tipo}
+                  disabled={busy || sending}
+                  onClick={() => void chooseType(card.tipo)}
+                >
+                  <RiskCardIcon icon={card.icon} />
+                  <span>{card.label}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+
+      {editor === 'lugar' ? (
+        <form className="sm-p04__correct" onSubmit={(event) => void savePlace(event)}>
+          <label htmlFor="sm-p04-place">{PLACE_FIELD_LABEL}</label>
+          <input
+            id="sm-p04-place"
+            className="sm-p04__input"
+            type="text"
+            autoComplete="off"
+            maxLength={200}
+            value={place}
+            onChange={(event) => setPlace(event.target.value)}
+          />
+          <Button
+            type="submit"
+            variant="secondary"
+            fullWidth
+            disabled={busy || sending || !place.trim()}
+          >
+            {PLACE_SAVE_LABEL}
+          </Button>
+        </form>
       ) : null}
 
       {pending ? (
@@ -366,7 +510,7 @@ export function SemaphoreScreen() {
             onClick={() => {
               markUserActed();
               countTurn();
-              setCorrecting(true);
+              setEditor('menu');
               void speakPrompt(CORRECT_PROMPT);
             }}
           >

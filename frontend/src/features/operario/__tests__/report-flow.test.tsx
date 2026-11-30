@@ -1,3 +1,4 @@
+import axe from 'axe-core';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
@@ -22,14 +23,22 @@ import { makeProfile } from '../../../core/store/testing';
 import { getSpeechOutput, SpeechOutput, TOO_SHORT_MESSAGE } from '../../../core/voice';
 import type { SpeechInput, SpeechInputHandlers, SpeechResult } from '../../../core/voice';
 import { FakeSynth, FakeUtterance } from '../../../core/voice/__tests__/mocks';
+import { resetEmergency } from '../emergency';
 import { RESPONSE_TIMEOUT_MS } from '../P04Semaphore';
 import {
+  DISCARD_RESTORED_MESSAGE,
   DISCARDED_MESSAGE,
   LEFT_AS_DRAFT_MESSAGE,
   REPROMPT_MESSAGE,
   SLOWER_MESSAGE,
 } from '../reportCopy';
-import { configureReportFlow, resetReportFlow, useReportFlow } from '../reportFlow';
+import {
+  configureReportFlow,
+  DISCARD_UNDO_MS,
+  IMPLICIT_MIN_VISIBLE_MS,
+  resetReportFlow,
+  useReportFlow,
+} from '../reportFlow';
 import { resetSpokenText } from '../spokenText';
 import { mockFetch } from './helpers';
 import type { RecordedCall } from './helpers';
@@ -257,6 +266,8 @@ beforeEach(() => {
 afterEach(() => {
   unsubscribe();
   cleanup();
+  resetReportFlow();
+  resetEmergency();
   resetRealtime();
   realtime.restore();
   vi.useRealTimers();
@@ -412,7 +423,8 @@ describe('Flujo 1 completo (informe §10.3)', () => {
 });
 
 describe('Confirmación según el riesgo (guía de voz §4)', () => {
-  it('verde con confianza alta: confirmación implícita, se envía solo', async () => {
+  it('verde con confianza alta: confirmación implícita, se envía solo tras ≥ 3 s en P04 (EVF.1)', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
     const report = makeReport({
       severidadIA: 'verde',
       confianza: 0.92,
@@ -431,6 +443,11 @@ describe('Confirmación según el riesgo (guía de voz §4)', () => {
     renderOperario();
     await screen.findByRole('heading', { name: 'Reportar un riesgo' });
     await say('Hay una baranda floja en la zona 4');
+    await screen.findByRole('heading', { name: 'Resultado del reporte' });
+    expect(calls(net.calls, '/api/reports/r1/confirm')).toHaveLength(0);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(IMPLICIT_MIN_VISIBLE_MS);
+    });
     await screen.findByRole('heading', { name: 'Enviado' });
     expect(calls(net.calls, '/api/reports/r1/confirm')).toHaveLength(1);
     expect(spoken).toContain('Condición insegura en zona 4, severidad baja. Listo, lo envío.');
@@ -438,7 +455,7 @@ describe('Confirmación según el riesgo (guía de voz §4)', () => {
     expect(screen.getByRole('button', { name: /Deshacer \(\d+ s\)/ })).toBeTruthy();
   });
 
-  it('emergencia (confirmación "ninguna"): se envía sin preguntar con vibración larga', async () => {
+  it('emergencia del triage (confirmación "ninguna"): se envía sin preguntar y abre P06 (EVF.2)', async () => {
     const report = makeReport({ severidadIA: 'rojo', emergencia: true, tipo: 'persona_herida' });
     const net = backend({
       draft: makeDraft({
@@ -452,10 +469,35 @@ describe('Confirmación según el riesgo (guía de voz §4)', () => {
     renderOperario();
     await screen.findByRole('heading', { name: 'Reportar un riesgo' });
     await say('Un compañero se cayó y está herido en la zona 4');
-    await screen.findByRole('heading', { name: 'Alerta enviada' });
+    // Directo a P06 (informe §10.2, P03 → P06): instrucciones, acuse y "Fue falsa alarma".
+    await screen.findByRole('heading', { name: 'Ayuda en camino' });
+    expect(document.querySelector('[data-screen="P06"]')).toBeTruthy();
+    expect(document.querySelector('[data-screen="P05"]')).toBeNull();
+    expect(within(screen.getByTestId('instrucciones')).getAllByRole('listitem')).toHaveLength(3);
+    expect(screen.getByTestId('acuse').textContent).toContain('Esperando que la reciban');
+    expect(screen.getByRole('button', { name: /Fue falsa alarma/ })).toBeTruthy();
+    // Un solo envío: P06 adopta el reporte confirmado, sin `POST /emergency`.
     expect(calls(net.calls, '/api/reports/r1/confirm')).toHaveLength(1);
+    expect(calls(net.calls, '/api/reports/emergency')).toHaveLength(0);
     expect(feedback.vibrate).toHaveBeenCalledWith('larga');
     expect(screen.queryByRole('button', { name: /Deshacer/ })).toBeNull();
+    expect(useReportFlow.getState().phase).toBe('inactivo');
+  });
+
+  it('esEmergencia tras una corrección (confirmación "ninguna") también abre P06 (EVF.2)', async () => {
+    const red = makeReport({ severidadIA: 'rojo', emergencia: true, tipo: 'derrumbe' });
+    const net = await reachSemaphore({
+      patch: () => ({
+        report: red,
+        mensaje: 'Derrumbe en zona 4, severidad alta. Envío la alerta ahora.',
+        confirmacion: 'ninguna',
+      }),
+      confirm: makeConfirm(red),
+    });
+    await say('Corregir, el tipo es derrumbe');
+    await screen.findByRole('heading', { name: 'Ayuda en camino' });
+    expect(calls(net.calls, '/api/reports/r1/confirm')).toHaveLength(1);
+    expect(calls(net.calls, '/api/reports/emergency')).toHaveLength(0);
   });
 
   it('zona faltante: P04b propone la zona actual y al elegir hace PATCH y vuelve a P04', async () => {
@@ -518,6 +560,227 @@ describe('Confirmación según el riesgo (guía de voz §4)', () => {
     });
     expect(screen.getByText('Clasificación provisional')).toBeTruthy();
     expect(screen.getByText('Sugerido por IA')).toBeTruthy();
+  });
+});
+
+describe('Correcciones de la evaluación formativa (EVF.1 a EVF.4)', () => {
+  function implicitBackend(): Backend {
+    const report = makeReport({
+      severidadIA: 'verde',
+      confianza: 0.92,
+      tipo: 'condicion_insegura',
+    });
+    return {
+      draft: makeDraft({
+        report,
+        triage: makeTriage({ severidad: 'verde', confianza: 0.92, tipo: 'condicion_insegura' }),
+        protocolo: null,
+        mensaje: 'Condición insegura en zona 4, severidad baja. Listo, lo envío.',
+        confirmacion: 'implicita',
+      }),
+      confirm: makeConfirm(report),
+    };
+  }
+
+  it('EVF.1: con modo silencio, P04 implícito muestra el resumen y una cuenta regresiva de 3 s', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    getSpeechOutput().setSilent(true);
+    const net = await reachSemaphore(implicitBackend());
+    expect(screen.getByText('Condición insegura en zona 4, cerca del chute')).toBeTruthy();
+    const countdown = await screen.findByTestId('auto-send');
+    expect(countdown.textContent).toBe('Se envía en 3 s. Puedes corregir o cancelar.');
+    expect(screen.getByRole('button', { name: /Corregir/ })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Cancelar/ })).toBeTruthy();
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(IMPLICIT_MIN_VISIBLE_MS - 1000);
+    });
+    expect(screen.getByRole('heading', { name: 'Resultado del reporte' })).toBeTruthy();
+    expect(calls(net.calls, '/api/reports/r1/confirm')).toHaveLength(0);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(1000);
+    });
+    await screen.findByRole('heading', { name: 'Enviado' });
+    expect(calls(net.calls, '/api/reports/r1/confirm')).toHaveLength(1);
+  });
+
+  it('EVF.1: tocar "Corregir" durante la cuenta regresiva detiene el envío implícito', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    getSpeechOutput().setSilent(true);
+    const net = await reachSemaphore(implicitBackend());
+    await screen.findByTestId('auto-send');
+    fireEvent.click(screen.getByRole('button', { name: /Corregir/ }));
+    expect(screen.queryByTestId('auto-send')).toBeNull();
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(IMPLICIT_MIN_VISIBLE_MS * 2);
+    });
+    expect(screen.getByRole('heading', { name: 'Resultado del reporte' })).toBeTruthy();
+    expect(calls(net.calls, '/api/reports/r1/confirm')).toHaveLength(0);
+    expect(screen.getByRole('group', { name: 'Corregir' })).toBeTruthy();
+  });
+
+  it('EVF.3: "cancelar" descarta, "Deshacer" recupera el borrador y no anula en el servidor', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const net = await reachSemaphore();
+    await say('Cancelar');
+    await screen.findByRole('heading', { name: 'Reportar un riesgo' });
+    expect(screen.getByTestId('assistant-text').textContent).toBe(DISCARDED_MESSAGE);
+    const undo = screen.getByRole('button', { name: /Deshacer \(10 s\)/ });
+    expect(within(screen.getByRole('group', { name: DISCARDED_MESSAGE })).getByRole('button')).toBe(
+      undo,
+    );
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(3000);
+    });
+    expect(screen.getByRole('button', { name: /Deshacer \(7 s\)/ })).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /Deshacer/ }));
+    await screen.findByRole('heading', { name: 'Resultado del reporte' });
+    expect(screen.getByText('Derrame en zona 4, cerca del chute')).toBeTruthy();
+    expect(useReportFlow.getState().draft?.report.id).toBe('r1');
+    await waitFor(() => expect(spoken).toContain(DISCARD_RESTORED_MESSAGE));
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(DISCARD_UNDO_MS);
+    });
+    expect(calls(net.calls, '/api/reports/r1/cancel')).toHaveLength(0);
+
+    // Recuperado, se envía como cualquier borrador.
+    fireEvent.click(screen.getByRole('button', { name: /Enviar/ }));
+    await screen.findByRole('heading', { name: 'Enviado' });
+    expect(calls(net.calls, '/api/reports/r1/confirm')).toHaveLength(1);
+  });
+
+  it('EVF.3: "deshacer" por voz también recupera el borrador', async () => {
+    const net = await reachSemaphore();
+    await say('No');
+    await screen.findByRole('heading', { name: 'Reportar un riesgo' });
+    await say('Deshacer');
+    await screen.findByRole('heading', { name: 'Resultado del reporte' });
+    expect(calls(net.calls, '/api/reports/draft')).toHaveLength(1);
+    expect(calls(net.calls, '/api/reports/r1/cancel')).toHaveLength(0);
+  });
+
+  it('EVF.3: al vencer los 10 s el aviso desaparece y se anula en el servidor', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    const net = await reachSemaphore();
+    await say('Cancelar');
+    await screen.findByRole('heading', { name: 'Reportar un riesgo' });
+    expect(calls(net.calls, '/api/reports/r1/cancel')).toHaveLength(0);
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(DISCARD_UNDO_MS);
+    });
+    await waitFor(() => expect(calls(net.calls, '/api/reports/r1/cancel')).toHaveLength(1));
+    expect(screen.queryByRole('button', { name: /Deshacer/ })).toBeNull();
+    expect(useReportFlow.getState().discarded).toBeNull();
+  });
+
+  it('EVF.3: un reporte nuevo cierra el plazo y anula el anterior al instante', async () => {
+    const net = await reachSemaphore();
+    await say('Cancelar');
+    await screen.findByRole('heading', { name: 'Reportar un riesgo' });
+    await say('Reporto derrame de aceite cerca del chute, zona 4');
+    await screen.findByRole('heading', { name: 'Resultado del reporte' });
+    await waitFor(() => expect(calls(net.calls, '/api/reports/r1/cancel')).toHaveLength(1));
+  });
+
+  it('EVF.4: "Cambiar tipo" muestra tarjetas grandes y el toque hace PATCH del tipo', async () => {
+    const net = await reachSemaphore({
+      patch: (body) => ({
+        report: makeReport({ tipo: body.tipo as Report['tipo'] }),
+        mensaje: 'Listo, corregí el tipo. Incendio en zona 4, severidad media. ¿Lo envío?',
+        confirmacion: 'explicita',
+      }),
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Corregir/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar tipo' }));
+    const list = screen.getByRole('list', { name: 'Toca el tipo de riesgo.' });
+    const cards = within(list).getAllByRole('button');
+    expect(cards.map((c) => c.textContent)).toEqual([
+      'Derrame',
+      'Fuego',
+      'Derrumbe',
+      'Eléctrico',
+      'Acto inseguro',
+    ]);
+    expect(cards[0]!.getAttribute('aria-pressed')).toBe('true');
+    // Botones ≥ 76 px y separación ≥ 32 px (RNF-01): las mismas tarjetas de P08.
+    expect(cards[0]!.className).toContain('sm-p08__card');
+    const css = readFileSync(resolve(__dirname, '../P08help.css'), 'utf8');
+    expect(css).toMatch(/\.sm-p08__cards \{[^}]*gap: var\(--touch-gap\)/);
+    expect(css).toMatch(/\.sm-p08__card \{[^}]*min-height: var\(--touch-min\)/);
+
+    fireEvent.click(within(list).getByRole('button', { name: /Fuego/ }));
+    await waitFor(() => expect(calls(net.calls, '/api/reports/r1', 'PATCH')).toHaveLength(1));
+    expect(calls(net.calls, '/api/reports/r1', 'PATCH')[0]!.body).toEqual({ tipo: 'incendio' });
+    await waitFor(() =>
+      expect(document.querySelector('[data-field="tipo"]')!.textContent).toContain('Incendio'),
+    );
+    const tipoField = document.querySelector('[data-field="tipo"]')!;
+    expect(tipoField.className).toContain('sm-p04__field--changed');
+    expect(tipoField.textContent).toContain('corregido');
+    expect(screen.queryByRole('list', { name: 'Toca el tipo de riesgo.' })).toBeNull();
+    expect(calls(net.calls, '/api/reports/r1/confirm')).toHaveLength(0);
+  });
+
+  it('EVF.4: "Cambiar lugar" permite escribir el lugar y hace PATCH', async () => {
+    const net = await reachSemaphore({
+      patch: (body) => ({
+        report: makeReport({ ubicacion: String(body.ubicacion) }),
+        mensaje: 'Listo, corregí el lugar. ¿Lo envío?',
+        confirmacion: 'explicita',
+      }),
+    });
+    fireEvent.click(screen.getByRole('button', { name: /Corregir/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar lugar' }));
+    const field = screen.getByLabelText('Lugar') as HTMLInputElement;
+    expect(field.value).toBe('cerca del chute');
+    fireEvent.change(field, { target: { value: 'junto a la faja 2' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Guardar lugar' }));
+    await waitFor(() => expect(calls(net.calls, '/api/reports/r1', 'PATCH')).toHaveLength(1));
+    expect(calls(net.calls, '/api/reports/r1', 'PATCH')[0]!.body).toEqual({
+      ubicacion: 'junto a la faja 2',
+    });
+    await waitFor(() =>
+      expect(document.querySelector('[data-field="ubicacion"]')!.textContent).toContain(
+        'junto a la faja 2',
+      ),
+    );
+  });
+
+  it('axe: cuenta regresiva, selector de tipo, campo de lugar y aviso de deshacer sin violaciones', async () => {
+    const options: axe.RunOptions = {
+      runOnly: {
+        type: 'tag',
+        values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'],
+      },
+      rules: { 'color-contrast': { enabled: false }, 'target-size': { enabled: false } },
+      resultTypes: ['violations'],
+    };
+    const check = async (where: string) => {
+      const results = await axe.run(document.body, options);
+      expect(results.violations.map((v) => `${where}: ${v.id}`)).toEqual([]);
+    };
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    getSpeechOutput().setSilent(true);
+    await reachSemaphore(implicitBackend());
+    await screen.findByTestId('auto-send');
+    await check('P04 cuenta regresiva');
+    fireEvent.click(screen.getByRole('button', { name: /Corregir/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar tipo' }));
+    await check('P04 selector de tipo');
+    fireEvent.click(screen.getByRole('button', { name: /Corregir/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar lugar' }));
+    await check('P04 campo de lugar');
+    fireEvent.click(screen.getByRole('button', { name: /Cancelar/ }));
+    await screen.findByRole('button', { name: /Deshacer/ });
+    await check('P02 deshacer');
+  });
+
+  it('EVF.4: "Cambiar zona" sigue abriendo P04b', async () => {
+    await reachSemaphore();
+    fireEvent.click(screen.getByRole('button', { name: /Corregir/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cambiar zona' }));
+    await screen.findByRole('heading', { name: '¿En qué zona?' });
   });
 });
 

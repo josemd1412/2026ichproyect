@@ -18,6 +18,8 @@ import { getSpeechOutput } from '../../core/voice';
 import type { CorrectableField, SpeechInput, SpeechOutput } from '../../core/voice';
 import { adaptToEmotion } from './emotionPacing';
 import {
+  DISCARD_RESTORED_MESSAGE,
+  DISCARD_UNDO_SECONDS,
   DISCARDED_MESSAGE,
   EMERGENCY_SENT_MESSAGE,
   LEFT_AS_DRAFT_MESSAGE,
@@ -53,6 +55,14 @@ export interface ZoneOption {
   corto: string;
 }
 
+/** Reporte descartado que aún se puede recuperar (EVF.3). */
+export interface DiscardedReport {
+  draft: DraftState;
+  clientId: string | null;
+  /** Fin del plazo para deshacer (`Date.now()` en ms). */
+  until: number;
+}
+
 /** Acción "Deshacer" de P05 (la conecta FE5 con `POST /api/reports/:id/undo`). */
 export type UndoHandler = (reportId: string) => void | Promise<void>;
 
@@ -83,9 +93,13 @@ export interface ReportFlowState {
   /** Zonas aprendidas de la sesión y de los triages (no hay catálogo de zonas en la API). */
   zones: ZoneOption[];
   undoHandler: UndoHandler | null;
+  /** EVF.1: fin de la espera mínima antes del envío implícito (`Date.now()` en ms). */
+  autoSendAt: number | null;
+  /** EVF.3: último descarte, recuperable durante 10 s. */
+  discarded: DiscardedReport | null;
 }
 
-const INITIAL: Omit<ReportFlowState, 'zones' | 'undoHandler'> = {
+const INITIAL: Omit<ReportFlowState, 'zones' | 'undoHandler' | 'discarded'> = {
   phase: 'inactivo',
   clientId: null,
   transcript: null,
@@ -100,13 +114,24 @@ const INITIAL: Omit<ReportFlowState, 'zones' | 'undoHandler'> = {
   promptSeq: 0,
   reprompts: 0,
   userActed: false,
+  autoSendAt: null,
 };
 
 export const useReportFlow = create<ReportFlowState>()(() => ({
   ...INITIAL,
   zones: [],
   undoHandler: null,
+  discarded: null,
 }));
+
+/**
+ * EVF.1: tiempo mínimo que P04 queda visible antes del envío implícito. Con el TTS silenciado
+ * (modo silencio o voz inaudible) la frase "termina" al instante; así el operario con hipoacusia
+ * alcanza a leer qué se envía y puede tocar Corregir o Cancelar.
+ */
+export const IMPLICIT_MIN_VISIBLE_MS = 3000;
+/** EVF.3: plazo para deshacer un descarte antes de anularlo en el servidor. */
+export const DISCARD_UNDO_MS = DISCARD_UNDO_SECONDS * 1000;
 
 // ── Dependencias (inyectables en tests) ─────────────────────────────────────
 
@@ -157,7 +182,8 @@ export function configureReportFlow(partial: Partial<ReportFlowDeps>): void {
 /** Vuelve al estado inicial y a las dependencias por defecto (tests). */
 export function resetReportFlow(): void {
   deps = defaultDeps();
-  useReportFlow.setState({ ...INITIAL, zones: [], undoHandler: null });
+  clearDiscardTimer();
+  useReportFlow.setState({ ...INITIAL, zones: [], undoHandler: null, discarded: null });
 }
 
 // ── Zonas ──────────────────────────────────────────────────────────────────
@@ -253,6 +279,36 @@ function backToStart(notice: string | null) {
   useReportFlow.setState({ ...INITIAL, zones, undoHandler, notice });
 }
 
+// ── Descarte con deshacer (EVF.3) ──────────────────────────────────────────
+
+let discardTimer: ReturnType<typeof setTimeout> | null = null;
+
+function clearDiscardTimer() {
+  if (discardTimer !== null) clearTimeout(discardTimer);
+  discardTimer = null;
+}
+
+/** Anula en el servidor el borrador descartado (`POST /reports/:id/cancel`, CU-02 paso 9b). */
+function cancelOnServer(draft: DraftState) {
+  if (draft.report.estado !== 'BORRADOR') return;
+  // No se espera la respuesta: sin red el borrador solo queda sin enviar (la cola es de FE6).
+  void api
+    .call('cancelReport', { params: { id: draft.report.id }, body: {} })
+    .catch(() => undefined);
+}
+
+/** Vence el plazo (o empieza otro reporte): el descarte ya no se puede deshacer. */
+export function commitDiscard(): void {
+  clearDiscardTimer();
+  const { discarded, notice } = useReportFlow.getState();
+  if (!discarded) return;
+  useReportFlow.setState({
+    discarded: null,
+    notice: notice === DISCARDED_MESSAGE ? null : notice,
+  });
+  cancelOnServer(discarded.draft);
+}
+
 // ── Acciones ───────────────────────────────────────────────────────────────
 
 /** El operario presionó o tocó algo durante el reporte (cancela el envío implícito). */
@@ -272,6 +328,8 @@ export function clearNotice(): void {
 export async function submitReport(texto: string): Promise<DraftResponse | null> {
   const state = useReportFlow.getState();
   if (state.phase === 'procesando' || state.phase === 'enviando') return null;
+  // Un reporte nuevo cierra el plazo de deshacer del anterior (EVF.3).
+  commitDiscard();
   const clientId = deps.newClientId();
   const startedAt = deps.now();
   const { zones, undoHandler } = state;
@@ -333,10 +391,11 @@ export async function submitReport(texto: string): Promise<DraftResponse | null>
     provisional: response.provisional,
   };
   const phase = phaseFor(draft);
+  const shownAt = Date.now();
   useReportFlow.setState({ draft, phase });
 
   if (draft.confirmacion === 'ninguna') {
-    // Emergencia: se envía sin preguntar (RF-10).
+    // Emergencia: se envía sin preguntar (RF-10) y P06 la muestra (EVF.2, `useFlowRoute`).
     await confirmReport({ emergencia: true });
     return response;
   }
@@ -344,13 +403,24 @@ export async function submitReport(texto: string): Promise<DraftResponse | null>
   await speakPrompt(draft.mensaje);
 
   if (draft.confirmacion === 'implicita' && phase === 'semaforo') {
-    const now = useReportFlow.getState();
-    // Si el operario presionó o tocó mientras hablaba, ya no se envía solo.
-    if (now.clientId === clientId && now.phase === 'semaforo' && !now.userActed) {
-      await confirmReport();
+    // EVF.1: P04 queda visible al menos 3 s, con cuenta regresiva, antes de enviarse solo.
+    const wait = IMPLICIT_MIN_VISIBLE_MS - (Date.now() - shownAt);
+    if (wait > 0 && stillWaitingImplicit(clientId)) {
+      useReportFlow.setState({ autoSendAt: Date.now() + wait });
+      await new Promise((done) => setTimeout(done, wait));
+      if (useReportFlow.getState().clientId === clientId) {
+        useReportFlow.setState({ autoSendAt: null });
+      }
     }
+    // Si el operario presionó o tocó mientras hablaba o esperaba, ya no se envía solo.
+    if (stillWaitingImplicit(clientId)) await confirmReport();
   }
   return response;
+}
+
+function stillWaitingImplicit(clientId: string): boolean {
+  const now = useReportFlow.getState();
+  return now.clientId === clientId && now.phase === 'semaforo' && !now.userActed;
 }
 
 /**
@@ -451,20 +521,53 @@ export async function confirmReport(options: { emergencia?: boolean } = {}): Pro
   return true;
 }
 
-/** "cancelar" o "no": descarta el reporte y vuelve a P02 con "Reporte descartado" (HU-06, 5). */
-export function discardReport(): void {
-  const { draft } = useReportFlow.getState();
+/**
+ * "cancelar" o "no": descarta el reporte y vuelve a P02 con "Reporte descartado" (HU-06, 5).
+ *
+ * EVF.3 (guía de voz §8, ningún comando corto es irreversible): P02 ofrece "Deshacer (10 s)". La
+ * anulación en el servidor (`POST /reports/:id/cancel`) se difiere hasta que vence el plazo; al
+ * deshacer, el borrador se recupera tal cual. `undoable: false` descarta sin plazo (p. ej., un
+ * borrador que solo existe en la cola sin señal).
+ */
+export function discardReport(options: { undoable?: boolean } = {}): void {
+  const { draft, clientId } = useReportFlow.getState();
   addTurn();
   trackDialog(draft?.report.id ?? null);
-  // FE5: el borrador queda ANULADO en el servidor (`POST /reports/:id/cancel`, CU-02 paso 9b).
-  // No se espera la respuesta: sin red el borrador solo queda sin enviar (la cola es de FE6).
-  if (draft && draft.report.estado === 'BORRADOR') {
-    void api
-      .call('cancelReport', { params: { id: draft.report.id }, body: {} })
-      .catch(() => undefined);
-  }
+  commitDiscard();
   backToStart(DISCARDED_MESSAGE);
+  if (draft && options.undoable !== false && draft.report.estado === 'BORRADOR') {
+    useReportFlow.setState({ discarded: { draft, clientId, until: Date.now() + DISCARD_UNDO_MS } });
+    discardTimer = setTimeout(() => {
+      discardTimer = null;
+      commitDiscard();
+    }, DISCARD_UNDO_MS);
+  } else if (draft) {
+    cancelOnServer(draft);
+  }
   void deps.output().speak(DISCARDED_MESSAGE);
+}
+
+/** "Deshacer" del aviso de P02 (EVF.3): recupera el borrador descartado y vuelve a P04. */
+export async function undoDiscard(): Promise<boolean> {
+  const { discarded, zones, undoHandler } = useReportFlow.getState();
+  if (!discarded || Date.now() > discarded.until) return false;
+  clearDiscardTimer();
+  const { draft, clientId } = discarded;
+  useReportFlow.setState({
+    ...INITIAL,
+    zones,
+    undoHandler,
+    discarded: null,
+    clientId,
+    draft,
+    phase: phaseFor(draft),
+    turns: 1,
+    startedAt: deps.now(),
+    // Recuperado a mano: ya no se envía solo, se espera "sí" o un toque.
+    userActed: true,
+  });
+  await speakPrompt(DISCARD_RESTORED_MESSAGE);
+  return true;
 }
 
 /** Sin respuesta tras repreguntar: queda como borrador y no se envía (HU-06, criterio 6). */

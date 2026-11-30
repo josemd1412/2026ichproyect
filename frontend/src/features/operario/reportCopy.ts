@@ -15,6 +15,29 @@ export const PROCESSING_LABEL = 'Procesando…';
 export const STILL_PROCESSING_LABEL = 'Sigo ordenando tu reporte, un momento…';
 
 export const DISCARDED_MESSAGE = 'Reporte descartado';
+/** EVF.3: al deshacer un descarte, el borrador vuelve a P04 (guía de voz §8). */
+export const DISCARD_RESTORED_MESSAGE = 'Recuperé tu reporte. ¿Lo envío?';
+/** Plazo para deshacer un descarte (EVF.3), en segundos. */
+export const DISCARD_UNDO_SECONDS = 10;
+
+/** "Deshacer (8 s)" del aviso de P02 tras descartar (EVF.3). */
+export function discardUndoLabel(seconds: number): string {
+  return `Deshacer (${seconds} s)`;
+}
+
+/** EVF.1: cuenta regresiva del envío implícito con el TTS silenciado. */
+export function autoSendCountdown(seconds: number): string {
+  return `Se envía en ${seconds} s. Puedes corregir o cancelar.`;
+}
+
+/** EVF.4: corrección por toque en P04 (sin voz o con ruido extremo, Flujo 4). */
+export const CORRECT_TYPE_LABEL = 'Cambiar tipo';
+export const CORRECT_ZONE_LABEL = 'Cambiar zona';
+export const CORRECT_PLACE_LABEL = 'Cambiar lugar';
+export const CORRECT_TYPE_PROMPT = 'Toca el tipo de riesgo.';
+export const CORRECT_PLACE_PROMPT = 'Escribe el lugar y guárdalo.';
+export const PLACE_FIELD_LABEL = 'Lugar';
+export const PLACE_SAVE_LABEL = 'Guardar lugar';
 export const LEFT_AS_DRAFT_MESSAGE = 'Lo dejé como borrador. No se envió.';
 /** Repregunta tras 15 s sin respuesta (HU-06, criterio 6). */
 export const REPROMPT_MESSAGE = '¿Sigues ahí? ¿Lo envío? Di sí o cancelar.';

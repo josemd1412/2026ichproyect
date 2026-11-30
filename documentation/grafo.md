@@ -415,7 +415,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | FE8 | 🤖 | FE4 | 🟢 | agente W7 | Vista de 3 zonas desde 1280 px (filtros en la URL, grupos por zona, panel de detalle), teclado completo (↑↓, Enter, R/A/C, Esc), foco atrapado en S02, región `aria-live`. Patrón `SupervisorPlatformView` para FE9 |
 | FE9 | 🤖 | FE8, BE11 | 🟢 | agente W8 | H01 en `/hse` (desktop): tarjetas, barras/serie/matriz en SVG propio con tabla alternativa, exportar CSV con filtros, calidad de la conversación con equidad de WER. Con el seed: 64 reportes, precisión IA 77,8 % |
 | EVF | 🤝 | FE3, FE4 | 🟢 | agente + equipo | 12 hallazgos; EVF.1–EVF.6 corregidos (el equipo aceptó las recomendaciones). axe 0 violaciones; Lighthouse móvil: accesibilidad 100, buenas prácticas 100, rendimiento 97 |
-| G3 | 🏁 | FE4, FE5, FE6, FE7, BE12, BE13, EVF | 🟢 | orquestador | **80 % alcanzado:** 16/16 pantallas del inventario salvo H02 (opcional), interfaz celular completa + desktop + H01. 688 tests en verde |
+| G3 | 🏁 | FE4, FE5, FE6, FE7, BE12, BE13, EVF | 🟢 | orquestador | **80 % superado:** 15/16 pantallas (todas salvo H02, opcional): interfaz celular completa + desktop + H01. 688 tests en verde |
 | PQ1 | 🤖 | G3 | ⬜ | | |
 | PQ2 | 🤝 | PQ1 | ⬜ | | |
 | PQ3 | 👤 | G3 | ⬜ | | |

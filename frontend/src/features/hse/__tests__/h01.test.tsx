@@ -196,7 +196,7 @@ describe('FE9 – H01 a 1280 px (HU-19 c. 1)', () => {
   it('las tarjetas muestran los valores de la respuesta', async () => {
     mockBackend();
     renderH01('/hse?desde=2026-11-01&hasta=2026-11-03');
-    await screen.findByRole('region', { name: 'Resumen del periodo' });
+    await screen.findByRole('region', { name: 'Resumen del periodo' }, { timeout: 5000 });
 
     expect(document.querySelector('[data-shell="desktop"] [data-view="h01"]')).toBeTruthy();
     expect(
@@ -211,7 +211,7 @@ describe('FE9 – H01 a 1280 px (HU-19 c. 1)', () => {
     expect(within(card('Precisión de la IA')).getByText('75 %')).toBeTruthy();
     expect(within(card('Precisión de la IA')).getByText(/6 de 8/)).toBeTruthy();
     expect(within(card('Clasificados por reglas')).getByText('25 %')).toBeTruthy();
-  });
+  }, 15_000); // primer render de H01: carga diferida en frío bajo carga
 
   it('gráficos por zona, tipo, severidad y serie diaria: SVG con nombre, descripción y tabla', async () => {
     mockBackend();

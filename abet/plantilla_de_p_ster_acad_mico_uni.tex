@@ -1,0 +1,121 @@
+\documentclass[10pt, a4paper]{article}
+\usepackage[a4paper, margin=1.2cm]{geometry}
+\usepackage{fontspec}
+\usepackage[spanish, english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\setlist[itemize]{label=-, leftmargin=1.5em, itemsep=2pt, topsep=4pt}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{uniblue}{RGB}{24, 48, 89}
+\definecolor{bordergray}{RGB}{130, 130, 130}
+
+\pagestyle{empty}
+
+\newcommand{\seccionbox}[3]{%
+  \setlength{\fboxsep}{8pt}%
+  \setlength{\fboxrule}{1pt}%
+  \fcolorbox{bordergray}{white}{%
+    \begin{minipage}[t][#1][t]{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+      \centering\textbf{#2}\par\vspace{6pt}
+      \raggedright\small #3
+    \end{minipage}%
+  }%
+}
+
+\begin{document}
+
+% Encabezado institucional y título
+\noindent
+\begin{minipage}[t]{2.2cm}
+  \vspace{0pt}
+  \framebox{\parbox[c][2.1cm][c]{2cm}{\centering\scriptsize Escudo\\UNI}}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{\dimexpr\textwidth-4.8cm\relax}
+  \vspace{0pt}
+  \centering
+  \textbf{\large UNIVERSIDAD NACIONAL DE INGENIERÍA} \\
+  \textbf{\normalsize FACULTAD DE CIENCIAS} \\
+  \textbf{\small ESCUELA PROFESIONAL DE CIENCIA DE LA COMPUTACIÓN} \\[6pt]
+  \textbf{\Large\color{uniblue} Diseño de un Sistema para la\\Extracciónn de Aceites de Esenciales}
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{2.2cm}
+  \vspace{0pt}
+  \framebox{\parbox[c][2.1cm][c]{2cm}{\centering\scriptsize Logo\\ABET}}
+\end{minipage}
+
+\vspace{8pt}
+
+% Sección Resumen (ancho completo)
+\noindent
+\seccionbox{1.45cm}{RESUMEN}{%
+  Presentar el resumen describiendo brevemente el problema, la solución y los resultados obtenidos.
+}
+
+\vspace{6pt}
+
+% Cuerpo principal a dos columnas
+\noindent
+\begin{minipage}[t]{0.488\textwidth}
+  \vspace{0pt}
+  \seccionbox{3.6cm}{INTRODUCCIÓN}{%
+    En esta sección se describe:
+    \begin{itemize}
+      \item El planteamiento del problema
+      \item El estado del arte
+      \item Objetivos a ser alcanzados
+    \end{itemize}
+  }
+
+  \vspace{6pt}
+
+  \seccionbox{4.1cm}{MARCO TEÓRICO}{%
+    Aquí se describe de forma suscinta la base teórica del estudio o experimento realizado.
+  }
+
+  \vspace{6pt}
+
+  \seccionbox{6.8cm}{METODOLOGÍA (en el caso experimental)}{%
+    Aquí se considera la parte experimental
+    \begin{itemize}
+      \item Descripción de los equipos usados
+      \item Descripción del procedimiento de toma de datos
+    \end{itemize}
+  }
+\end{minipage}%
+\hfill
+\begin{minipage}[t]{0.488\textwidth}
+  \vspace{0pt}
+  \seccionbox{8.2cm}{RESULTADOS Y DISCUSIONES}{%
+    Se presentan y analizan los resultados obtenidos a partir de las diferentes pruebas realizadas. \\[4pt]
+    Se incluyen los gráficos, tablas, fotos de los resultados, etc.
+  }
+
+  \vspace{6pt}
+
+  \seccionbox{3.1cm}{CONCLUSIONES}{%
+    Presentar entre 3 y 6 conclusiones, cada una de un párrafo de 5 a 8 líneas. \\[4pt]
+    La conclusiones se derivan a partir de los resultados obtenidos, así como del proceso seguido y la metodología empleada.
+  }
+
+  \vspace{6pt}
+
+  \seccionbox{1.5cm}{BIBLIOGRAFÍA}{}
+
+  \vspace{6pt}
+
+  \seccionbox{1.3cm}{AGRADECIMIENTOS}{}
+\end{minipage}
+
+\vspace{8pt}
+
+% Pie de página
+\begin{center}
+  \textbf{\normalsize\color{uniblue} ¡CARRERA ACREDITADA INTERNACIONALMENTE POR ABET 2020- 2026!}
+\end{center}
+
+\end{document}

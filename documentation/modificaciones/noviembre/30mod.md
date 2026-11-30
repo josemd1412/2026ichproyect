@@ -26,3 +26,8 @@
 - `roadmap.md`: casillas de PC3.1 y PC3.2 hechas y alcance alcanzado. `README.md`: estado del proyecto, `seed`, `simulate` y HTTPS al día.
 - PQ2 queda a la espera de la revisión del equipo (nodo 🤝).
 - **PQ2 🟡 integrado:** informe PC3 completo y matriz actualizada; queda pendiente la revisión del equipo. 691 tests en verde. **Pausa:** lo que sigue depende del equipo (revisión, video, `mi-aporte`, zip) y de la decisión de hacer *push*.
+
+## Prompt – Documentos de exposición ABET (`abet/`)
+- Se rellenaron copias de las dos plantillas (los originales no se tocaron): `abet/resumen-safemine.tex` (resumen extendido en español e inglés, a dos columnas, con figura) y `abet/poster-safemine.tex` (póster A4 UNI/ABET, se compila con XeLaTeX).
+- Imágenes: 7 capturas reales copiadas de `documentation/entregables/capturas/` a `abet/img/`; no hizo falta Claude in Chrome.
+- Todas las cifras salen del informe PC3 y de la evaluación formativa. Pendiente del equipo: nombres y correos, escudo UNI y logo ABET (`abet/img/escudo-uni.png`, `abet/img/logo-abet.png`) y compilar para revisar (no hay LaTeX instalado en la máquina).

@@ -17,3 +17,5 @@
 - README raíz y `eslint.config.js` (globals de `scripts/`) actualizados.
 - **PQ1 🟢:** 23 capturas reproducibles y enlaces al código en el informe PC3. Margen de espera agregado al primer test de H01 (inestable bajo carga).
 - Revisión visual del orquestador: el resumen del turno en S01 desktop se desborda y el aviso de insignia en P05 tapa la cabecera y duplica la insignia. Se lanza una corrección visual (IT0) antes de PQ2.
+- **IT0 ✅:** S01 desktop (resumen del turno en una columna, selector de severidad completo, título y estado en línea) y P05 (sin aviso duplicado de insignia; el aviso va abajo, en la zona segura). Capturas regeneradas y revisadas. Total en `main`: 691 tests.
+- Lanzado **PQ2** (completar el informe PC3 y el estado de la matriz).

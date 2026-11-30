@@ -74,8 +74,8 @@
 
 .sm-counters {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-3);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
   margin: 0 0 var(--space-3);
 }
 
@@ -221,6 +221,34 @@
   border: 2px solid var(--color-on-peligro);
 }
 
+/* Celular: la severidad va en una franja superior y el texto usa todo el ancho de la tarjeta. */
+.sm-shell--mobile .sm-alert-card {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+.sm-shell--mobile .sm-alert-card .sm-status {
+  grid-column: 1 / -1;
+  grid-row: auto;
+}
+
+.sm-shell--mobile .sm-alert-card .sm-status__shape {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
+.sm-shell--mobile .sm-alert-card .sm-state {
+  align-self: end;
+  max-width: 8rem;
+  font-size: 0.875rem;
+  text-align: center;
+}
+
+.sm-shell--mobile .sm-counter {
+  padding-inline: var(--space-1);
+  font-size: 0.9375rem;
+  text-align: center;
+}
+
 /* ---------- S02 ---------- */
 .sm-s02 {
   position: fixed;
@@ -342,6 +370,11 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
+}
+
+.sm-shell--mobile .sm-s03__header {
+  flex-direction: column;
+  align-items: stretch;
 }
 
 .sm-s03__header p,

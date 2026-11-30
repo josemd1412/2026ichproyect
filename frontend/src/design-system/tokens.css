@@ -78,6 +78,8 @@ body {
   font-weight: var(--font-weight-regular);
   line-height: var(--line-height);
   -webkit-tap-highlight-color: transparent;
+  /* Android: sin "deslizar para recargar", que puede cortar un reporte a medias. */
+  overscroll-behavior-y: none;
 }
 
 h1,

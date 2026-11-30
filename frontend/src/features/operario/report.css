@@ -103,6 +103,44 @@
   gap: var(--touch-gap);
 }
 
+/* P02 compacta en vertical: el botón y EMERGENCIA se ven sin desplazar en un Android de 360 dp.
+   No cambia los objetivos táctiles (RNF-01) ni el botón ≥ 50 % (HU-02). */
+.sm-p02 {
+  gap: var(--space-3);
+}
+
+.sm-p02 .sm-mic {
+  align-self: center;
+  padding-block: var(--space-1);
+}
+
+.sm-p02__speech {
+  padding-block: var(--space-2);
+  line-height: 1.2;
+}
+
+.sm-p02__hint {
+  font-size: 1rem;
+  line-height: 1.25;
+}
+
+.sm-p02__aux .sm-button {
+  min-width: 0;
+  padding-inline: var(--space-1);
+  font-size: var(--font-size-body);
+  letter-spacing: 0;
+}
+
+.sm-p02__aux .sm-hold {
+  min-height: calc(var(--touch-min) * 1.25);
+  padding-block: var(--space-1);
+}
+
+.sm-p02__aux .sm-hold__ring {
+  width: 2.75rem;
+  height: 2.75rem;
+}
+
 /* Borde pulsante mientras escucha (HU-02, criterio 1). */
 .sm-p02--listening {
   border-color: var(--color-accent);

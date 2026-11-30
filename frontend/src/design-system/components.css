@@ -44,8 +44,10 @@
   border-color: var(--color-on-peligro);
 }
 
-.sm-button:active {
+/* Respuesta inmediata al toque (equivale a la capa de estado de Material; no hay hover). */
+.sm-button:active:not(:disabled) {
   transform: translateY(2px);
+  filter: brightness(0.8);
 }
 
 .sm-button:disabled {

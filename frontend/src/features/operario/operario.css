@@ -90,7 +90,9 @@
 
 .sm-keypad__key--aux,
 .sm-keypad__key--submit {
-  font-size: var(--font-size-label);
+  /* "INGRESAR" debe caber en una tecla de ~88 px (celular de 360 dp). */
+  padding: 0;
+  font-size: 0.9375rem;
   text-transform: uppercase;
 }
 

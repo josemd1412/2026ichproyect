@@ -20,16 +20,19 @@ export function MobileShell({ children, zone, shift, fullScreen = false }: Mobil
     <div className="sm-shell sm-shell--mobile" data-shell="mobile">
       {fullScreen ? null : (
         <header className="sm-shell__header">
-          <dl className="sm-shell__context">
-            <div>
-              <dt>Zona</dt>
-              <dd>{zone ?? 'Sin asignar'}</dd>
-            </div>
-            <div>
-              <dt>Turno</dt>
-              <dd>{shift ?? 'Sin iniciar'}</dd>
-            </div>
-          </dl>
+          {/* Antes de iniciar turno no hay contexto que mostrar. */}
+          {zone || shift ? (
+            <dl className="sm-shell__context">
+              <div>
+                <dt>Zona</dt>
+                <dd>{zone ?? 'Sin asignar'}</dd>
+              </div>
+              <div>
+                <dt>Turno</dt>
+                <dd>{shift ?? 'Sin iniciar'}</dd>
+              </div>
+            </dl>
+          ) : null}
           <NetworkStatus />
           <PendingReports />
         </header>

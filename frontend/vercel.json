@@ -2,6 +2,7 @@
   "installCommand": "cd .. && npm ci --include=dev",
   "rewrites": [
     { "source": "/api/:path*", "destination": "https://two026ichproyect.onrender.com/api/:path*" },
+    { "source": "/socket.io/", "destination": "https://two026ichproyect.onrender.com/socket.io/" },
     { "source": "/socket.io/:path*", "destination": "https://two026ichproyect.onrender.com/socket.io/:path*" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]

@@ -8,13 +8,14 @@
 import { PrismaBetterSqlite3 } from '@prisma/adapter-better-sqlite3';
 import { PrismaClient } from './generated/client';
 import { resolveDatabaseUrl } from './database-url';
+import { PrismaPg } from '@prisma/adapter-pg';
 
 export { PrismaClient };
 export * from './generated/enums';
 
 /** Crea un cliente nuevo. Úsalo en tests o scripts que necesiten su propia base (por ejemplo, temporal). */
 export function createPrismaClient(databaseUrl?: string): PrismaClient {
-  const adapter = new PrismaBetterSqlite3({ url: resolveDatabaseUrl(databaseUrl) });
+  const adapter = new PrismaPg({ connectionString: resolveDatabaseUrl(databaseUrl) });
   return new PrismaClient({ adapter });
 }
 
@@ -45,3 +46,5 @@ export async function checkDb(client: PrismaClient = getPrisma()): Promise<DbSta
     return 'error';
   }
 }
+
+

@@ -20,3 +20,6 @@
 
 ## Prompt – Guion de exposición
 - Nuevo `documentation/testing/guion-exposicion.md` para presentar las pantallas principales entre 2 alumnos.
+
+## Prompt – Despliegue
+- Rama `deploy`: quitado el import de SQLite sin usar en `db/client.ts`; añadido `vercel.json` (falta poner la URL de Render).

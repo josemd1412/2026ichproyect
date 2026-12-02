@@ -14,7 +14,7 @@ export interface ListeningViewProps {
 /**
  * P03 – Escuchando / procesando (HU-02 criterios 1–3; informe §10.1). 📱
  *
- * Se muestra dentro de P02, sobre el mismo botón, porque el operario lo sigue presionando: cambiar
+ * Se muestra dentro de P02, sobre el mismo botón, porque el operario lo toca de nuevo para terminar: cambiar
  * de ruta desmontaría el botón y cortaría la captura. El borde pulsante lo pone P02.
  */
 export function ListeningView({ mode, transcript }: ListeningViewProps) {

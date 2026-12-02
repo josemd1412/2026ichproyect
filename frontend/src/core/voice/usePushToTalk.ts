@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent } from 'react';
+import type { KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { defaultFeedback } from '../feedback';
 import type { Feedback } from '../feedback';
 import { getTelemetry } from '../telemetry';
@@ -12,23 +12,24 @@ import type { SpeechOutput } from './SpeechOutput';
 import { SpeechInputError } from './types';
 import type { SpeechInput, SpeechResult } from './types';
 
-/** Mensaje de HU-02 (criterio 4) cuando se suelta el botón antes de 1 s. */
-export const TOO_SHORT_MESSAGE = 'Mantén presionado mientras hablas';
+/** Mensaje de HU-02 (criterio 4) cuando el segundo toque llega antes de 1 s. */
+export const TOO_SHORT_MESSAGE = 'Toca, habla y vuelve a tocar';
 /** Mensaje cuando no se reconoció voz (guía de voz §7, "No entendió"). */
 export const NO_SPEECH_MESSAGE = 'Se cortó un poco. ¿Lo dices otra vez?';
 /** Duración mínima de la captura (HU-02, criterios 3 y 4). */
 export const MIN_CAPTURE_MS = 1000;
+/** Duración máxima: pasado este tiempo la captura se cierra sola. */
+export const MAX_CAPTURE_MS = 30_000;
 
 /** Teclas físicas de volumen (solo algunos navegadores las entregan a la página). */
 export const VOLUME_KEYS = new Set(['AudioVolumeUp', 'AudioVolumeDown', 'VolumeUp', 'VolumeDown']);
-const ACTIVATION_KEYS = new Set([' ', 'Spacebar', 'Enter']);
 
 export type PushToTalkState = 'inactivo' | 'escuchando' | 'procesando';
 
 export interface PushToTalkResult extends SpeechResult {
   /** Intención determinista (o `texto_libre`) calculada sin red. */
   comando: ParsedCommand;
-  /** Milisegundos que se mantuvo presionado. */
+  /** Milisegundos que duró la captura. */
   duracionMs: number;
   /** Número de turno de diálogo (para la telemetría). */
   turno: number;
@@ -47,7 +48,7 @@ export interface UsePushToTalkOptions {
   disabled?: boolean;
   now?: () => number;
   /**
-   * Se llama al soltar con ≥ 1 s de audio, antes de esperar al ASR. Es el momento de mostrar
+   * Se llama al terminar con ≥ 1 s de audio, antes de esperar al ASR. Es el momento de mostrar
    * "Procesando…" y, si corresponde, reproducir el *backchannel* (≤ 700 ms, RNF-05).
    */
   onRelease?: () => void;
@@ -61,11 +62,8 @@ export interface UsePushToTalkOptions {
 }
 
 export interface PushToTalkBindings {
-  onPointerDown: (event: ReactPointerEvent<HTMLElement>) => void;
-  onPointerUp: (event: ReactPointerEvent<HTMLElement>) => void;
-  onPointerCancel: (event: ReactPointerEvent<HTMLElement>) => void;
+  onClick: () => void;
   onKeyDown: (event: ReactKeyboardEvent<HTMLElement>) => void;
-  onKeyUp: (event: ReactKeyboardEvent<HTMLElement>) => void;
   onContextMenu: (event: { preventDefault(): void }) => void;
 }
 
@@ -82,12 +80,12 @@ export interface UsePushToTalk {
 }
 
 /**
- * *Push-to-talk* (RF-03, HU-02): mantener presionado para hablar, con toque largo, mouse,
+ * *Push-to-talk* (RF-03, HU-02): un toque abre el micrófono y otro lo cierra, con el dedo, mouse,
  * teclado (espacio/Enter) o las teclas de volumen donde el navegador las entregue.
  *
- * - Al presionar: si el asistente está hablando lo corta (*barge-in*); bip de apertura y
+ * - Primer toque: si el asistente está hablando lo corta (*barge-in*); bip de apertura y
  *   vibración corta antes de abrir el micrófono (≤ 300 ms, no depende de la red).
- * - Al soltar: bip de cierre. Si duró < 1 s se descarta con "Mantén presionado mientras hablas".
+ * - Segundo toque (o 30 s): bip de cierre. Si duró < 1 s se descarta con un aviso.
  */
 export function usePushToTalk(options: UsePushToTalkOptions = {}): UsePushToTalk {
   const optionsRef = useRef(options);
@@ -236,19 +234,14 @@ export function usePushToTalk(options: UsePushToTalkOptions = {}): UsePushToTalk
     const onKeyDown = (event: KeyboardEvent) => {
       if (!VOLUME_KEYS.has(event.key)) return;
       event.preventDefault();
-      if (!event.repeat) press();
-    };
-    const onKeyUp = (event: KeyboardEvent) => {
-      if (!VOLUME_KEYS.has(event.key)) return;
-      event.preventDefault();
-      release();
+      if (event.repeat) return;
+      if (stateRef.current === 'escuchando') release();
+      else press();
     };
     window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('keyup', onKeyUp);
     return () => {
       mountedRef.current = false;
       window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('keyup', onKeyUp);
     };
   }, [options.volumeKeys, press, release]);
 
@@ -264,35 +257,30 @@ export function usePushToTalk(options: UsePushToTalkOptions = {}): UsePushToTalk
     [],
   );
 
+  // Cierre automático: el micrófono no queda abierto si se olvida el segundo toque (RNF-16).
+  useEffect(() => {
+    if (state !== 'escuchando') return;
+    const timer = setTimeout(release, MAX_CAPTURE_MS);
+    return () => clearTimeout(timer);
+  }, [state, release]);
+
+  const toggle = useCallback(() => {
+    if (stateRef.current === 'escuchando') release();
+    else press();
+  }, [press, release]);
+
   const bind = useMemo<PushToTalkBindings>(
     () => ({
-      onPointerDown: (event) => {
-        if (event.button !== undefined && event.button > 0) return; // solo botón principal
-        event.preventDefault();
-        try {
-          // Con la captura, soltar fuera del botón también cuenta como soltar.
-          event.currentTarget.setPointerCapture?.(event.pointerId);
-        } catch {
-          // Sin soporte de captura.
-        }
-        press();
-      },
-      onPointerUp: () => release(),
-      onPointerCancel: () => release(),
+      // Un `<button>` convierte espacio y Enter en clic, así que el teclado funciona igual.
+      onClick: toggle,
+      // Dejar la tecla presionada no debe alternar el micrófono una y otra vez.
       onKeyDown: (event) => {
-        if (!ACTIVATION_KEYS.has(event.key)) return;
-        event.preventDefault();
-        if (!event.repeat) press();
-      },
-      onKeyUp: (event) => {
-        if (!ACTIVATION_KEYS.has(event.key)) return;
-        event.preventDefault();
-        release();
+        if (event.repeat) event.preventDefault();
       },
       // Evita el menú contextual del toque largo en el celular.
       onContextMenu: (event) => event.preventDefault(),
     }),
-    [press, release],
+    [toggle],
   );
 
   return { state, partial, message, press, release, bind };

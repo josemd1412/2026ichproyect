@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Feedback } from '../../feedback';
 import type { TelemetryClient } from '../../telemetry';
 import { SpeechOutput } from '../SpeechOutput';
-import { TOO_SHORT_MESSAGE, usePushToTalk } from '../usePushToTalk';
+import { MAX_CAPTURE_MS, TOO_SHORT_MESSAGE, usePushToTalk } from '../usePushToTalk';
 import type { UsePushToTalkOptions } from '../usePushToTalk';
 import type { SpeechInput, SpeechResult } from '../types';
 import { FakeSynth, FakeUtterance } from './mocks';
@@ -102,7 +102,7 @@ describe('usePushToTalk', () => {
     expect(t.telemetry.trackBargeIn).not.toHaveBeenCalled();
   });
 
-  it('descarta el audio de < 1 s con "Mantén presionado mientras hablas"', () => {
+  it('descarta el audio de < 1 s con un aviso', () => {
     const t = setup();
     const onTooShort = vi.fn();
     const onResult = vi.fn();
@@ -161,7 +161,7 @@ describe('usePushToTalk', () => {
     expect(onResult.mock.calls[0]![0].comando).toEqual({ intencion: 'emergencia' });
   });
 
-  it('funciona con el botón: puntero, teclado (espacio) y menú contextual bloqueado', async () => {
+  it('un toque abre el micrófono y otro lo cierra; menú contextual bloqueado', async () => {
     const t = setup();
     function Button() {
       const ptt = usePushToTalk(t.options);
@@ -174,33 +174,46 @@ describe('usePushToTalk', () => {
     render(<Button />);
     const button = screen.getByRole('button');
 
-    fireEvent.pointerDown(button, { pointerId: 1, button: 0 });
-    expect(button.textContent).toBe('escuchando');
-    t.advance(300);
-    fireEvent.pointerUp(button, { pointerId: 1 });
-    expect(button.textContent).toBe('inactivo');
-
-    fireEvent.keyDown(button, { key: ' ' });
+    fireEvent.click(button);
     expect(button.textContent).toBe('escuchando');
     t.advance(1500);
     await act(async () => {
-      fireEvent.keyUp(button, { key: ' ' });
+      fireEvent.click(button);
     });
     expect(t.input.stop).toHaveBeenCalledTimes(1);
+    expect(button.textContent).toBe('inactivo');
 
+    expect(fireEvent.keyDown(button, { key: 'Enter', repeat: true })).toBe(false);
     expect(fireEvent.contextMenu(button)).toBe(false); // preventDefault
   });
 
-  it('las teclas de volumen inician y terminan la captura donde el navegador las entrega', () => {
+  it('se cierra solo al llegar a la duración máxima', async () => {
+    vi.useFakeTimers();
+    try {
+      const t = setup();
+      const { result } = renderHook(() => usePushToTalk(t.options));
+      act(() => result.current.press());
+      t.advance(MAX_CAPTURE_MS);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(MAX_CAPTURE_MS);
+      });
+      expect(t.input.stop).toHaveBeenCalledTimes(1);
+      expect(result.current.state).toBe('inactivo');
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('cada pulsación de volumen alterna la captura donde el navegador la entrega', () => {
     const t = setup();
     const { result } = renderHook(() => usePushToTalk(t.options));
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'AudioVolumeUp' }));
-    });
+    const tecla = () =>
+      act(() => {
+        window.dispatchEvent(new KeyboardEvent('keydown', { key: 'AudioVolumeUp' }));
+      });
+    tecla();
     expect(result.current.state).toBe('escuchando');
-    act(() => {
-      window.dispatchEvent(new KeyboardEvent('keyup', { key: 'AudioVolumeUp' }));
-    });
+    tecla();
     expect(result.current.state).toBe('inactivo');
   });
 

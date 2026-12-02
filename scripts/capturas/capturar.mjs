@@ -177,7 +177,7 @@ async function esperarPantalla(page, id, timeout = 8000) {
   await page.waitForSelector(`[data-screen="${id}"]`, { timeout });
 }
 
-/** Mantiene presionado el botón "Mantén para hablar" mientras se "dice" `texto`. */
+/** Toca el botón "Toca para hablar" y "dice" `texto`. */
 async function presionarHablar(page, texto) {
   await page.evaluate((t) => window.__capturas.decir(t), texto);
   const boton = await page.waitForSelector('.sm-talk', { timeout: 5000 });
@@ -185,10 +185,12 @@ async function presionarHablar(page, texto) {
   if (!caja) throw new Error('No se encontró el botón de hablar');
   await page.mouse.move(caja.x + caja.width / 2, caja.y + caja.height / 2);
   await page.mouse.down();
+  await page.mouse.up();
 }
 
 async function soltarHablar(page) {
-  await page.mouse.up();
+  // Segundo toque: el botón puede haberse movido al mostrar la transcripción.
+  await page.click('.sm-talk');
 }
 
 /** Dicta un reporte completo (≥ 1 s de captura) y espera la pantalla resultante. */

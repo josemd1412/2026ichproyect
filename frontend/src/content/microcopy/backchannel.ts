@@ -1,7 +1,7 @@
 /**
  * Frases *backchannel* que dice el asistente mientras procesa (guía de voz §7).
  *
- * Se reproducen localmente al soltar el botón, sin esperar al backend, para cumplir la
+ * Se reproducen localmente al terminar de hablar, sin esperar al backend, para cumplir la
  * "primera respuesta audible ≤ 700 ms" (RNF-05, guía de voz §1.1).
  */
 export const BACKCHANNEL_VARIANTS = [

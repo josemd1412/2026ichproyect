@@ -36,6 +36,7 @@ export type {
 } from './types';
 export {
   usePushToTalk,
+  MAX_CAPTURE_MS,
   TOO_SHORT_MESSAGE,
   NO_SPEECH_MESSAGE,
   MIN_CAPTURE_MS,

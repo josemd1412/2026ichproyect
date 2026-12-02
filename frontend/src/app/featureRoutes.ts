@@ -14,7 +14,7 @@ import type { Platform, Role } from './platform';
  * import { MainScreen } from './P02MainScreen';
  *
  * export const routes: FeatureRoute[] = [
- *   { path: '/operario', title: 'Mantén para hablar', element: <MainScreen />,
+ *   { path: '/operario', title: 'Toca para hablar', element: <MainScreen />,
  *     roles: ['operario'], platforms: ['mobile'] },
  * ];
  * ```

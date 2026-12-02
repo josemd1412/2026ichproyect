@@ -25,7 +25,7 @@ const ptt = usePushToTalk({
   },
 });
 return (
-  <button {...ptt.bind}>{ptt.state === 'escuchando' ? 'Escuchando…' : 'Mantén para hablar'}</button>
+  <button {...ptt.bind}>{ptt.state === 'escuchando' ? 'Toca para terminar' : 'Toca para hablar'}</button>
 );
 ```
 

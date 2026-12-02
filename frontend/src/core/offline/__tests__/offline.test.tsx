@@ -307,11 +307,11 @@ describe('Flujo 3 – sin señal (informe §10.3)', () => {
 
   async function say(text: string) {
     input.next = text;
-    const button = screen.getByRole('button', { name: 'Mantén para hablar' });
-    fireEvent.pointerDown(button, { button: 0, pointerId: 1 });
+    const button = screen.getByRole('button', { name: 'Toca para hablar' });
+    fireEvent.click(button);
     clock += 1500;
     await act(async () => {
-      fireEvent.pointerUp(button, { button: 0, pointerId: 1 });
+      fireEvent.click(button);
     });
   }
 

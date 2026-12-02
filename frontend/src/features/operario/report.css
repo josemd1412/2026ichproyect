@@ -22,7 +22,7 @@
   line-height: 1.1;
   text-transform: uppercase;
   cursor: pointer;
-  touch-action: none; /* mantener presionado sin desplazar ni hacer zoom */
+  touch-action: manipulation; /* toque sin zoom accidental; permite desplazar */
   user-select: none;
   -webkit-user-select: none;
   -webkit-touch-callout: none;

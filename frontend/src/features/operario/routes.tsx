@@ -36,7 +36,7 @@ export const routes: FeatureRoute[] = [
   // FE3: reporte por voz (P02 con P03, P04, P04b, P05). Solo operario, interfaz celular.
   {
     path: REPORT_PATHS.main,
-    title: 'Mantén para hablar',
+    title: 'Toca para hablar',
     element: (
       <OperatorSession>
         <MainScreen />

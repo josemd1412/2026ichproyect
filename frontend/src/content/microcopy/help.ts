@@ -31,7 +31,7 @@ export const HELP_ASK_SUPERVISOR_LABEL = 'Avisar a mi supervisor';
 export const HELP_OFFER_YES_LABEL = 'Sí, avísale';
 export const HELP_OFFER_NO_LABEL = 'No, gracias';
 export const HELP_SENDING_LABEL = 'Avisando…';
-export const HELP_TALK_HINT = 'Mantén el botón y cuéntame el riesgo.';
+export const HELP_TALK_HINT = 'Toca el botón y cuéntame el riesgo.';
 export const HELP_WAIT_REPORT = 'Primero terminemos este reporte.';
 
 /** Frase hablada de la ayuda: "Puedes decir: "…". O "…". O "…"." (oraciones cortas). */

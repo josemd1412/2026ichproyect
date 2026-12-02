@@ -315,8 +315,8 @@ const CASES: ScreenCase[] = [
     width: MOBILE,
     ready: heading('Reportar un riesgo'),
     after: async ({ input }) => {
-      const button = screen.getByRole('button', { name: 'Mantén para hablar' });
-      fireEvent.pointerDown(button, { button: 0, pointerId: 1 });
+      const button = screen.getByRole('button', { name: 'Toca para hablar' });
+      fireEvent.click(button);
       await act(async () => {
         input.handlers?.onPartial?.('Reporto derrame de aceite');
       });

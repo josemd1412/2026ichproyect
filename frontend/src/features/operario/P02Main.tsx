@@ -62,7 +62,7 @@ function DiscardUndo({ until }: { until: number }) {
 }
 
 /**
- * P02 – Principal "Mantén para hablar" (HU-02, RF-03, RF-04; informe §10.1 y §10.3). 📱
+ * P02 – Principal "Toca para hablar" (HU-02, RF-03, RF-04; informe §10.1 y §10.3). 📱
  *
  * Botón gigante (≥ 50 % de la pantalla), zona, turno y red en la cabecera del `MobileShell`,
  * micrófono visible, saludo y última frase del asistente como texto, y accesos a Ayuda (FE7) y
@@ -180,7 +180,7 @@ export function MainScreen() {
         onPress={clearNotice}
       />
       <p id="sm-talk-hint" className="sm-p02__hint">
-        Mantén presionado mientras hablas. Suelta para enviar.
+        Toca para hablar. Vuelve a tocar para terminar.
       </p>
 
       <div className="sm-p02__aux">

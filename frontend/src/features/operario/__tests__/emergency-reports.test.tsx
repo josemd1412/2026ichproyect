@@ -221,14 +221,14 @@ function calls(list: RecordedCall[], url: string, method = 'POST') {
 
 async function say(text: string, holdMs = 1500) {
   input.next = text;
-  const button = screen.getByRole('button', { name: 'Mantén para hablar' });
-  fireEvent.pointerDown(button, { button: 0, pointerId: 1 });
+  const button = screen.getByRole('button', { name: 'Toca para hablar' });
+  fireEvent.click(button);
   await act(async () => {
     input.handlers?.onPartial?.(text);
   });
   clock += holdMs;
   await act(async () => {
-    fireEvent.pointerUp(button, { button: 0, pointerId: 1 });
+    fireEvent.click(button);
   });
 }
 

@@ -26,7 +26,7 @@ import { TrafficLightScreen } from './P04TrafficLight';
 export const routes: FeatureRoute[] = [
   {
     path: '/operario',
-    title: 'Mantén para hablar',
+    title: 'Toca para hablar',
     element: <MainScreen />,
     roles: ['operario'],
     platforms: ['mobile'],

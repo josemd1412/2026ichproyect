@@ -24,7 +24,7 @@ Tamaños: celular 360 × 780 con `deviceScaleFactor: 2` (PNG de 720 × 1560); de
 
 Chromium _headless_ no tiene micrófono ni motor de voz. El script inyecta, antes que la app (`evaluateOnNewDocument`), tres dobles del navegador. **El código de la aplicación no se modifica.**
 
-- **`SpeechRecognition` falso:** `window.__capturas.decir(texto)` fija la frase. Al presionar el botón "Mantén para hablar" (puntero real de Puppeteer), la app arranca el reconocimiento como con el motor real y recibe la frase palabra por palabra como resultados **parciales** (cada 150 ms). Al soltar, recibe la frase completa como resultado **final**.
+- **`SpeechRecognition` falso:** `window.__capturas.decir(texto)` fija la frase. Al tocar el botón "Toca para hablar" (puntero real de Puppeteer), la app arranca el reconocimiento como con el motor real y recibe la frase palabra por palabra como resultados **parciales** (cada 150 ms). Al tocar de nuevo, recibe la frase completa como resultado **final**.
 - **`getUserMedia`** devuelve un `MediaStream` vacío.
 - **`speechSynthesis` falso y mudo:** cada frase termina a los 300 ms. Con `__capturas.retenerVoz(true)` las frases no terminan, como si el asistente siguiera hablando. Así P04 verde se fotografía antes del envío implícito.
 

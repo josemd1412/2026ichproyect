@@ -201,22 +201,26 @@ function backend(options: Backend = {}) {
 
 // ── Utilidades ─────────────────────────────────────────────────────────────
 
-function talkButton() {
-  return screen.getByRole('button', { name: 'Mantén para hablar' });
+function stopButton() {
+  return screen.getByRole('button', { name: 'Toca para terminar' });
 }
 
-/** Mantiene presionado el botón, "habla" y lo suelta tras `holdMs`. */
+function talkButton() {
+  return screen.getByRole('button', { name: 'Toca para hablar' });
+}
+
+/** Toca el botón, "habla" y lo toca de nuevo tras `holdMs`. */
 async function say(text: string, { holdMs = 1500, confianza = 0.95 } = {}) {
   input.next = text;
   input.confianza = confianza;
   const button = talkButton();
-  fireEvent.pointerDown(button, { button: 0, pointerId: 1 });
+  fireEvent.click(button);
   await act(async () => {
     input.handlers?.onPartial?.(text);
   });
   clock += holdMs;
   await act(async () => {
-    fireEvent.pointerUp(button, { button: 0, pointerId: 1 });
+    fireEvent.click(button);
   });
 }
 
@@ -277,11 +281,11 @@ afterEach(() => {
 
 // ── Tests ──────────────────────────────────────────────────────────────────
 
-describe('P02 – Mantén para hablar (HU-02)', () => {
+describe('P02 – Toca para hablar (HU-02)', () => {
   it('botón ≥ 50 % de la pantalla, objetivos táctiles, zona, turno, red, saludo y huecos', async () => {
     backend();
     renderOperario();
-    const button = await screen.findByRole('button', { name: 'Mantén para hablar' });
+    const button = await screen.findByRole('button', { name: 'Toca para hablar' });
     expect(button.className).toContain('sm-talk--hero');
     expect(button.style.minHeight).toBe('50vh');
 
@@ -341,7 +345,7 @@ describe('Flujo 1 completo (informe §10.3)', () => {
 
     // Paso 2: presiona → vibración corta, "Escuchando…", borde pulsante y micrófono activo.
     input.next = 'Reporto derrame de aceite cerca del chute, zona 4';
-    fireEvent.pointerDown(talkButton(), { button: 0, pointerId: 1 });
+    fireEvent.click(talkButton());
     expect(feedback.vibrate).toHaveBeenCalledWith('corta');
     expect(screen.getAllByText('Escuchando…').length).toBeGreaterThan(0);
     expect(screen.getByText('Micrófono activo')).toBeTruthy();
@@ -353,7 +357,7 @@ describe('Flujo 1 completo (informe §10.3)', () => {
 
     // Paso 4: suelta → backchannel local antes de la respuesta y "Procesando…".
     clock += 2000;
-    await act(async () => fireEvent.pointerUp(talkButton(), { button: 0, pointerId: 1 }));
+    await act(async () => fireEvent.click(stopButton()));
     expect(spoken.some((t) => (BACKCHANNEL_VARIANTS as readonly string[]).includes(t))).toBe(true);
     await waitFor(() => expect(calls(net.calls, '/api/reports/draft')).toHaveLength(1));
     expect(screen.getAllByText('Procesando…').length).toBeGreaterThan(0);
@@ -858,7 +862,7 @@ describe('Comandos por voz en P04', () => {
     await screen.findByRole('heading', { name: 'Resultado del reporte' });
     await waitFor(() => expect(output.speaking).toBe(true));
 
-    fireEvent.pointerDown(talkButton(), { button: 0, pointerId: 1 });
+    fireEvent.click(talkButton());
     expect(synth.cancel).toHaveBeenCalled();
     expect(output.speaking).toBe(false);
     expect(telemetry.trackBargeIn).toHaveBeenCalled();

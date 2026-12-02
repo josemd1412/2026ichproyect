@@ -8,7 +8,9 @@ import type { RiskStatus } from '../../design-system';
  */
 
 /** Etiqueta del botón principal (P02, HU-02). */
-export const TALK_LABEL = 'Mantén para hablar';
+export const TALK_LABEL = 'Toca para hablar';
+/** Mientras escucha, el mismo botón sirve para terminar. */
+export const STOP_LABEL = 'Toca para terminar';
 export const LISTENING_LABEL = 'Escuchando…';
 export const PROCESSING_LABEL = 'Procesando…';
 /** Aviso sobrio si el triage tarda (Ollama puede tardar hasta 15 s). */

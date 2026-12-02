@@ -2,9 +2,9 @@
  * Voz simulada para las capturas (PQ1). Se inyecta en cada página con `evaluateOnNewDocument`,
  * antes que el código de la app. Chromium *headless* no tiene micrófono ni motor de voz, así que:
  *
- * - `SpeechRecognition` / `webkitSpeechRecognition` falso: al presionar "Mantén para hablar" la
+ * - `SpeechRecognition` / `webkitSpeechRecognition` falso: al tocar "Toca para hablar" la
  *   app lo arranca como al motor real; entrega la frase de `window.__capturas.decir(texto)` palabra
- *   por palabra como resultados **parciales** (cada 150 ms) y, al soltar el botón (`stop()`), la
+ *   por palabra como resultados **parciales** (cada 150 ms) y, al tocarlo de nuevo (`stop()`), la
  *   frase completa como resultado **final**. El resto del flujo (comandos, triage del backend con
  *   el proveedor mock, semáforo, envío) es el real.
  * - `getUserMedia` devuelve un `MediaStream` vacío (la app sigue sin pista, como en Android).

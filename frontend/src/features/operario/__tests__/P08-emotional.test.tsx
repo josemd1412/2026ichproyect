@@ -249,14 +249,14 @@ function calls(list: RecordedCall[], url: string, method = 'POST') {
 
 async function say(text: string, holdMs = 1500) {
   input.next = text;
-  const button = screen.getByRole('button', { name: 'Mantén para hablar' });
-  fireEvent.pointerDown(button, { button: 0, pointerId: 1 });
+  const button = screen.getByRole('button', { name: 'Toca para hablar' });
+  fireEvent.click(button);
   await act(async () => {
     input.handlers?.onPartial?.(text);
   });
   clock += holdMs;
   await act(async () => {
-    fireEvent.pointerUp(button, { button: 0, pointerId: 1 });
+    fireEvent.click(button);
   });
 }
 
@@ -403,7 +403,7 @@ describe('P08 – Ayuda contextual (HU-14)', () => {
     await screen.findByRole('heading', { name: 'Ayuda' });
     fireEvent.click(screen.getByRole('button', { name: 'Hablar' }));
     await screen.findByRole('heading', { name: 'Reportar un riesgo' });
-    expect(spoken.at(-1)).toBe('Mantén el botón y cuéntame el riesgo.');
+    expect(spoken.at(-1)).toBe('Toca el botón y cuéntame el riesgo.');
   });
 });
 

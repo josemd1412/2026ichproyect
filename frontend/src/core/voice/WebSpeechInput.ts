@@ -57,7 +57,7 @@ export interface WebSpeechInputOptions {
 
 /**
  * ASR en *streaming* con la Web Speech API (guía de voz §1, etapa 3): resultados parciales para
- * la transcripción en vivo (RF-04) y resultado final al soltar el botón.
+ * la transcripción en vivo (RF-04) y resultado final al cerrar el micrófono.
  *
  * Limitaciones del navegador (ver `README.md` de esta carpeta):
  * - En Chrome el reconocimiento se hace en servidores de Google: sin red falla con `sin_red`.

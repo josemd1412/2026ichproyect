@@ -47,6 +47,8 @@ Una sola PWA con dos interfaces, _**mobile-first**_:
 ```bash
 npm install            # instala los tres workspaces
 cp .env.example .env   # ajusta las variables (por defecto LLM_PROVIDER=mock)
+npm run db:deploy -w @safemine/backend  # crea las tablas
+npm run seed           # datos simulados
 npm run dev            # backend (tsx watch, :3000) y frontend (Vite, :5173) en paralelo
 ```
 

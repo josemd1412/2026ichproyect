@@ -45,13 +45,13 @@ MIT/Apache/GPL y datos simulados incluidos.
   4. **Dado** que mi perfil tiene zona y turno, **cuando** inicio sesión, **entonces** quedo unido automáticamente a la sala `zona-turno`, y puedo cambiar de zona diciendo "estoy en zona 4".
 
 #### HU-02 – Reportar un riesgo hablando
-**Como** operario con guantes, **quiero** reportar un riesgo manteniendo presionado un botón gigante y hablando, **para** no tener que quitarme los guantes ni escribir.
+**Como** operario con guantes, **quiero** reportar un riesgo tocando un botón gigante y hablando, **para** no tener que quitarme los guantes ni escribir.
 - **Prioridad:** M · **Estimación:** 5 · **Requerimientos:** RF-03, RF-04, RNF-01, RNF-04, RNF-16
 - **Criterios de aceptación:**
-  1. **Dado** que estoy en la pantalla principal, **cuando** mantengo presionado el botón (≥ 50 % de la pantalla) o el botón físico de volumen, **entonces** suena un bip, vibra una vez (patrón corto = escuchando) y el borde pulsa con el texto "Escuchando…" en ≤ 300 ms.
+  1. **Dado** que estoy en la pantalla principal, **cuando** toco el botón (≥ 50 % de la pantalla) o el botón físico de volumen, **entonces** suena un bip, vibra una vez (patrón corto = escuchando) y el borde pulsa con el texto "Escuchando…" en ≤ 300 ms.
   2. **Dado** que estoy hablando, **cuando** el sistema reconoce palabras, **entonces** la transcripción aparece en vivo en letra grande.
   3. **Dado** que suelto el botón, **cuando** hay al menos 1 s de audio, **entonces** se cierra el micrófono con otro bip y se muestra "Procesando…".
-  4. **Dado** que solté el botón por accidente (< 1 s), **cuando** no hay voz, **entonces** no se crea ningún reporte y escucho "Mantén presionado mientras hablas".
+  4. **Dado** que toqué dos veces por accidente (< 1 s), **cuando** no hay voz, **entonces** no se crea ningún reporte y escucho "Toca, habla y vuelve a tocar".
   5. **Dado** un ruido de fondo de 85 dB, **cuando** reporto una de las 30 frases de prueba, **entonces** la tasa de error de palabras es ≤ 15 %.
 
 #### HU-03 – Que el sistema entienda y ordene mi reporte

@@ -81,7 +81,7 @@ Tras 3 PIN equivocados, el ingreso con PIN se pausa 1 minuto; el QR sigue funcio
 | «emergencia» | Alerta inmediata, sin confirmar |
 | «enviar», «corregir», «cancelar», «ayuda» | Comandos de voz |
 
-Mantén presionado el botón mientras hablas (al menos 1 s).
+Toca el botón, habla y vuelve a tocarlo (al menos 1 s; se cierra solo a los 30 s).
 
 ## 6. Recorrido de demostración
 

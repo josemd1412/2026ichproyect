@@ -302,12 +302,12 @@ sequenceDiagram
     participant WS as Socket.IO sala zona-turno
     participant Sup as PWA (Supervisor)
 
-    Op->>UI: Mantiene presionado el botón
+    Op->>UI: Toca el botón
     UI->>STT: start()
     UI-->>Op: bip + vibración + borde pulsante (≤300 ms)
     Op->>STT: "Reporto derrame de aceite en zona 3"
     STT-->>UI: transcripción parcial / final
-    Op->>UI: Suelta el botón
+    Op->>UI: Toca el botón otra vez
     UI->>API: POST /api/reports/draft {texto, zonaActual}
     API->>TR: classify(texto, perfil)
     TR->>LLM: completeJson(system, user, schema)

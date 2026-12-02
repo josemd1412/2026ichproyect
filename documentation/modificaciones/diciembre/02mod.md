@@ -17,3 +17,6 @@
 
 ## Prompt – Guía de despliegue
 - Nueva `documentation/despliegue.md`: Render (backend), Vercel (frontend) y Supabase. No probada; requiere pasar a PostgreSQL en una rama `deploy`.
+
+## Prompt – Micrófono con un toque
+- El micrófono se abre con un toque y se cierra con otro (antes: mantener presionado), con cierre automático a los 30 s. Código, tests, capturas P02/P03/P05, HU-02, RF-03, casos de uso y guiones actualizados. El botón de EMERGENCIA sigue exigiendo mantener 2 s.

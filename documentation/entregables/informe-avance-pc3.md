@@ -121,7 +121,7 @@ Conteo de la columna *Estado* de la matriz ([informe PC2 §6](informe-avance-pc2
 | :--- | :--- | :--- | :---: | :--- |
 | P00 | Consentimiento | 📱 | ✅ | [`P00.png`](capturas/P00.png) |
 | P01 | Inicio de turno | 📱 💻 | ✅ | [`P01.png`](capturas/P01.png) |
-| P02 | Mantén para hablar | 📱 | ✅ | [`P02.png`](capturas/P02.png) |
+| P02 | Toca para hablar | 📱 | ✅ | [`P02.png`](capturas/P02.png) |
 | P03 | Escuchando / procesando | 📱 | ✅ | [`P03.png`](capturas/P03.png) |
 | P04 | Semáforo + resumen | 📱 | ✅ | [`P04-verde.png`](capturas/P04-verde.png), [`P04-ambar.png`](capturas/P04-ambar.png), [`P04-rojo.png`](capturas/P04-rojo.png) |
 | P04b | Aclaración | 📱 | ✅ | [`P04b.png`](capturas/P04b.png) |

@@ -70,7 +70,7 @@ En minería y construcción, los operarios trabajan con **guantes, casco, lentes
 ### 1.4 Modelo conceptual
 
 - **Metáfora principal:** el **semáforo** de seguridad (verde = controlado, ámbar = precaución, rojo = peligro o emergencia), un código que el operario ya conoce por la señalización de obra y de mina.
-- **Metáfora secundaria:** el **radio de mano** (walkie-talkie): se presiona, se habla y se suelta (*push-to-talk*).
+- **Metáfora secundaria:** el **radio de mano** (walkie-talkie): se toca, se habla y se vuelve a tocar (*push-to-talk* alternado).
 - **Conceptos (objetos) del modelo:** *Reporte* (tipo, zona, descripción, severidad, protocolo, estado), *Zona*, *Turno*, *Sala* (zona + turno), *Alerta*, *Acción correctiva*, *Reconocimiento*.
 - **Operaciones:** reportar, confirmar, corregir, cancelar, escalar a emergencia, atender o confirmar (supervisor), cerrar y reconocer.
 - **Relaciones:** una sala agrupa a los operarios y al supervisor de un turno; un reporte pertenece a una zona y genera 0..n acciones correctivas.
@@ -213,7 +213,7 @@ Prioridad según MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | :--- | :--- | :--- |
 | RF-01 | El sistema debe permitir iniciar sesión con un PIN numérico de 4 dígitos o con el escaneo de un código QR del fotocheck, y asignar el rol (operario, supervisor, HSE o administrador). | M |
 | RF-02 | El sistema debe mantener un perfil de usuario con nombre, rol, área, zona habitual, turno, preferencias de voz (velocidad y volumen), **modo silencio** (solo pantalla y vibración) y tema visual. | M |
-| RF-03 | El sistema debe iniciar la captura de voz al mantener presionado el botón principal (*push-to-talk*) o el botón físico de volumen, y al decir la palabra de activación opcional "Safe, reporto". | M |
+| RF-03 | El sistema debe iniciar la captura de voz al tocar el botón principal (*push-to-talk*) o el botón físico de volumen, y al decir la palabra de activación opcional "Safe, reporto". | M |
 | RF-04 | El sistema debe transcribir el audio a texto en español y mostrar la transcripción en tiempo real. | M |
 | RF-05 | El sistema debe estructurar la transcripción con un LLM en los campos: tipo de riesgo, zona, ubicación específica, descripción, personas afectadas y equipo involucrado. | M |
 | RF-06 | El sistema debe clasificar la severidad en tres niveles (verde = bajo, ámbar = medio, rojo = alto o emergencia) y mostrarla como semáforo a pantalla completa con color, forma y texto. | M |
@@ -312,7 +312,7 @@ Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (in
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | RF-01 | Inicio de sesión con PIN o QR y rol | FR | Alta (M) | Iniciar turno y unirme a mi sala | HU-01 | Verificado | Con PIN válido, ingresa en ≤ 10 s. Tras 3 PIN fallidos, se ofrece QR. Pantalla P01. |
 | RF-02 | Perfil de usuario persistente | FR | Alta (M) | Personalizar voz y tema | HU-24 | Verificado | Las preferencias (incluido el modo silencio) persisten tras cerrar la app. Pantalla P09. |
-| RF-03 | Captura de voz *push-to-talk* / palabra de activación | FR | Alta (M) | Reportar hablando | HU-02 | Verificado | Al mantener presionado, el borde pulsa y se oye un "bip". Al soltar, se detiene. Pantalla P02→P03. |
+| RF-03 | Captura de voz *push-to-talk* / palabra de activación | FR | Alta (M) | Reportar hablando | HU-02 | Verificado | Al tocar, el borde pulsa y se oye un "bip". Al tocar otra vez (o a los 30 s), se detiene. Pantalla P02→P03. |
 | RF-04 | Transcripción STT en español | FR | Alta (M) | Reportar hablando | HU-02 | Implementado | La transcripción aparece en vivo y el WER ≤ 15 % en la prueba con ruido. |
 | RF-05 | Estructuración del reporte con LLM | FR | Alta (M) | Que el sistema entienda mi reporte | HU-03 | Verificado | JSON válido con tipo, zona y descripción. Si falta la zona, el asistente la pregunta. |
 | RF-06 | Clasificación de severidad en semáforo | FR | Alta (M) | Ver semáforo gigante | HU-04 | Implementado | Color + forma + texto a pantalla completa. Coincidencia ≥ 80 % con el experto HSE en los datos simulados. Pantalla P04. |
@@ -407,7 +407,7 @@ Estado del avance: **Especificado** (HU y criterios escritos), **Diseñado** (in
 | **Retroalimentación** | Cada acción tiene respuesta multimodal en ≤ 300 ms (bip + vibración + cambio visual), aunque la IA tarde más. |
 | **Restricciones** | El operario solo ve 1 acción principal. La emergencia exige mantener presionado 2 s para evitar activaciones accidentales. |
 | **Consistencia** | Los mismos 4 comandos en todas las pantallas: "sí", "corregir", "cancelar", "ayuda". El mismo código de color y forma en las pantallas del operario y del supervisor. |
-| **Affordance** | El botón gigante con forma de micrófono y la etiqueta "MANTÉN PARA HABLAR" invitan a presionar. |
+| **Affordance** | El botón gigante con forma de micrófono y la etiqueta "TOCA PARA HABLAR" invitan a presionar. |
 | **Mapeo** | Verde, ámbar y rojo se corresponden con la severidad de la señalización real. |
 | **Reconocimiento antes que recuerdo** | "¿Qué puedo decir?" muestra ejemplos; no hay que memorizar códigos. |
 | **Golfos de ejecución y evaluación (Norman)** | Ejecución: "hablo como hablaría con mi capataz". Evaluación: el semáforo y el resumen hablado confirman lo que el sistema entendió. |
@@ -538,7 +538,7 @@ Interfaz: 📱 = celular (prioritaria), 💻 = desktop.
 | :--- | :--- | :--- | :--- | :--- |
 | P00 | Consentimiento y bienvenida (primer uso) | Operario | 📱 | Qué hace la app, que es una IA y que el audio no se guarda. Botón "Acepto". |
 | P01 | Inicio de turno (PIN / QR) | Todos | 📱 💻 | Teclado numérico gigante, escaneo QR, selección de zona y turno confirmada por voz. |
-| P02 | Principal: Mantén para hablar | Operario | 📱 | Botón gigante, zona y turno, estado de red, Ayuda y Emergencia. |
+| P02 | Principal: Toca para hablar | Operario | 📱 | Botón gigante, zona y turno, estado de red, Ayuda y Emergencia. |
 | P03 | Escuchando / procesando | Operario | 📱 | Borde pulsante, transcripción en vivo y "Procesando…". |
 | P04 | Semáforo + resumen | Operario | 📱 | Pantalla completa del color con forma y texto, resumen, protocolo (≤ 3 pasos) y botones Enviar / Corregir / Cancelar. |
 | P04b | Aclaración | Operario | 📱 | "¿En qué zona?" con opciones de zona en botones grandes. |
@@ -558,11 +558,11 @@ Interfaz: 📱 = celular (prioritaria), 💻 = desktop.
 ```mermaid
 flowchart TD
     P00[P00 Consentimiento] --> P01[P01 Inicio de turno PIN/QR]
-    P01 -->|rol operario| P02[P02 Mantén para hablar]
+    P01 -->|rol operario| P02[P02 Toca para hablar]
     P01 -->|rol supervisor| S01[S01 Dashboard del turno]
     P01 -->|rol HSE| H01[H01 Indicadores]
 
-    P02 -->|mantener botón / palabra de activación| P03[P03 Escuchando y procesando]
+    P02 -->|tocar botón / palabra de activación| P03[P03 Escuchando y procesando]
     P02 -->|mantener EMERGENCIA 2 s o decir 'emergencia'| P06[P06 Emergencia]
     P02 -->|'ayuda' o botón ?| P08[P08 Ayuda contextual]
     P02 -->|'mis reportes'| P07[P07 Mis reportes]
@@ -603,9 +603,9 @@ flowchart TD
 | Paso | Actor | Acción | Respuesta del sistema (visual / audio / háptica) | Pantalla |
 | :---: | :--- | :--- | :--- | :---: |
 | 1 | Rubén | Abre la app (PWA instalada) | "Hola Rubén, turno día, zona 3." El saludo también se muestra como texto. | P02 |
-| 2 | Rubén | Mantiene presionado el botón con la palma | Bip de apertura y borde amarillo pulsante "Escuchando…" | P03 |
+| 2 | Rubén | Toca el botón con la palma | Bip de apertura y borde amarillo pulsante "Escuchando…" | P03 |
 | 3 | Rubén | "Reporto derrame de aceite cerca del chute, zona 4" | Transcripción en vivo | P03 |
-| 4 | Rubén | Suelta el botón | Bip de cierre y "Procesando…" con animación (≤ 4 s) | P03 |
+| 4 | Rubén | Toca el botón otra vez | Bip de cierre y "Procesando…" con animación (≤ 4 s) | P03 |
 | 5 | Sistema | El LLM devuelve {tipo: derrame, zona: 4, severidad: media, protocolo: P-DER-01} | Pantalla ámbar con **triángulo "!"** y "PRECAUCIÓN". TTS: *"Derrame de aceite en zona 4, cerca del chute. Severidad media. Señaliza el área y avisa a limpieza. ¿Lo envío?"* | P04 |
 | 6 | Rubén | "Corregir, la zona es 3" | Solo cambia la zona (resaltada). TTS: *"Listo, zona 3. ¿Lo envío?"* | P04 |
 | 7 | Rubén | "Sí" | Check animado, doble vibración y TTS: *"Enviado. Gracias, Rubén, es tu quinto reporte esta semana."* Botón "Deshacer (10 s)". | P05 |

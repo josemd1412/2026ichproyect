@@ -30,6 +30,33 @@ describe('WebSpeechInput', () => {
     expect(input.listening).toBe(true);
   });
 
+  it('en Android no abre getUserMedia y reanuda tras cada pausa hasta que se cierra', async () => {
+    const { mediaDevices } = fakeMediaDevices();
+    const input = new WebSpeechInput({ recognitionCtor: Ctor, mediaDevices, android: true });
+    await input.start();
+    expect(mediaDevices.getUserMedia).not.toHaveBeenCalled();
+    const first = FakeRecognition.instances[0]!;
+    expect(first.continuous).toBe(false);
+    first.emit('derrame de aceite', true, 0.8);
+    first.onend?.(); // pausa: el motor de Android se detiene solo
+    expect(input.listening).toBe(true);
+    FakeRecognition.instances[1]!.emit('en zona 3', false);
+    const result = await input.stop();
+    expect(result.texto).toBe('derrame de aceite en zona 3');
+    expect(FakeRecognition.instances).toHaveLength(2);
+    expect(input.listening).toBe(false);
+  });
+
+  it('en Android un error de permiso no entra en bucle de reintentos', async () => {
+    const input = new WebSpeechInput({ recognitionCtor: Ctor, mediaDevices: null, android: true });
+    await input.start();
+    const rec = FakeRecognition.instances[0]!;
+    rec.fail('not-allowed');
+    rec.onend?.();
+    expect(FakeRecognition.instances).toHaveLength(1);
+    expect(input.listening).toBe(false);
+  });
+
   it('entrega parciales y el resultado final con su confianza', async () => {
     const { mediaDevices, track } = fakeMediaDevices();
     const onPartial = vi.fn();

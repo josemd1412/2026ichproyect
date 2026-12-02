@@ -53,6 +53,8 @@ export interface WebSpeechInputOptions {
   recognitionCtor?: RecognitionCtor | null;
   mediaDevices?: Pick<MediaDevices, 'getUserMedia'> | null;
   now?: () => number;
+  /** Motor de Android. Por defecto se deduce del `userAgent`. */
+  android?: boolean;
 }
 
 /**
@@ -63,6 +65,8 @@ export interface WebSpeechInputOptions {
  * - En Chrome el reconocimiento se hace en servidores de Google: sin red falla con `sin_red`.
  * - El motor abre su propio micrófono. Se pide además `getUserMedia` con AEC, supresión de ruido
  *   y AGC; si el navegador acepta una pista en `start(track)`, se le pasa esa pista procesada.
+ * - En Android el micrófono no se comparte: no se llama a `getUserMedia`, porque el motor se
+ *   quedaría sin audio. Además corta tras cada pausa, así que se reanuda hasta que el usuario cierra.
  * - Firefox no implementa `SpeechRecognition`: ahí se usa `WhisperInput`.
  */
 export class WebSpeechInput implements SpeechInput {
@@ -82,6 +86,8 @@ export class WebSpeechInput implements SpeechInput {
   private resolveEnd: (() => void) | null = null;
   private failure: SpeechInputError | null = null;
   private active = false;
+  private stopping = false;
+  private readonly android: boolean;
 
   constructor(options: WebSpeechInputOptions = {}) {
     this.Ctor =
@@ -93,6 +99,8 @@ export class WebSpeechInput implements SpeechInput {
           ? (navigator.mediaDevices ?? null)
           : null;
     this.now = options.now ?? (() => performance.now());
+    this.android =
+      options.android ?? (typeof navigator !== 'undefined' && /android/i.test(navigator.userAgent));
     this.langs = [options.lang ?? 'es-PE', options.fallbackLang ?? 'es-ES'];
   }
 
@@ -113,6 +121,7 @@ export class WebSpeechInput implements SpeechInput {
     this.finals = [];
     this.interim = '';
     this.failure = null;
+    this.stopping = false;
     this.endPromise = new Promise<void>((resolve) => {
       this.resolveEnd = resolve;
     });
@@ -122,7 +131,7 @@ export class WebSpeechInput implements SpeechInput {
 
   private async openAndRecognize(): Promise<void> {
     let track: MediaStreamTrack | undefined;
-    if (this.mediaDevices) {
+    if (this.mediaDevices && !this.android) {
       try {
         this.stream = await this.mediaDevices.getUserMedia({ audio: AUDIO_CONSTRAINTS });
         track = this.stream.getAudioTracks()[0];
@@ -143,13 +152,22 @@ export class WebSpeechInput implements SpeechInput {
   private launch(track?: MediaStreamTrack): void {
     const recognition = new this.Ctor!();
     recognition.lang = this.lang;
-    recognition.continuous = true;
+    // En Android el modo continuo repite resultados: se usa frase a frase y se reanuda.
+    recognition.continuous = !this.android;
     recognition.interimResults = true;
     recognition.maxAlternatives = 1;
     recognition.onresult = (event) => this.handleResult(event);
     recognition.onerror = (event) => this.handleError(event, track);
     recognition.onend = () => {
-      if (this.recognition === recognition) this.finish();
+      if (this.recognition !== recognition) return;
+      if (this.android && this.active && !this.stopping && !this.failure) {
+        // Pausa del hablante: se conserva lo dicho y se sigue escuchando.
+        if (this.interim) this.finals.push({ transcript: this.interim, confidence: 0 });
+        this.interim = '';
+        this.launch();
+        return;
+      }
+      this.finish();
     };
     this.recognition = recognition;
     try {
@@ -241,6 +259,7 @@ export class WebSpeechInput implements SpeechInput {
 
   async stop(): Promise<SpeechResult> {
     const stoppedAt = this.now();
+    this.stopping = true;
     try {
       await this.startPromise;
     } catch (error) {

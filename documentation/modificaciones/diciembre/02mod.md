@@ -23,3 +23,4 @@
 
 ## Prompt – Despliegue
 - Rama `deploy`: quitado el import de SQLite sin usar en `db/client.ts`; añadido `vercel.json` (falta poner la URL de Render).
+- Añadido `frontend/vercel.json` para desplegar en Vercel con *Root Directory* `frontend`.

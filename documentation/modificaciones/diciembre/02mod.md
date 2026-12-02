@@ -11,3 +11,9 @@
 
 ## Prompt – Carpeta de pruebas
 - Nueva `documentation/testing/`: guía con las 19 credenciales verificadas, QR en PNG, hoja imprimible y recorrido de demostración.
+
+## Prompt – Reflexiones personales
+- Borradores de reflexión en los dos `mi-aporte` (ahora con nombres y códigos), pendientes de que cada alumno los ajuste.
+
+## Prompt – Guía de despliegue
+- Nueva `documentation/despliegue.md`: Render (backend), Vercel (frontend) y Supabase. No probada; requiere pasar a PostgreSQL en una rama `deploy`.

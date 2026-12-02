@@ -17,3 +17,6 @@
 
 ## Prompt – Guía de despliegue
 - Nueva `documentation/despliegue.md`: Render (backend), Vercel (frontend) y Supabase. No probada; requiere pasar a PostgreSQL en una rama `deploy`.
+
+## Prompt – Guion de exposición
+- Nuevo `documentation/testing/guion-exposicion.md` para presentar las pantallas principales entre 2 alumnos.

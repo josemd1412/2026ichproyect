@@ -29,3 +29,4 @@ npm-debug.log*
 
 # Worktrees de agentes (orquestación)
 .claude/worktrees/
+documentation/capturas/

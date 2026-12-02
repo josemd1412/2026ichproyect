@@ -25,3 +25,4 @@
 - Rama `deploy`: quitado el import de SQLite sin usar en `db/client.ts`; añadido `vercel.json` (falta poner la URL de Render).
 - Añadido `frontend/vercel.json` para desplegar en Vercel con *Root Directory* `frontend`.
 - `frontend/vercel.json`: `installCommand` desde la raíz (en Vercel faltaba `tsc`).
+- `frontend/vercel.json`: regla propia para `/socket.io/` (devolvía la portada y no llegaban las alertas).

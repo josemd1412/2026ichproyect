@@ -18,5 +18,11 @@
 ## Prompt – Guía de despliegue
 - Nueva `documentation/despliegue.md`: Render (backend), Vercel (frontend) y Supabase. No probada; requiere pasar a PostgreSQL en una rama `deploy`.
 
-## Prompt – Micrófono con un toque
-- El micrófono se abre con un toque y se cierra con otro (antes: mantener presionado), con cierre automático a los 30 s. Código, tests, capturas P02/P03/P05, HU-02, RF-03, casos de uso y guiones actualizados. El botón de EMERGENCIA sigue exigiendo mantener 2 s.
+## Prompt – Guion de exposición
+- Nuevo `documentation/testing/guion-exposicion.md` para presentar las pantallas principales entre 2 alumnos.
+
+## Prompt – Despliegue
+- Rama `deploy`: quitado el import de SQLite sin usar en `db/client.ts`; añadido `vercel.json` (falta poner la URL de Render).
+- Añadido `frontend/vercel.json` para desplegar en Vercel con *Root Directory* `frontend`.
+- `frontend/vercel.json`: `installCommand` desde la raíz (en Vercel faltaba `tsc`).
+- `frontend/vercel.json`: regla propia para `/socket.io/` (devolvía la portada y no llegaban las alertas).

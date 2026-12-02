@@ -29,6 +29,7 @@
     "@fastify/rate-limit": "^11.3.0",
     "@fastify/static": "^11.0.0",
     "@prisma/adapter-better-sqlite3": "^7.10.1",
+    "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
     "@safemine/shared": "0.1.0",
     "fastify": "^5.12.8",

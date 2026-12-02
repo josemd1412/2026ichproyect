@@ -199,3 +199,46 @@
 a.sm-button {
   text-decoration: none;
 }
+
+/* Una sola fila: contexto apilado, red y Perfil (tamaño para guantes, RNF-01). */
+.sm-shell--mobile .sm-shell__header {
+  position: relative;
+  flex-wrap: nowrap;
+  gap: var(--space-3);
+  padding-block: 2px 10px;
+  border-bottom: 0;
+}
+
+.sm-shell--mobile .sm-shell__header::after {
+  content: '';
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 8px;
+  background: var(--hazard-stripes);
+}
+
+.sm-shell--mobile .sm-shell__context {
+  flex-direction: column;
+  gap: 0;
+  margin-right: auto;
+}
+
+.sm-shell--mobile .sm-shell__context dt {
+  min-width: 3.5rem;
+}
+
+.sm-shell__profile {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--touch-min);
+  min-height: var(--touch-min);
+  padding-inline: var(--space-2);
+  border: var(--border-width) solid var(--color-text);
+  border-radius: var(--radius);
+  color: var(--color-text);
+  font-size: 1rem;
+  text-decoration: none;
+  text-transform: uppercase;
+}

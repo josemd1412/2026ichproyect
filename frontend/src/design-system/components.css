@@ -137,3 +137,13 @@
 .sm-status--full .sm-status__label {
   font-size: var(--font-size-status);
 }
+
+/* Relieve de botón industrial: la sombra desaparece al presionar. */
+.sm-button:not(:disabled) {
+  box-shadow: 0 5px 0 var(--color-border);
+}
+
+.sm-button:active:not(:disabled) {
+  transform: translateY(5px);
+  box-shadow: 0 0 0 var(--color-border);
+}

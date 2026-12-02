@@ -24,7 +24,8 @@ interface RouteHandle {
  * para supervisor y HSE; el operario siempre en celular) y renderiza la pantalla activa dentro.
  */
 export function AppShell({ routes }: { routes: readonly RegisteredRoute[] }) {
-  const { role, zone, shift } = useSession();
+  const session = useSession();
+  const { role, zone, shift } = session;
   const width = useViewportWidth();
   const platform = selectPlatform(role, width);
   const matches = useMatches();
@@ -38,7 +39,12 @@ export function AppShell({ routes }: { routes: readonly RegisteredRoute[] }) {
 
   if (platform === 'mobile') {
     return (
-      <MobileShell zone={zone} shift={shift} fullScreen={fullScreen}>
+      <MobileShell
+        zone={zone}
+        shift={shift}
+        fullScreen={fullScreen}
+        signedIn={session.isAuthenticated}
+      >
         {content}
       </MobileShell>
     );

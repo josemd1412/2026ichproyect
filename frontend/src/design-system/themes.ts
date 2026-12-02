@@ -38,6 +38,9 @@ export interface ThemeColors {
   accentText: string;
   /** Anillo de foco visible. */
   focus: string;
+  /** Micrófono abierto: azul, distinto del semáforo y seguro para daltonismo. */
+  escuchando: string;
+  onEscuchando: string;
   controlado: string;
   onControlado: string;
   precaucion: string;
@@ -47,6 +50,8 @@ export interface ThemeColors {
 }
 
 const SEMAFORO = {
+  escuchando: '#5CD0FF',
+  onEscuchando: '#000000',
   controlado: '#2EC4A0',
   onControlado: '#000000',
   precaucion: '#FFB000',
@@ -60,11 +65,11 @@ const SAFETY_YELLOW = '#FFD500';
 export const THEMES: Record<ThemeName, ThemeColors> = {
   /** Por defecto: alto contraste para interior mina y poca luz. */
   oscuro: {
-    bg: '#0A0A0A',
-    surface: '#1A1A1A',
-    text: '#F5F5F5',
-    textMuted: '#C8C8C8',
-    border: '#5A5A5A',
+    bg: '#0C0E11',
+    surface: '#1B2027',
+    text: '#F7F7F2',
+    textMuted: '#CDD2D8',
+    border: '#66707C',
     accent: SAFETY_YELLOW,
     onAccent: '#000000',
     accentText: SAFETY_YELLOW,
@@ -73,7 +78,7 @@ export const THEMES: Record<ThemeName, ThemeColors> = {
   },
   claro: {
     bg: '#FFFFFF',
-    surface: '#F2F2F2',
+    surface: '#EFEDE6',
     text: '#111111',
     textMuted: '#3D3D3D',
     border: '#6B6B6B',
@@ -114,6 +119,7 @@ export const TEXT_BACKGROUND_PAIRS: ReadonlyArray<
   ['textMuted', 'bg'],
   ['textMuted', 'surface'],
   ['accentText', 'bg'],
+  ['onEscuchando', 'escuchando'],
   ['onAccent', 'accent'],
   ['onControlado', 'controlado'],
   ['onPrecaucion', 'precaucion'],

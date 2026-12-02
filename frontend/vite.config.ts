@@ -78,8 +78,8 @@ export default defineConfig(({ mode }) => {
           scope: '/',
           display: 'standalone',
           orientation: 'portrait',
-          background_color: '#0A0A0A',
-          theme_color: '#0A0A0A',
+          background_color: '#0C0E11',
+          theme_color: '#0C0E11',
           categories: ['productivity', 'utilities'],
           icons: [
             { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

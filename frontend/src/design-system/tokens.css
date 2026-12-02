@@ -8,15 +8,17 @@
 
 :root {
   /* Respaldo del tema oscuro (mismos valores que THEMES.oscuro). */
-  --color-bg: #0a0a0a;
-  --color-surface: #1a1a1a;
-  --color-text: #f5f5f5;
-  --color-text-muted: #c8c8c8;
-  --color-border: #5a5a5a;
+  --color-bg: #0c0e11;
+  --color-surface: #1b2027;
+  --color-text: #f7f7f2;
+  --color-text-muted: #cdd2d8;
+  --color-border: #66707c;
   --color-accent: #ffd500;
   --color-on-accent: #000000;
   --color-accent-text: #ffd500;
   --color-focus: #ffd500;
+  --color-escuchando: #5cd0ff;
+  --color-on-escuchando: #000000;
   --color-controlado: #2ec4a0;
   --color-on-controlado: #000000;
   --color-precaucion: #ffb000;
@@ -50,6 +52,8 @@
   --touch-gap: 32px; /* ≥ 8 mm de separación entre objetivos */
 
   --radius: 12px;
+  /* Franja de señalización de obra: decorativa, nunca lleva texto encima. */
+  --hazard-stripes: repeating-linear-gradient(-45deg, #ffd500 0 14px, #000000 14px 28px);
   --border-width: 3px;
   --focus-ring: 4px solid var(--color-focus);
 

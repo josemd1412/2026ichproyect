@@ -421,7 +421,7 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | PQ3 | 👤 | G3 | ⬜ | | |
 | PQ4 | 👤 | PQ2 | ⬜ | | |
 | M3 | 🏁 | PQ2, PQ3, PQ4 | ⬜ | | |
-| G2 | 🏁 | G1, G3, FE9 | ⬜ | | |
+| G2 | 🏁 | G1, G3, FE9 | 🟢 | orquestador | MVP: todas las HU Must implementadas |
 | OP1 | 🤖 | FE9, BE5 | ⬜ | | Could |
 | OP2 | 🤖 | FE5 | ⬜ | | Could |
 | OP3 | 🤖 | FE3 | ⬜ | | Could |

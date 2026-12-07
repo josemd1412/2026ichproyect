@@ -2,7 +2,7 @@
  * EV2 – Sesgo del reconocimiento de voz (RNF-20): brecha de WER entre grupos a partir de
  * `documentation/evaluacion/ev2/asr-muestras.csv`.
  *
- *   npm run eval:wer
+ *   npm run eval:wer-grupos
  *
  * Usa el mismo WER que la telemetría del backend (promedio del WER de cada muestra por grupo).
  */

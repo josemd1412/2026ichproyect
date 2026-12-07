@@ -1,0 +1,292 @@
+{
+  "fecha": "2026-12-07T18:55:46.323Z",
+  "equipo": {
+    "cpu": "Intel(R) Core(TM) Ultra 7 155U",
+    "hilos": 14,
+    "ramGiB": 15.1,
+    "kernel": "7.2.14-arch1-1",
+    "node": "v22.22.0"
+  },
+  "proveedor": "mock",
+  "cargaSistema": { "antes": 1.55, "despues": 0.29 },
+  "limiteMs": 10000,
+  "cumplen": 12,
+  "total": 12,
+  "llegadaMs": {
+    "avion": { "n": 6, "min": 43, "p50": 49, "p90": 4518, "max": 4518 },
+    "sinEvento": { "n": 6, "min": 2560, "p50": 3544, "p90": 7609, "max": 7609 }
+  },
+  "escenarios": [
+    {
+      "numero": 1,
+      "tipo": "avion",
+      "emergencia": false,
+      "cortadoS": 2,
+      "abreSinRedMs": 96,
+      "colaTrasDictar": 1,
+      "marcaPendiente": true,
+      "colaTrasRecargar": 1,
+      "llegoDuranteElCorte": false,
+      "llegadaTrasReconectarMs": 79,
+      "evento": "report:new",
+      "colaFinal": 0,
+      "copiasEnServidor": 1,
+      "cumple": true
+    },
+    {
+      "numero": 2,
+      "tipo": "avion",
+      "emergencia": false,
+      "cortadoS": 5,
+      "abreSinRedMs": 94,
+      "colaTrasDictar": 1,
+      "marcaPendiente": true,
+      "colaTrasRecargar": 1,
+      "llegoDuranteElCorte": false,
+      "llegadaTrasReconectarMs": 49,
+      "evento": "report:new",
+      "colaFinal": 0,
+      "copiasEnServidor": 1,
+      "cumple": true
+    },
+    {
+      "numero": 3,
+      "tipo": "avion",
+      "emergencia": false,
+      "cortadoS": 8,
+      "abreSinRedMs": 95,
+      "colaTrasDictar": 1,
+      "marcaPendiente": true,
+      "colaTrasRecargar": 1,
+      "llegoDuranteElCorte": false,
+      "llegadaTrasReconectarMs": 51,
+      "evento": "report:new",
+      "colaFinal": 0,
+      "copiasEnServidor": 1,
+      "cumple": true
+    },
+    {
+      "numero": 4,
+      "tipo": "avion",
+      "emergencia": false,
+      "cortadoS": 13,
+      "abreSinRedMs": 100,
+      "colaTrasDictar": 1,
+      "marcaPendiente": true,
+      "colaTrasRecargar": 1,
+      "llegoDuranteElCorte": false,
+      "llegadaTrasReconectarMs": 43,
+      "evento": "report:new",
+      "colaFinal": 0,
+      "copiasEnServidor": 1,
+      "cumple": true
+    },
+    {
+      "numero": 5,
+      "tipo": "avion",
+      "emergencia": false,
+      "cortadoS": 21,
+      "abreSinRedMs": 86,
+      "colaTrasDictar": 1,
+      "marcaPendiente": true,
+      "colaTrasRecargar": 1,
+      "llegoDuranteElCorte": false,
+      "llegadaTrasReconectarMs": 48,
+      "evento": "report:new",
+      "colaFinal": 0,
+      "copiasEnServidor": 1,
+      "cumple": true
+    },
+    {
+      "numero": 6,
+      "tipo": "sin-evento",
+      "emergencia": false,
+      "cortadoS": 3,
+      "colaTrasDictar": 1,
+      "marcaPendiente": true,
+      "llegoDuranteElCorte": false,
+      "llegadaTrasReconectarMs": 3544,
+      "evento": "report:new",
+      "colaFinal": 0,
+      "copiasEnServidor": 1,
+      "cumple": true
+    },
+    {
+      "numero": 7,
+      "tipo": "sin-evento",
+      "emergencia": false,
+      "cortadoS": 12,
+      "colaTrasDictar": 1,
+      "marcaPendiente": true,
+      "llegoDuranteElCorte": false,
+      "llegadaTrasReconectarMs": 2560,
+      "evento": "report:new",
+      "colaFinal": 0,
+      "copiasEnServidor": 1,
+      "cumple": true
+    },
+    {
+      "numero": 8,
+      "tipo": "sin-evento",
+      "emergencia": false,
+      "cortadoS": 20,
+      "colaTrasDictar": 1,
+      "marcaPendiente": true,
+      "llegoDuranteElCorte": false,
+      "llegadaTrasReconectarMs": 2569,
+      "evento": "report:new",
+      "colaFinal": 0,
+      "copiasEnServidor": 1,
+      "cumple": true
+    },
+    {
+      "numero": 9,
+      "tipo": "sin-evento",
+      "emergencia": false,
+      "cortadoS": 33,
+      "colaTrasDictar": 1,
+      "marcaPendiente": true,
+      "llegoDuranteElCorte": false,
+      "llegadaTrasReconectarMs": 5576,
+      "evento": "report:new",
+      "colaFinal": 0,
+      "copiasEnServidor": 1,
+      "cumple": true
+    },
+    {
+      "numero": 10,
+      "tipo": "sin-evento",
+      "emergencia": false,
+      "cortadoS": 47,
+      "colaTrasDictar": 1,
+      "marcaPendiente": true,
+      "llegoDuranteElCorte": false,
+      "llegadaTrasReconectarMs": 7609,
+      "evento": "report:new",
+      "colaFinal": 0,
+      "copiasEnServidor": 1,
+      "cumple": true
+    },
+    {
+      "numero": 11,
+      "tipo": "avion",
+      "emergencia": true,
+      "cortadoS": 10,
+      "abreSinRedMs": 88,
+      "colaTrasDictar": 0,
+      "marcaPendiente": false,
+      "llegoDuranteElCorte": false,
+      "llegadaTrasReconectarMs": 4518,
+      "evento": "alert:emergency",
+      "colaFinal": 0,
+      "copiasEnServidor": 1,
+      "cumple": true
+    },
+    {
+      "numero": 12,
+      "tipo": "sin-evento",
+      "emergencia": true,
+      "cortadoS": 10,
+      "colaTrasDictar": 0,
+      "marcaPendiente": false,
+      "llegoDuranteElCorte": false,
+      "llegadaTrasReconectarMs": 4519,
+      "evento": "alert:emergency",
+      "colaFinal": 0,
+      "copiasEnServidor": 1,
+      "cumple": true
+    }
+  ],
+  "persistenciaDeLaEmergencia": [
+    { "accion": "volver", "colaTrasDictar": 0, "llegoAlServidor": false },
+    { "accion": "cerrar", "colaTrasDictar": 0, "llegoAlServidor": false }
+  ],
+  "senalMuyDebil": [
+    {
+      "emergencia": false,
+      "observado": [
+        {
+          "segundo": 10,
+          "ruta": "/operario",
+          "enLinea": true,
+          "pantalla": "P02",
+          "pendiente": false,
+          "cola": 0,
+          "textoVisible": "ZONA Zona 1 TURNO día ● En línea PERFIL Reportar un riesgo 🔇 Micrófono apagado Procesando… hay un cable pelado junto al tablero en la zona 1, sector colgado uno Sigo ordenando tu reporte, un momento… 🎤 PROCESANDO… Toca"
+        },
+        {
+          "segundo": 30,
+          "ruta": "/operario",
+          "enLinea": true,
+          "pantalla": "P02",
+          "pendiente": false,
+          "cola": 0,
+          "textoVisible": "ZONA Zona 1 TURNO día ● En línea PERFIL Reportar un riesgo 🔇 Micrófono apagado Procesando… hay un cable pelado junto al tablero en la zona 1, sector colgado uno Sigo ordenando tu reporte, un momento… 🎤 PROCESANDO… Toca"
+        },
+        {
+          "segundo": 60,
+          "ruta": "/operario",
+          "enLinea": true,
+          "pantalla": "P02",
+          "pendiente": false,
+          "cola": 0,
+          "textoVisible": "ZONA Zona 1 TURNO día ● En línea PERFIL Reportar un riesgo 🔇 Micrófono apagado Procesando… hay un cable pelado junto al tablero en la zona 1, sector colgado uno Sigo ordenando tu reporte, un momento… 🎤 PROCESANDO… Toca"
+        },
+        {
+          "segundo": 120,
+          "ruta": "/operario",
+          "enLinea": true,
+          "pantalla": "P02",
+          "pendiente": false,
+          "cola": 0,
+          "textoVisible": "ZONA Zona 1 TURNO día ● En línea PERFIL Reportar un riesgo 🔇 Micrófono apagado Procesando… hay un cable pelado junto al tablero en la zona 1, sector colgado uno Sigo ordenando tu reporte, un momento… 🎤 PROCESANDO… Toca"
+        }
+      ],
+      "colaAlReabrir": 0,
+      "llegoAlServidorTrasReabrir": false
+    },
+    {
+      "emergencia": true,
+      "observado": [
+        {
+          "segundo": 10,
+          "ruta": "/operario/emergencia",
+          "enLinea": true,
+          "pantalla": "P06",
+          "pendiente": false,
+          "cola": 0,
+          "textoVisible": "✕ PELIGRO AYUDA EN CAMINO Enviando la alerta…"
+        },
+        {
+          "segundo": 30,
+          "ruta": "/operario/emergencia",
+          "enLinea": true,
+          "pantalla": "P06",
+          "pendiente": false,
+          "cola": 0,
+          "textoVisible": "✕ PELIGRO AYUDA EN CAMINO Enviando la alerta…"
+        },
+        {
+          "segundo": 60,
+          "ruta": "/operario/emergencia",
+          "enLinea": true,
+          "pantalla": "P06",
+          "pendiente": false,
+          "cola": 0,
+          "textoVisible": "✕ PELIGRO AYUDA EN CAMINO Enviando la alerta…"
+        },
+        {
+          "segundo": 120,
+          "ruta": "/operario/emergencia",
+          "enLinea": true,
+          "pantalla": "P06",
+          "pendiente": false,
+          "cola": 0,
+          "textoVisible": "✕ PELIGRO AYUDA EN CAMINO Enviando la alerta…"
+        }
+      ],
+      "colaAlReabrir": 0,
+      "llegoAlServidorTrasReabrir": false
+    }
+  ]
+}

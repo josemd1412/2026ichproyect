@@ -1,0 +1,536 @@
+{
+  "fecha": "2026-12-07T19:03:23.431Z",
+  "equipo": {
+    "cpu": "Intel(R) Core(TM) Ultra 7 155U",
+    "hilos": 14,
+    "ramGiB": 15.1,
+    "kernel": "7.2.14-arch1-1",
+    "node": "v22.22.0"
+  },
+  "lighthouse": "lighthouse@12.8.2",
+  "chromium": "Chrome/156.0.8078.79",
+  "cargaSistema": { "antes": 0.72, "despues": 0.6 },
+  "pasadasPorCaso": 3,
+  "resultados": [
+    {
+      "pantalla": "P00",
+      "forma": "celular",
+      "urlFinal": "/bienvenida",
+      "rendimiento": 97,
+      "accesibilidad": 100,
+      "buenasPracticas": 100,
+      "fcpMs": 2110,
+      "lcpMs": 2260,
+      "tbtMs": 2,
+      "cls": 0,
+      "pasadas": [
+        {
+          "version": "12.8.2",
+          "urlFinal": "/bienvenida",
+          "rendimiento": 97,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 2110,
+          "lcpMs": 2260,
+          "tbtMs": 4,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        },
+        {
+          "version": "12.8.2",
+          "urlFinal": "/bienvenida",
+          "rendimiento": 97,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 2110,
+          "lcpMs": 2260,
+          "tbtMs": 2,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        },
+        {
+          "version": "12.8.2",
+          "urlFinal": "/bienvenida",
+          "rendimiento": 97,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 2106,
+          "lcpMs": 2256,
+          "tbtMs": 0,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        }
+      ]
+    },
+    {
+      "pantalla": "P01",
+      "forma": "celular",
+      "urlFinal": "/ingreso",
+      "rendimiento": 97,
+      "accesibilidad": 100,
+      "buenasPracticas": 100,
+      "fcpMs": 2107,
+      "lcpMs": 2257,
+      "tbtMs": 6,
+      "cls": 0,
+      "pasadas": [
+        {
+          "version": "12.8.2",
+          "urlFinal": "/ingreso",
+          "rendimiento": 97,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 2107,
+          "lcpMs": 2257,
+          "tbtMs": 12,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        },
+        {
+          "version": "12.8.2",
+          "urlFinal": "/ingreso",
+          "rendimiento": 97,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 2106,
+          "lcpMs": 2256,
+          "tbtMs": 6,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        },
+        {
+          "version": "12.8.2",
+          "urlFinal": "/ingreso",
+          "rendimiento": 97,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 2107,
+          "lcpMs": 2257,
+          "tbtMs": 0,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        }
+      ]
+    },
+    {
+      "pantalla": "P02",
+      "forma": "celular",
+      "urlFinal": "/operario",
+      "rendimiento": 96,
+      "accesibilidad": 100,
+      "buenasPracticas": 100,
+      "fcpMs": 2108,
+      "lcpMs": 2434,
+      "tbtMs": 7,
+      "cls": 0,
+      "pasadas": [
+        {
+          "version": "12.8.2",
+          "urlFinal": "/operario",
+          "rendimiento": 97,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 2109,
+          "lcpMs": 2259,
+          "tbtMs": 14,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        },
+        {
+          "version": "12.8.2",
+          "urlFinal": "/operario",
+          "rendimiento": 96,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 2107,
+          "lcpMs": 2436,
+          "tbtMs": 4,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        },
+        {
+          "version": "12.8.2",
+          "urlFinal": "/operario",
+          "rendimiento": 96,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 2108,
+          "lcpMs": 2434,
+          "tbtMs": 7,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        }
+      ]
+    },
+    {
+      "pantalla": "S01",
+      "forma": "celular",
+      "urlFinal": "/supervisor",
+      "rendimiento": 95,
+      "accesibilidad": 100,
+      "buenasPracticas": 100,
+      "fcpMs": 2106,
+      "lcpMs": 2592,
+      "tbtMs": 16,
+      "cls": 0,
+      "pasadas": [
+        {
+          "version": "12.8.2",
+          "urlFinal": "/supervisor",
+          "rendimiento": 96,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 2106,
+          "lcpMs": 2451,
+          "tbtMs": 16,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        },
+        {
+          "version": "12.8.2",
+          "urlFinal": "/supervisor",
+          "rendimiento": 95,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 2105,
+          "lcpMs": 2592,
+          "tbtMs": 21,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        },
+        {
+          "version": "12.8.2",
+          "urlFinal": "/supervisor",
+          "rendimiento": 95,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 2109,
+          "lcpMs": 2600,
+          "tbtMs": 6,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        }
+      ]
+    },
+    {
+      "pantalla": "P01",
+      "forma": "desktop",
+      "urlFinal": "/ingreso",
+      "rendimiento": 100,
+      "accesibilidad": 100,
+      "buenasPracticas": 100,
+      "fcpMs": 446,
+      "lcpMs": 486,
+      "tbtMs": 0,
+      "cls": 0,
+      "pasadas": [
+        {
+          "version": "12.8.2",
+          "urlFinal": "/ingreso",
+          "rendimiento": 100,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 448,
+          "lcpMs": 488,
+          "tbtMs": 0,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        },
+        {
+          "version": "12.8.2",
+          "urlFinal": "/ingreso",
+          "rendimiento": 100,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 446,
+          "lcpMs": 486,
+          "tbtMs": 0,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        },
+        {
+          "version": "12.8.2",
+          "urlFinal": "/ingreso",
+          "rendimiento": 100,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 445,
+          "lcpMs": 485,
+          "tbtMs": 0,
+          "cls": 0,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        }
+      ]
+    },
+    {
+      "pantalla": "S01",
+      "forma": "desktop",
+      "urlFinal": "/supervisor",
+      "rendimiento": 97,
+      "accesibilidad": 100,
+      "buenasPracticas": 100,
+      "fcpMs": 473,
+      "lcpMs": 690,
+      "tbtMs": 0,
+      "cls": 0.111,
+      "pasadas": [
+        {
+          "version": "12.8.2",
+          "urlFinal": "/supervisor",
+          "rendimiento": 97,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 472,
+          "lcpMs": 687,
+          "tbtMs": 0,
+          "cls": 0.111,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        },
+        {
+          "version": "12.8.2",
+          "urlFinal": "/supervisor",
+          "rendimiento": 97,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 473,
+          "lcpMs": 690,
+          "tbtMs": 0,
+          "cls": 0.111,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        },
+        {
+          "version": "12.8.2",
+          "urlFinal": "/supervisor",
+          "rendimiento": 97,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 474,
+          "lcpMs": 700,
+          "tbtMs": 0,
+          "cls": 0.111,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        }
+      ]
+    },
+    {
+      "pantalla": "H01",
+      "forma": "desktop",
+      "urlFinal": "/hse",
+      "rendimiento": 81,
+      "accesibilidad": 100,
+      "buenasPracticas": 100,
+      "fcpMs": 478,
+      "lcpMs": 592,
+      "tbtMs": 0,
+      "cls": 0.393,
+      "pasadas": [
+        {
+          "version": "12.8.2",
+          "urlFinal": "/hse",
+          "rendimiento": 82,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 512,
+          "lcpMs": 584,
+          "tbtMs": 0,
+          "cls": 0.393,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        },
+        {
+          "version": "12.8.2",
+          "urlFinal": "/hse",
+          "rendimiento": 81,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 476,
+          "lcpMs": 592,
+          "tbtMs": 0,
+          "cls": 0.393,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        },
+        {
+          "version": "12.8.2",
+          "urlFinal": "/hse",
+          "rendimiento": 81,
+          "accesibilidad": 100,
+          "buenasPracticas": 100,
+          "fcpMs": 478,
+          "lcpMs": 598,
+          "tbtMs": 0,
+          "cls": 0.393,
+          "fallanAccesibilidad": [],
+          "fallanBuenasPracticas": [],
+          "avisos": []
+        }
+      ]
+    }
+  ],
+  "instalable": {
+    "manifiesto": "http://127.0.0.1:41021/manifest.webmanifest",
+    "erroresDeManifiesto": [],
+    "erroresDeInstalacion": [],
+    "serviceWorkerActivo": true
+  },
+  "anchos": [
+    {
+      "pantalla": "P00",
+      "ancho": 360,
+      "anchoDelContenido": 360,
+      "desborda": false
+    },
+    {
+      "pantalla": "P00",
+      "ancho": 430,
+      "anchoDelContenido": 430,
+      "desborda": false
+    },
+    {
+      "pantalla": "P01",
+      "ancho": 360,
+      "anchoDelContenido": 360,
+      "desborda": false
+    },
+    {
+      "pantalla": "P01",
+      "ancho": 430,
+      "anchoDelContenido": 430,
+      "desborda": false
+    },
+    {
+      "pantalla": "P01",
+      "ancho": 1280,
+      "anchoDelContenido": 1280,
+      "desborda": false
+    },
+    {
+      "pantalla": "P02",
+      "ancho": 360,
+      "anchoDelContenido": 360,
+      "desborda": false
+    },
+    {
+      "pantalla": "P02",
+      "ancho": 430,
+      "anchoDelContenido": 430,
+      "desborda": false
+    },
+    {
+      "pantalla": "P07",
+      "ancho": 360,
+      "anchoDelContenido": 360,
+      "desborda": false
+    },
+    {
+      "pantalla": "P07",
+      "ancho": 430,
+      "anchoDelContenido": 430,
+      "desborda": false
+    },
+    {
+      "pantalla": "P08",
+      "ancho": 360,
+      "anchoDelContenido": 360,
+      "desborda": false
+    },
+    {
+      "pantalla": "P08",
+      "ancho": 430,
+      "anchoDelContenido": 430,
+      "desborda": false
+    },
+    {
+      "pantalla": "P09",
+      "ancho": 360,
+      "anchoDelContenido": 360,
+      "desborda": false
+    },
+    {
+      "pantalla": "P09",
+      "ancho": 430,
+      "anchoDelContenido": 430,
+      "desborda": false
+    },
+    {
+      "pantalla": "S01",
+      "ancho": 360,
+      "anchoDelContenido": 360,
+      "desborda": false
+    },
+    {
+      "pantalla": "S01",
+      "ancho": 430,
+      "anchoDelContenido": 430,
+      "desborda": false
+    },
+    {
+      "pantalla": "S01",
+      "ancho": 1280,
+      "anchoDelContenido": 1280,
+      "desborda": false
+    },
+    {
+      "pantalla": "S03",
+      "ancho": 360,
+      "anchoDelContenido": 360,
+      "desborda": false
+    },
+    {
+      "pantalla": "S03",
+      "ancho": 430,
+      "anchoDelContenido": 430,
+      "desborda": false
+    },
+    {
+      "pantalla": "S03",
+      "ancho": 1280,
+      "anchoDelContenido": 1280,
+      "desborda": false
+    },
+    {
+      "pantalla": "H01",
+      "ancho": 1280,
+      "anchoDelContenido": 1280,
+      "desborda": false
+    }
+  ]
+}

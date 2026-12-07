@@ -33,7 +33,7 @@ npm run eval:precision -- --proveedor reglas
 
    Usa `LLM_MODEL`, `OLLAMA_URL` y `LLM_TIMEOUT_MS` del `.env` (15 s si no se define). Genera `ev2/predicciones-<proveedor>.csv` y, con la hoja completa, `ev2/resultados-<proveedor>.md`. Si falta una sola etiqueta, no calcula nada.
 4. Comprobar en la salida cuántas frases respondió el respaldo por reglas: si son muchas, la cifra de `ollama` no representa al modelo.
-5. Para el sesgo del ASR, seguir [`ev2/protocolo-sesgo-asr.md`](ev2/protocolo-sesgo-asr.md) y correr `npm run eval:wer`.
+5. Para el sesgo del ASR, seguir [`ev2/protocolo-sesgo-asr.md`](ev2/protocolo-sesgo-asr.md) y correr `npm run eval:wer-grupos`.
 6. Anotar aquí los resultados y pasar los problemas encontrados a EV5.
 
 ## Limitaciones

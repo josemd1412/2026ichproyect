@@ -61,7 +61,7 @@ Llenar una fila por frase en [`asr-muestras.csv`](asr-muestras.csv):
 ## 6. Cálculo
 
 ```bash
-npm run eval:wer
+npm run eval:wer-grupos
 ```
 
 Promedia el WER de las muestras de cada grupo (la misma fórmula y normalización que la telemetría: sin mayúsculas, tildes ni puntuación) y muestra la brecha (máximo − mínimo) **por región**, **por género** y por la combinación de ambos. Las dos primeras deciden el criterio de RNF-20; la combinada es informativa porque cada casilla tiene pocas personas. Si falta un grupo, no concluye.

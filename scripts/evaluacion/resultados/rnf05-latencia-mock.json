@@ -1,0 +1,37 @@
+{
+  "fecha": "2026-12-07T18:18:52.165Z",
+  "equipo": {
+    "cpu": "Intel(R) Core(TM) Ultra 7 155U",
+    "hilos": 14,
+    "ramGiB": 15.1,
+    "kernel": "7.2.14-arch1-1",
+    "node": "v22.22.0"
+  },
+  "proveedor": "mock",
+  "cargaSistema": { "antes": 0.9, "despues": 0.99 },
+  "calentamientoDescartado": 10,
+  "draftMs": { "n": 200, "min": 5.1, "p50": 7.7, "p90": 10.4, "max": 13.2 },
+  "confirmarHttpMs": {
+    "n": 200,
+    "min": 6.6,
+    "p50": 9.3,
+    "p90": 12.2,
+    "max": 17.4
+  },
+  "alertaSupervisorMs": {
+    "n": 200,
+    "min": 3,
+    "p50": 4.4,
+    "p90": 6.5,
+    "max": 11.6
+  },
+  "alertaEmergenciaMs": {
+    "n": 50,
+    "min": 3.4,
+    "p50": 4,
+    "p90": 6.5,
+    "max": 8.1
+  },
+  "provisionales": 0,
+  "errores": 0
+}

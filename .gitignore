@@ -29,9 +29,12 @@ npm-debug.log*
 
 # Worktrees de agentes (orquestación)
 .claude/worktrees/
-documentation/capturas/
+.claude/
+
+## Documentos 
 abet/
+documentation/capturas/
+documentation/evaluacion/
 documentation/entregables/
 documentation/exposicion/
-.claude/
 documentation/.obsidian/

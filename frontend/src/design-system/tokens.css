@@ -2,21 +2,21 @@
  * Tokens de diseño de SafeMine (informe §2.3, §8.3; RNF-01, RNF-02, RNF-03).
  *
  * Los colores (--color-*) los define el ThemeProvider a partir de themes.ts. Aquí quedan los
- * valores del tema oscuro como respaldo, para que la página se vea bien antes de que cargue JS.
+ * valores del tema claro como respaldo, para que la página se vea bien antes de que cargue JS.
  * Estilos base mobile-first: la interfaz desktop se agrega con media queries desde 1280 px.
  */
 
 :root {
-  /* Respaldo del tema oscuro (mismos valores que THEMES.oscuro). */
-  --color-bg: #0c0e11;
-  --color-surface: #1b2027;
-  --color-text: #f7f7f2;
-  --color-text-muted: #cdd2d8;
-  --color-border: #66707c;
+  /* Respaldo del tema claro (mismos valores que THEMES.claro). */
+  --color-bg: #ffffff;
+  --color-surface: #efede6;
+  --color-text: #111111;
+  --color-text-muted: #3d3d3d;
+  --color-border: #6b6b6b;
   --color-accent: #ffd500;
   --color-on-accent: #000000;
-  --color-accent-text: #ffd500;
-  --color-focus: #ffd500;
+  --color-accent-text: #000000;
+  --color-focus: #000000;
   --color-escuchando: #5cd0ff;
   --color-on-escuchando: #000000;
   --color-controlado: #2ec4a0;

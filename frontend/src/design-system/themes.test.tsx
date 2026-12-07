@@ -42,15 +42,15 @@ describe('ThemeProvider', () => {
     return <Button onClick={() => setTheme('sol')}>Tema actual {theme}</Button>;
   }
 
-  it('aplica el tema oscuro por defecto y permite cambiarlo', () => {
+  it('aplica el tema claro por defecto y permite cambiarlo', () => {
     render(
       <ThemeProvider>
         <ThemeSwitcher />
       </ThemeProvider>,
     );
     const root = document.documentElement;
-    expect(root.dataset.theme).toBe('oscuro');
-    expect(root.style.getPropertyValue('--color-bg')).toBe(THEMES.oscuro.bg);
+    expect(root.dataset.theme).toBe('claro');
+    expect(root.style.getPropertyValue('--color-bg')).toBe(THEMES.claro.bg);
 
     act(() => screen.getByRole('button').click());
     expect(root.dataset.theme).toBe('sol');

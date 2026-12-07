@@ -11,3 +11,13 @@
 - El usuario añadió `documentation/evaluacion/` a `.gitignore`; no se fuerzan archivos nuevos de esa carpeta.
 - **Pausa:** EV5 espera a EV3 (pruebas con usuarios) y a las etiquetas del experto.
 - **Detenido a pedido del usuario**, que va a modificar el frontend y probar el despliegue. Se pararon la corrección de la emergencia (EV1-01 y EV1-02, **sin integrar**) y la clasificación de las 60 frases con Ollama.
+
+## Prompt – Especificaciones y guía de uso
+- Nuevos `testing/especificaciones.md` y `testing/guia-de-uso.md`, verificados contra el código y la app local.
+- `testing/README.md`: corregidos los comandos que aún usaban SQLite.
+- Hallazgo nuevo: la brigada recibe 403 al listar las alertas de una sala (la interfaz de supervisor no carga la lista).
+
+## Prompt – Tema claro por defecto
+- La app arranca en **claro**; el modo oscuro y "sol directo" se eligen en Mi perfil.
+- Cambiados: `DEFAULT_THEME`, respaldo CSS, `index.html`, manifest de la PWA, esquema Prisma, seed y pruebas. Migración `20261207200000_tema_claro_por_defecto` (pasa a claro los perfiles que tenían oscuro). Aplicada en la base local; en el despliegue falta aplicarla.
+- Documentos: informe PC2 (§2.3 y RNF-03), `frontend/README.md` y especificaciones.

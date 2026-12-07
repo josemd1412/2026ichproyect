@@ -64,7 +64,7 @@ export const SEED_DEMO_USERS: readonly SeedDemoUser[] = [
     zona: 'Zona 3',
     turno: 'dia',
     perfil: {
-      tema: 'oscuro',
+      tema: 'claro',
       // Leve hipoacusia en el oído izquierdo: voz algo más lenta y volumen al máximo (§2.3).
       ttsRate: 0.9,
       ttsVolume: 1,
@@ -125,7 +125,7 @@ export const SEED_DEMO_USERS: readonly SeedDemoUser[] = [
     zona: 'Zona 2',
     turno: 'noche',
     perfil: {
-      tema: 'oscuro',
+      tema: 'claro',
       // Trabaja junto al winche: prefiere solo pantalla y vibración.
       modoSilencio: true,
       ttsRate: 1.1,
@@ -142,7 +142,7 @@ export const SEED_DEMO_USERS: readonly SeedDemoUser[] = [
     zona: 'Zona 3',
     turno: 'noche',
     perfil: {
-      tema: 'oscuro',
+      tema: 'claro',
       ttsRate: 0.8,
       ttsVolume: 0.8,
       anonimoPorDefecto: true,
@@ -214,7 +214,7 @@ export const SEED_DEMO_USERS: readonly SeedDemoUser[] = [
     puesto: 'Supervisora de sostenimiento',
     zona: 'Zona 1',
     turno: 'noche',
-    perfil: { tema: 'oscuro', consentimientos: SOLO_VOZ },
+    perfil: { tema: 'claro', consentimientos: SOLO_VOZ },
   },
   {
     codigo: 'SUP005',
@@ -224,7 +224,7 @@ export const SEED_DEMO_USERS: readonly SeedDemoUser[] = [
     puesto: 'Supervisor de izaje y servicios',
     zona: 'Zona 2',
     turno: 'noche',
-    perfil: { tema: 'oscuro', ttsRate: 0.9, consentimientos: SOLO_VOZ },
+    perfil: { tema: 'claro', ttsRate: 0.9, consentimientos: SOLO_VOZ },
   },
   {
     codigo: 'SUP006',
@@ -234,7 +234,7 @@ export const SEED_DEMO_USERS: readonly SeedDemoUser[] = [
     puesto: 'Supervisora de acarreo',
     zona: 'Zona 3',
     turno: 'noche',
-    perfil: { tema: 'oscuro', consentimientos: SOLO_VOZ },
+    perfil: { tema: 'claro', consentimientos: SOLO_VOZ },
   },
   // ── HSE y brigada ─────────────────────────────────────────────────────────
   {
@@ -251,7 +251,7 @@ export const SEED_DEMO_USERS: readonly SeedDemoUser[] = [
     rol: 'brigada',
     pin: '5002',
     puesto: 'Brigadista de rescate',
-    perfil: { tema: 'oscuro', consentimientos: SOLO_VOZ },
+    perfil: { tema: 'claro', consentimientos: SOLO_VOZ },
   },
 ];
 
@@ -279,7 +279,7 @@ const seedUsers: SeedModule = async ({ prisma, log }) => {
       ttsRate: p.ttsRate ?? 1,
       ttsVolume: p.ttsVolume ?? 1,
       modoSilencio: p.modoSilencio ?? false,
-      tema: p.tema ?? 'oscuro',
+      tema: p.tema ?? 'claro',
       adaptarEmocion: p.adaptarEmocion ?? true,
       anonimoPorDefecto: p.anonimoPorDefecto ?? false,
       palabrasPorMinuto: p.palabrasPorMinuto ?? null,

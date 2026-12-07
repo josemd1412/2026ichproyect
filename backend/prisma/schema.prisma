@@ -165,7 +165,7 @@ model Profile {
   turno             Shift?      @relation(fields: [turnoId], references: [id], onDelete: SetNull)
   /// Modo silencio: solo pantalla y vibración (RF-02).
   modoSilencio      Boolean     @default(false)
-  tema              Theme       @default(oscuro)
+  tema              Theme       @default(claro)
   adaptarEmocion    Boolean     @default(true)
   anonimoPorDefecto Boolean     @default(false)
   /// Velocidad de habla medida (RF-16); null hasta tener muestras.

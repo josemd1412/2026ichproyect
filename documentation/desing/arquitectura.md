@@ -557,3 +557,9 @@ flowchart LR
 | RNF-18 Fiabilidad IA | Esquema estricto, catálogo cerrado de tipos y protocolos (RAG ligero con cita, D13), temperatura 0, confianza mínima y *human-in-the-loop* del supervisor (marco de Wharton, situación 2). |
 | RNF-19 Observabilidad | Módulo `telemetry` con eventos por etapa y endpoint de resumen (D14). |
 | RNF-20 Equidad del ASR | Campo `grupoAuditoria` (acento y género declarados solo en sesiones de auditoría) para comparar el WER por grupo. |
+
+
+## 
+7 video usando
+2 de cada uno 8 entrevistas. 
+Si se puede más.

@@ -17,7 +17,7 @@
 export const THEME_NAMES = ['oscuro', 'claro', 'sol'] as const;
 export type ThemeName = (typeof THEME_NAMES)[number];
 
-export const DEFAULT_THEME: ThemeName = 'oscuro';
+export const DEFAULT_THEME: ThemeName = 'claro';
 
 export interface ThemeColors {
   /** Fondo de la página. */
@@ -63,7 +63,7 @@ const SEMAFORO = {
 const SAFETY_YELLOW = '#FFD500';
 
 export const THEMES: Record<ThemeName, ThemeColors> = {
-  /** Por defecto: alto contraste para interior mina y poca luz. */
+  /** Opcional (perfil): alto contraste para interior mina y poca luz. */
   oscuro: {
     bg: '#0C0E11',
     surface: '#1B2027',
@@ -76,6 +76,7 @@ export const THEMES: Record<ThemeName, ThemeColors> = {
     focus: SAFETY_YELLOW,
     ...SEMAFORO,
   },
+  /** Por defecto. */
   claro: {
     bg: '#FFFFFF',
     surface: '#EFEDE6',

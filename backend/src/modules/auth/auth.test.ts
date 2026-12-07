@@ -93,7 +93,7 @@ describe('POST /api/auth/pin (HU-01)', () => {
       zonaNombre: 'Zona 1',
       turnoNombre: 'día',
     });
-    expect(body.profile).toMatchObject({ tema: 'oscuro', modoSilencio: false, ttsRate: 1 });
+    expect(body.profile).toMatchObject({ tema: 'claro', modoSilencio: false, ttsRate: 1 });
 
     const payload = app.jwt.verify<{ sub: string; role: string; exp: number; iat: number }>(
       body.token,
@@ -243,7 +243,7 @@ describe('GET/PATCH /api/me/profile (HU-24, RNF-09)', () => {
     expect(res.json()).toMatchObject({
       user: { rol: 'operario' },
       profile: {
-        tema: 'oscuro',
+        tema: 'claro',
         modoSilencio: false,
         consentimientos: { voz: false, emociones: false, vocabulario: false },
       },

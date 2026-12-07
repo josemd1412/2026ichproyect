@@ -1,5 +1,7 @@
 # Guía de pruebas – SafeMine Hands-Free
 
+> Documentos principales: [guía de uso y pruebas](guia-de-uso.md) y [especificaciones](especificaciones.md). Aquí quedan las credenciales y los QR.
+
 Datos **simulados**. Las 19 credenciales se probaron el 02/12/2026 contra el backend, por PIN y por QR (todas respondieron 200).
 
 ## 1. Levantar el proyecto
@@ -8,8 +10,7 @@ Desde la raíz:
 
 ```bash
 npm install
-npm run db:deploy -w @safemine/backend   # crea las tablas
-npm run seed                             # carga usuarios y datos
+npm run db:setup                         # PostgreSQL local, tablas y datos
 LLM_PROVIDER=mock npm run dev            # http://localhost:5173
 ```
 
@@ -73,7 +74,7 @@ Tras 3 PIN equivocados, el ingreso con PIN se pausa 1 minuto; el QR sigue funcio
 
 | Di | Resultado esperado |
 | :--- | :--- |
-| «el piso está resbaloso en la zona 1 cerca del comedor» | Semáforo verde; se envía solo tras unos segundos |
+| «el piso está resbaloso en la zona 1 cerca del comedor» | Semáforo verde; pide confirmación |
 | «hay un cable pelado junto al tablero en la zona 1» | Ámbar; pide confirmación |
 | «hay olor a gas en la zona 1 cerca de la galería norte» | Rojo; abre la alerta en SUP001 al enviar |
 | «se ve un cable pelado colgando del techo» | Pregunta la zona |
@@ -100,7 +101,7 @@ Requiere la versión compilada:
 
 ```bash
 npm run build
-DATABASE_URL=file:$PWD/backend/dev.db JWT_SECRET=demo LLM_PROVIDER=mock npm start   # http://localhost:3000
+LLM_PROVIDER=mock npm start   # http://localhost:3000
 ```
 
 Antes cierra `npm run dev`. Abre la app, recarga una vez, y en DevTools → Network elige *Offline*.
@@ -123,7 +124,7 @@ El celular debe estar en la misma red y confiar en la CA (`mkcert -CAROOT`). Est
 | Síntoma | Qué hacer |
 | :--- | :--- |
 | No carga o no deja ingresar | Verifica que el backend esté en el puerto 3000 (paso 1) |
-| Error 500 al ingresar con `npm start` | Usa el comando del paso 7 |
+| Error 500 al ingresar | Verifica la base: `npm run db:status` |
 | No aparece «Primero ponte a salvo» | Activa los consentimientos en Perfil |
 | La respuesta tarda | Usa `LLM_PROVIDER=mock`; con Ollama en CPU puede pasar de 20 s |
 | El micrófono no transcribe | Usa Chrome, con internet y permiso de micrófono, en `localhost` o HTTPS |

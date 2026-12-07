@@ -49,7 +49,7 @@ describe('base de datos (B4)', () => {
     });
     expect(op.sala?.slug).toBe('zona-1-dia');
     expect(op.perfil).toMatchObject({
-      tema: 'oscuro',
+      tema: 'claro',
       modoSilencio: false,
       racha: 0,
       insignias: [],

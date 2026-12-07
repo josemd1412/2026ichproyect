@@ -88,7 +88,7 @@ El rol, la zona y el turno vienen de `useSession()` (`src/app/session.tsx`), que
 ## Design system
 
 - **Tokens** (`design-system/tokens.css`): tipografía condensada gruesa, `--font-size-status` (44 px ≥ 32 pt), espaciado `--space-*`, `--touch-min` (76 px ≈ 20 mm) y `--touch-gap` (32 px ≈ 8 mm).
-- **Temas** (`design-system/themes.ts`, fuente única de colores): `oscuro` (por defecto), `claro` y `sol` (sol directo: solo blanco y negro, sin grises). El `ThemeProvider` aplica `data-theme` y las variables `--color-*` en `<html>`. Los ids coinciden con el enum de temas de `@safemine/shared`.
+- **Temas** (`design-system/themes.ts`, fuente única de colores): `claro` (por defecto), `oscuro` y `sol` (sol directo: solo blanco y negro, sin grises). El `ThemeProvider` aplica `data-theme` y las variables `--color-*` en `<html>`. Los ids coinciden con el enum de temas de `@safemine/shared`.
 - **Semáforo** seguro para deuteranopía: `--color-controlado` (verde azulado, texto negro), `--color-precaucion` (ámbar, texto negro), `--color-peligro` (rojo oscuro, texto blanco). `themes.test.tsx` verifica que todos los pares texto/fondo tengan contraste ≥ 7:1.
 - **Componentes:** `Button` (táctil grande; variantes `primary`, `secondary`, `danger`) y `StatusShape` (círculo ✓ CONTROLADO, triángulo ! PRECAUCIÓN, octágono ✕ PELIGRO, con texto y `aria-label`).
 

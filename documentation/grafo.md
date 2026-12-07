@@ -425,10 +425,10 @@ Estados: ⬜ pendiente · 🟡 en curso · 🟢 bandera verde · 🔴 bloqueado.
 | OP1 | 🤖 | FE9, BE5 | ⬜ | | Could |
 | OP2 | 🤖 | FE5 | ⬜ | | Could |
 | OP3 | 🤖 | FE3 | ⬜ | | Could |
-| EV1 | 🤖 | G2 | ⬜ | | |
-| EV2 | 🤝 | G2 | ⬜ | | |
-| EV3 | 👤 | G2 | ⬜ | | |
-| EV4 | 🤝 | G2 | ⬜ | | |
+| EV1 | 🤖 | G2 | 🟢 | agente E1 | `evaluacion/ev1-pruebas-tecnicas.md`. Cumple: latencia con mock, 50 clientes, Lighthouse. **No cumple:** emergencia sin señal se pierde (EV1-01, S 4.4), sin límite de tiempo en el cliente (EV1-02, S 4.3), Ollama en CPU p90 15,5 s. WER y equidad sin medir (requieren voces reales) |
+| EV2 | 🤝 | G2 | 🟡 | agente + equipo | Set de 60 frases, hoja del experto y scripts (`evaluacion/ev2/`). **Falta:** etiquetas del experto y hablantes para el sesgo del ASR |
+| EV3 | 👤 | G2 | ⬜ | equipo | **Bloquea EV5.** Prueba con 5–8 participantes (plan de evaluación §6) |
+| EV4 | 🤝 | G2 | 🟡 | orquestador + equipo | `evaluacion/ev4-accesibilidad.md` (probado en Chrome): EV4-01 acciones de P04 fuera de pantalla (S 4.4) y 4 hallazgos más. **Falta:** prueba con personas |
 | EV5 | 🤖 | EV1, EV2, EV3, EV4 | ⬜ | | |
 | IT1 | 🤖 | EV5 | ⬜ | | Se divide en IT1.n |
 | IT2 | 🤝 | IT1 | ⬜ | | |

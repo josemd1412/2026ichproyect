@@ -1,0 +1,144 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[english,spanish]{babel}
+\usepackage{indentfirst}
+\usepackage{anysize} % Soporte para el comando \marginsize
+\marginsize{2,5cm}{1,8cm}{4cm}{1,7cm}
+\usepackage{amssymb}
+\usepackage{amsfonts}
+\usepackage{amsmath}
+\usepackage{amsthm}
+\usepackage{multicol}
+\usepackage{graphicx}
+\renewcommand{\thepage}{}
+\columnsep=7mm
+
+\linespread{1.4} \sloppy
+
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+
+% Inserta una captura si existe; si no, deja un recuadro (para compilar aunque falte una imagen).
+\newcommand{\captura}[2]{%
+  \IfFileExists{#2}{\includegraphics[width=#1]{#2}}{\framebox[#1]{\scriptsize falta #2}}}
+
+\begin{document}
+\begin{center}
+ {\Large \textbf{SafeMine Hands-Free: reporte de riesgos por voz con inteligencia artificial para operarios de minería y construcción}}
+\end{center}
+\begin{center}
+ % TODO equipo: reemplazar por los nombres reales de los integrantes y sus correos institucionales.
+ Integrante 1 $^{1}$, Integrante 2 $^{1}$, Integrante 3 $^{1}$\vskip12pt
+{\it $^{1}$Escuela Profesional de Ciencia de la Computación, Facultad de Ciencias, Universidad Nacional de Ingenier\'{\i}a, e-mail: \\
+ integrante1@uni.pe, integrante2@uni.pe, integrante3@uni.pe}
+\end{center}
+
+\begin{quotation}
+{\small
+\begin{center}
+\textbf{Resumen}
+\end{center}
+
+Los operarios de minería y construcción trabajan con guantes, casco y ruido, condiciones en las que usar una pantalla táctil para reportar un acto o una condición insegura es lento o imposible; por ello los riesgos se reportan tarde, incompletos o no se reportan. Presentamos SafeMine Hands-Free, una aplicación web progresiva (PWA) diseñada primero para el celular, en la que el operario mantiene presionado un botón gigante, describe el riesgo con su voz y recibe un semáforo de alto contraste con la severidad y el protocolo a seguir. Un modelo de lenguaje (LLM), detrás de una capa de abstracción que admite un modelo local o remoto, estructura y clasifica el reporte; un clasificador por reglas garantiza la respuesta aun sin red. El supervisor recibe las alertas en tiempo real por salas de zona y turno. El diseño siguió el enfoque centrado en el usuario (PACT, los niveles visceral, conductual y reflexivo de Norman y la WCAG 2.2) y una guía de diseño conversacional. El prototipo implementa 15 de 16 pantallas y todas las historias de usuario prioritarias, con 691 pruebas automatizadas; la evaluación formativa obtuvo 0 violaciones de accesibilidad automáticas y un puntaje de 97 en rendimiento y 100 en accesibilidad en Lighthouse móvil.
+
+Palabras Claves: interfaz de voz, interacción humano-computador, seguridad industrial, modelos de lenguaje, accesibilidad, aplicación web progresiva.
+}\\
+{\small
+\hspace*{0.5cm}
+\begin{center}
+\textbf{Abstract}
+\end{center}
+
+\foreignlanguage{english}{Mining and construction workers wear gloves and helmets and work in noisy places, where using a touch screen to report an unsafe act or condition is slow or impossible; as a result, hazards are reported late, incompletely or not at all. We present SafeMine Hands-Free, a mobile-first progressive web app (PWA) in which the worker holds a large button, describes the hazard by voice and receives a high-contrast traffic light with the severity and the protocol to follow. A large language model (LLM), behind an abstraction layer that supports local or remote models, structures and classifies the report, and a rule-based classifier keeps the app responsive even offline. Supervisors receive alerts in real time through zone and shift rooms. The design followed a user-centred approach (PACT, Norman's visceral, behavioural and reflective levels and WCAG 2.2) and a conversational design guide. The prototype implements 15 of 16 screens and all priority user stories, with 691 automated tests; the formative evaluation found 0 automated accessibility violations and scored 97 in performance and 100 in accessibility on mobile Lighthouse.}
+
+Keywords: voice user interface, human-computer interaction, occupational safety, large language models, accessibility, progressive web app.
+}
+\end{quotation}
+
+\begin{multicols}{2}
+\begin{center}
+{\large \bf 1. INTRODUCCI\'ON}
+\end{center}
+
+En las operaciones mineras y de construcción, el reporte temprano de actos y condiciones inseguras es la base de la prevención. Sin embargo, el operario de campo lleva guantes, casco y protección auditiva, trabaja con ruido de maquinaria y con poca luz o con sol directo, y tiene la atención puesta en su tarea. Los formularios en papel o las aplicaciones de inspección pensadas para la oficina exigen escribir y tocar botones pequeños, por lo que el reporte se posterga hasta el final del turno, llega incompleto o no se hace. A ello se suma la percepción de que reportar es un trámite o una delación.
+
+El objetivo del trabajo fue diseñar y construir un prototipo funcional que permita reportar un riesgo \emph{sin quitarse los guantes}, en menos de 30 segundos y con lenguaje natural, que entregue al supervisor la alerta en tiempo real y que refuerce una cultura de seguridad mediante el reconocimiento positivo. Como requisitos del curso, la solución debía incluir interfaz de voz, un LLM con capa de abstracción, una PWA, personalización continua, multiusuario y diseño emocional.
+
+\begin{center}
+{\large \bf 2. CONCEPTOS PREVIOS}
+\end{center}
+
+\textbf{Diseño centrado en el usuario.} Se aplicó el marco PACT (personas, actividades, contextos y tecnologías) para derivar los requerimientos, y la clasificación de Eason para los seis interesados priorizados. La usabilidad se definió según la ISO 9241-11 (efectividad, eficiencia y satisfacción) con criterios medibles, por ejemplo un reporte completo en 30 s o menos.
+
+\textbf{Accesibilidad.} Se priorizaron cuatro condiciones frecuentes en el sector: hipoacusia inducida por ruido, guantes o destreza reducida, baja visión y daltonismo. De ahí salen objetivos táctiles de al menos 20 mm, contraste de 7:1 o más, tres temas (oscuro, claro y sol directo) y un semáforo que nunca depende solo del color: combina color, forma, texto y patrón de vibración.
+
+\textbf{Diseño emocional.} Siguiendo a Norman, se trabajaron los niveles visceral (estética industrial y semáforo), conductual (un solo botón y pocas acciones) y reflexivo (agradecimiento, rachas e insignias, sin mensajes de culpa).
+
+\textbf{Interfaces de voz con IA.} El asistente sigue el flujo moderno de una interfaz de voz: captura, reconocimiento del habla en streaming, comprensión, gestión del diálogo, síntesis de voz e interrupción (\emph{barge-in}). Se adoptó una arquitectura híbrida: los comandos críticos (emergencia, sí, cancelar, corregir) se resuelven con reglas deterministas en el celular y el lenguaje libre lo interpreta el LLM. Los protocolos se recuperan de un catálogo aprobado y se citan (RAG ligero), para evitar respuestas inventadas. Las confirmaciones dependen del riesgo y de la confianza del modelo.
+
+\begin{center}
+{\large \bf 3. AN\'ALISIS}
+\end{center}
+
+\textbf{Requerimientos y diseño.} Se especificaron 28 requerimientos funcionales, 20 no funcionales y 26 historias de usuario con criterios de aceptación, enlazados en una matriz de trazabilidad. Se compararon tres alternativas de diseño (semáforo con botón de mantener para hablar, asistente siempre escuchando y tarjetas de riesgo) con criterios ponderados y la técnica de los Seis Sombreros; ganó la primera, con las tarjetas como respaldo accesible.
+
+\textbf{Arquitectura.} Es un monolito modular en TypeScript: un backend con Fastify, Socket.IO (salas por zona y turno) y Prisma sobre SQLite, que sirve también la PWA en React. El LLM se cambia por configuración entre un modelo local (Ollama con Qwen 2.5 de 3B) y uno remoto; el clasificador por reglas actúa cuando el modelo falla o tarda. La telemetría de la conversación se guarda de forma anónima para medir fallos por etapa, en cumplimiento de la Ley N.° 29733.
+
+\textbf{Construcción.} El trabajo se organizó como un grafo acíclico de 62 tareas, ejecutado por olas en paralelo; cada tarea pasaba a verde solo si compilaba, superaba sus pruebas y cumplía los criterios de aceptación de sus historias.
+
+\begin{center}
+\captura{0.31\linewidth}{img/P02.png}\hfill
+\captura{0.31\linewidth}{img/P04-ambar.png}\hfill
+\captura{0.31\linewidth}{img/S02.png}\\[2pt]
+{\small Figura 1. Botón de tocar para hablar (P02), semáforo de precaución con el protocolo citado (P04) y alerta roja que recibe el supervisor (S02).}
+\end{center}
+
+\begin{center}
+{\large \bf 4. OBSERVACIONES}
+\end{center}
+
+\textbf{Resultados.} El prototipo implementa 15 de las 16 pantallas del inventario (las del operario, las del supervisor en celular y en escritorio, y los indicadores de seguridad) y las 23 historias de usuario de prioridad alta y media; 20 de ellas tienen todos sus criterios cubiertos por pruebas. Hay 691 pruebas automatizadas. De los 48 requerimientos, 33 están verificados con pruebas, 9 implementados y 6 pendientes de medición en campo.
+
+\textbf{Evaluación formativa.} Se combinó una revisión asistida por IA con el juicio del equipo y se priorizaron los hallazgos con una fórmula de severidad. El análisis automático con \emph{axe-core} encontró 0 violaciones en 17 vistas. Lighthouse móvil dio 100 en accesibilidad y 100 en buenas prácticas; tras comprimir y dividir el código, el rendimiento pasó de 72 a 97 y el primer contenido visible, de 4,4 s a 2,1 s. Se corrigieron los 7 hallazgos más importantes de los 12 encontrados.
+
+\textbf{Limitaciones.} Con el modelo local en una laptop sin GPU, clasificar un reporte toma unos 7 a 15 s, por encima de la meta de 4 s; se mitiga con una respuesta hablada inmediata (\emph{backchannel}) y con el respaldo por reglas, y la meta se alcanza con un modelo remoto o con GPU. Aún no se realizaron pruebas con operarios reales, ni mediciones del reconocimiento de voz con ruido o por acento; quedan para la evaluación sumativa.
+
+\begin{center}
+{\large \bf 5. CONCLUSIONES}
+\end{center}
+
+La voz, combinada con un semáforo multimodal (color, forma, texto y vibración), permite reportar un riesgo sin escribir ni quitarse los guantes, y atiende a la vez a usuarios con hipoacusia, baja visión o daltonismo.
+
+La arquitectura híbrida resultó necesaria: un LLM local en hardware modesto no responde en tiempo real, pero las reglas deterministas aseguran que una emergencia nunca dependa del modelo y que la aplicación funcione sin señal.
+
+El catálogo de protocolos citado y la validación con un esquema estricto acotan las alucinaciones, y el supervisor conserva la decisión final sobre la severidad, como corresponde a un dominio de riesgo para la vida.
+
+El proceso centrado en el usuario, con requerimientos trazables, construcción por tareas verificables y evaluación formativa temprana, permitió alcanzar un prototipo accesible y de buen rendimiento; el siguiente paso es validarlo con operarios en condiciones reales de ruido.
+
+\begin{center}
+{\large \bf Agradecimientos}
+\end{center}
+Los autores agradecen al docente del curso CC451 Interacción Humano Computador, Ciro Núñez Iturri, y a las autoridades de la Facultad de Ciencias de la Universidad Nacional de Ingenier\'{\i}a por su apoyo.
+
+\end{multicols}
+
+\begin{center}
+ -----------------------------------------------------------------------------
+\end{center}
+\begin{multicols}{2}
+\begin{list}{}{\setlength{\topsep}{0mm}\setlength{\itemsep}{0mm}%
+\setlength{\parsep}{0mm}\setlength{\leftmargin}{4mm}}
+\small
+\item[1.] H. Sharp, Y. Rogers y J. Preece, \textit{Interaction Design: Beyond Human-Computer Interaction}, 5.ª ed., Wiley, 2019.
+\item[2.] D. Benyon, \textit{Designing Interactive Systems: A Comprehensive Guide to HCI, UX and Interaction Design}, 3.ª ed., Pearson, 2014.
+\item[3.] D. A. Norman, \textit{Emotional Design: Why We Love (or Hate) Everyday Things}, Basic Books, 2004.
+\item[4.] J. Nielsen, \textit{Usability Engineering}, Morgan Kaufmann, 1993.
+\item[5.] ISO 9241-11:2018, \textit{Ergonomics of human-system interaction -- Part 11: Usability: Definitions and concepts}.
+\item[6.] W3C, \textit{Web Content Accessibility Guidelines (WCAG) 2.2}, 2023.
+\item[7.] P. Lewis et al., \textit{Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks}, NeurIPS, 2020.
+\item[8.] S. G. Hart y L. E. Staveland, \textit{Development of NASA-TLX (Task Load Index)}, Advances in Psychology \textbf{52} (1988), 139-183.
+\item[9.] Congreso de la República del Perú, \textit{Ley N.° 29733, Ley de Protección de Datos Personales}, 2011.
+\item[10.] Congreso de la República del Perú, \textit{Ley N.° 29783, Ley de Seguridad y Salud en el Trabajo}, 2011.
+\end{list}
+\end{multicols}
+\end{document}

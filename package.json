@@ -29,7 +29,9 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "seed": "npm run seed -w @safemine/backend",
     "simulate": "npm run simulate -w @safemine/backend --",
-    "capturas": "node scripts/capturas/capturar.mjs"
+    "capturas": "node scripts/capturas/capturar.mjs",
+    "eval:precision": "tsx scripts/evaluacion/ev2-precision.ts",
+    "eval:wer": "tsx scripts/evaluacion/ev2-wer.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

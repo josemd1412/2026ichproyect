@@ -21,3 +21,11 @@
 - La app arranca en **claro**; el modo oscuro y "sol directo" se eligen en Mi perfil.
 - Cambiados: `DEFAULT_THEME`, respaldo CSS, `index.html`, manifest de la PWA, esquema Prisma, seed y pruebas. Migración `20261207200000_tema_claro_por_defecto` (pasa a claro los perfiles que tenían oscuro). Aplicada en la base local; en el despliegue falta aplicarla.
 - Documentos: informe PC2 (§2.3 y RNF-03), `frontend/README.md` y especificaciones.
+
+## Prompt – Cabecera del celular
+- En la interfaz celular, **Perfil y "En línea" van a la izquierda; Zona y Turno, a la derecha** (`layouts/MobileShell.tsx`, `layouts.css`). Además, "Zona 1" y "En línea" ya no se parten en dos líneas.
+
+## Prompt – Íconos del micrófono y menú lateral
+- Botón e indicador de micrófono usan `mic.svg` (en reposo) y `mic-fill.svg` (grabando), con `design-system/Icon.tsx` (toman el color del tema).
+- El botón "Perfil" de la cabecera del celular pasa a ser el ícono `list.svg`, que abre un menú lateral desde la izquierda con **Inicio**, **Mis reportes** (solo operario) y **Mi perfil** (`layouts/MobileMenu.tsx`).
+- "Mi perfil" tiene ahora un botón **Volver**. Prueba nueva `MobileMenu.test.tsx`.

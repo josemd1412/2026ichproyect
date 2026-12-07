@@ -1,3 +1,4 @@
+import { Icon, ICONS } from '../../../design-system/Icon';
 import '../operario.css';
 
 export interface MicIndicatorProps {
@@ -28,7 +29,7 @@ export function MicIndicator({
       data-mic={active ? 'on' : 'off'}
     >
       <span className="sm-mic__icon" aria-hidden="true">
-        {active ? '🎙' : '🔇'}
+        <Icon src={active ? ICONS.micFill : ICONS.mic} />
       </span>
       {active ? <span className="sm-mic__dot" aria-hidden="true" /> : null}
       <span className="sm-mic__label">{active ? label : 'Micrófono apagado'}</span>

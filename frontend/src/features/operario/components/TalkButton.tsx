@@ -1,4 +1,5 @@
 import type { PushToTalkBindings, PushToTalkState } from '../../../core/voice';
+import { Icon, ICONS } from '../../../design-system/Icon';
 import { PROCESSING_LABEL, STOP_LABEL, TALK_LABEL } from '../reportCopy';
 import '../report.css';
 
@@ -52,7 +53,7 @@ export function TalkButton({ state, bind, size = 'hero', busy = false, onPress }
       }}
     >
       <span className="sm-talk__icon" aria-hidden="true">
-        {state === 'escuchando' ? '🎙' : '🎤'}
+        <Icon src={state === 'escuchando' ? ICONS.micFill : ICONS.mic} />
       </span>
       <span className="sm-talk__label">{label}</span>
     </button>

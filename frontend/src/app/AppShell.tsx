@@ -44,6 +44,7 @@ export function AppShell({ routes }: { routes: readonly RegisteredRoute[] }) {
         shift={shift}
         fullScreen={fullScreen}
         signedIn={session.isAuthenticated}
+        showReports={role === 'operario'}
       >
         {content}
       </MobileShell>

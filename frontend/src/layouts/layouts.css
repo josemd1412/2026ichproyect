@@ -220,14 +220,14 @@ a.sm-button {
 .sm-shell--mobile .sm-shell__context {
   flex-direction: column;
   gap: 0;
-  margin-right: auto;
+  margin-left: auto;
 }
 
 .sm-shell--mobile .sm-shell__context dt {
   min-width: 3.5rem;
 }
 
-.sm-shell__profile {
+.sm-shell__menu {
   display: inline-flex;
   flex-shrink: 0;
   align-items: center;
@@ -242,4 +242,77 @@ a.sm-button {
   font-size: 0.875rem;
   text-decoration: none;
   text-transform: uppercase;
+}
+
+/* "En línea" y "Zona 1" no se parten cuando la barra de desplazamiento estrecha la cabecera. */
+.sm-shell--mobile .sm-shell__header .sm-network,
+.sm-shell--mobile .sm-shell__context dd {
+  white-space: nowrap;
+}
+
+.sm-shell__menu {
+  background: transparent;
+  font-size: 1.75rem;
+  cursor: pointer;
+}
+
+/* Menú lateral: entra de izquierda a derecha. */
+.sm-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+}
+
+.sm-menu__backdrop {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  background: rgb(0 0 0 / 50%);
+}
+
+.sm-menu__panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: min(80%, 20rem);
+  padding: max(var(--space-4), env(safe-area-inset-top)) var(--space-4)
+    max(var(--space-4), env(safe-area-inset-bottom));
+  background: var(--color-surface);
+  border-right: var(--border-width) solid var(--color-accent);
+  animation: sm-menu-in 0.2s ease-out;
+}
+
+@keyframes sm-menu-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+
+.sm-menu__nav {
+  display: flex;
+  flex-direction: column;
+  gap: var(--touch-gap);
+}
+
+.sm-menu__item,
+.sm-menu__close {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch-min);
+  padding-inline: var(--space-4);
+  border: var(--border-width) solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-family: var(--font-family-display);
+  font-size: var(--font-size-label);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.sm-menu__close {
+  justify-content: center;
 }

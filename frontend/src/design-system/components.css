@@ -147,3 +147,17 @@
   transform: translateY(5px);
   box-shadow: 0 0 0 var(--color-border);
 }
+
+/* Ícono SVG pintado con el color del texto. */
+.sm-icon {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  background-color: currentColor;
+  mask-position: center;
+  mask-repeat: no-repeat;
+  mask-size: contain;
+  -webkit-mask-position: center;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-size: contain;
+}

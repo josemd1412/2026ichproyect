@@ -129,6 +129,9 @@ export function ProfileScreen() {
   return (
     <section className="sm-page sm-profile" aria-labelledby="titulo-perfil">
       <h1 id="titulo-perfil">Mi perfil</h1>
+      <Button variant="secondary" onClick={() => navigate('/')}>
+        Volver
+      </Button>
       {user ? <p className="sm-page__lead">{user.nombre}</p> : null}
 
       <p className="sm-notice sm-notice--quiet" role="status" aria-live="polite">

@@ -1,5 +1,5 @@
 /**
- * Bandera verde de BE9 (personalización continua) con `app.inject`, SQLite temporal (migración +
+ * Bandera verde de BE9 (personalización continua) con `app.inject`, base PostgreSQL temporal (migración +
  * seed) y `MockProvider`. Cubre HU-11 (criterios 1, 2 y 4), HU-12 (criterios 1 y 4), RF-16, RF-17,
  * RNF-09 y CU-12 (incluido el flujo alterno 1a).
  */
@@ -7,8 +7,6 @@ import type { DraftResponse, EndpointResponse, TriageResult } from '@safemine/sh
 
 type VocabListResponse = EndpointResponse<'listMyVocab'>;
 import type { FastifyInstance } from 'fastify';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +15,6 @@ import { runSeed } from '../../../../prisma/seed/index';
 import { buildApp } from '../../../app';
 import { loadConfig } from '../../../config/env';
 import { createPrismaClient, type PrismaClient } from '../../../db/client';
-import { BACKEND_DIR } from '../../../db/database-url';
 import { hashPin } from '../../../db/pin';
 import { discoverModules } from '../../../plugins/modules';
 import { MockProvider, type LlmProvider } from '../../llm-gateway';
@@ -30,8 +27,8 @@ import {
   peakUsageHour,
   personalizationRoutes,
 } from './index';
+import { createTestDatabase, type TestDatabase } from '../../../../test/database';
 
-const PRISMA_BIN = resolve(BACKEND_DIR, 'node_modules', '.bin', 'prisma');
 const MODULES_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 /** 10:00 en Lima (UTC−5). */
 const NOW = new Date('2026-11-26T15:00:00.000Z');
@@ -96,7 +93,7 @@ describe('extracción de pares y emociones (unidad)', () => {
 });
 
 describe('Personalización continua (BE9)', () => {
-  let dir: string;
+  let database: TestDatabase;
   let prisma: PrismaClient;
   let app: FastifyInstance;
   let mock = new MockProvider();
@@ -120,13 +117,8 @@ describe('Personalización continua (BE9)', () => {
   }
 
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), 'safemine-personalization-'));
-    const url = `file:${join(dir, 'test.db')}`;
-    execFileSync(PRISMA_BIN, ['migrate', 'deploy'], {
-      cwd: BACKEND_DIR,
-      env: { ...process.env, DATABASE_URL: url },
-      stdio: 'pipe',
-    });
+    database = await createTestDatabase();
+    const url = database.url;
     prisma = createPrismaClient(url);
     await runSeed(prisma, () => {});
 
@@ -172,7 +164,7 @@ describe('Personalización continua (BE9)', () => {
       JWT_SECRET: 'secreto-de-prueba',
       DATABASE_URL: url,
     });
-    const noDir = join(dir, 'no-existe');
+    const noDir = join(tmpdir(), 'safemine-no-existe');
     app = await buildApp({
       config,
       modulesDir: noDir,
@@ -195,7 +187,7 @@ describe('Personalización continua (BE9)', () => {
   afterAll(async () => {
     await app?.close();
     await prisma?.$disconnect();
-    if (dir) rmSync(dir, { recursive: true, force: true });
+    await database?.drop();
   });
 
   async function newDraft(

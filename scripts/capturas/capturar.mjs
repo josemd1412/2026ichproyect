@@ -3,23 +3,23 @@
 /**
  * Capturas de pantalla reproducibles para la PC3 (nodo PQ1 del grafo).
  *
- * 1. Crea una base SQLite temporal, aplica las migraciones y carga el seed completo (SEED_DEMO=1).
+ * 1. Levanta un PostgreSQL desechable (`scripts/pg/cluster.mjs`), aplica las migraciones y carga el seed completo (SEED_DEMO=1).
  * 2. Compila (salvo `--sin-build`) y levanta el servidor con LLM_PROVIDER=mock en un puerto libre.
  * 3. Abre Chromium del sistema (/usr/bin/chromium, sin descargar navegadores) con puppeteer-core.
  * 4. Inicia sesión por API y deja la sesión en `localStorage` (`safemine.session`).
  * 5. Simula la voz con un `SpeechRecognition` falso (ver `voz-simulada.js` y el README).
  * 6. Guarda los PNG en documentation/entregables/capturas/.
- * 7. Detiene el servidor por su PID y borra la base temporal.
+ * 7. Detiene el servidor por su PID y apaga y borra el PostgreSQL desechable.
  *
  * Uso: `npm run capturas` (o `npm run capturas -- --sin-build --solo P02,P03`).
  */
 import { spawn, spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, openSync, readFileSync, rmSync } from 'node:fs';
-import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import puppeteer from 'puppeteer-core';
+import { freePort, startTemporaryCluster } from '../pg/cluster.mjs';
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
 const RAIZ = resolve(AQUI, '..', '..');
@@ -43,19 +43,6 @@ const pendientes = [];
 
 function log(mensaje) {
   console.log(`[capturas] ${mensaje}`);
-}
-
-function puertoLibre() {
-  return new Promise((ok, falla) => {
-    const srv = createServer();
-    srv.unref();
-    srv.on('error', falla);
-    srv.listen(0, '127.0.0.1', () => {
-      const dir = srv.address();
-      const puerto = typeof dir === 'object' && dir ? dir.port : 0;
-      srv.close(() => ok(puerto));
-    });
-  });
 }
 
 function ejecutar(cmd, cmdArgs, opciones) {
@@ -217,12 +204,12 @@ async function clicTexto(page, texto) {
 async function main() {
   mkdirSync(SALIDA, { recursive: true });
   const tmp = mkdtempSync(join(tmpdir(), 'safemine-capturas-'));
-  const puerto = await puertoLibre();
+  const puerto = await freePort();
   const base = `http://127.0.0.1:${puerto}`;
+  /** @type {NodeJS.ProcessEnv} */
   const env = {
     ...process.env,
     NODE_ENV: 'development',
-    DATABASE_URL: `file:${join(tmp, 'capturas.db')}`,
     LLM_PROVIDER: 'mock',
     JWT_SECRET: 'capturas-pq1-solo-local',
     HOST: '127.0.0.1',
@@ -233,19 +220,24 @@ async function main() {
   let servidor = null;
   /** @type {import('puppeteer-core').Browser | null} */
   let browser = null;
+  /** @type {Awaited<ReturnType<typeof startTemporaryCluster>> | null} */
+  let postgres = null;
 
   try {
     if (!sinBuild) {
       log('Compilando (npm run build)…');
       ejecutar('npm', ['run', 'build'], { cwd: RAIZ, env });
     }
-    log(`Base temporal: ${tmp}`);
+    postgres = await startTemporaryCluster();
+    // Siempre la base desechable: nunca la DATABASE_URL del entorno ni la del `.env`.
+    env['DATABASE_URL'] = postgres.url;
+    log(`Base temporal: PostgreSQL en el puerto ${postgres.port}`);
     ejecutar('npx', ['prisma', 'migrate', 'deploy'], { cwd: BACKEND, env });
     ejecutar('npx', ['tsx', 'prisma/seed/index.ts'], { cwd: BACKEND, env });
 
     log(`Levantando el servidor en ${base} (LLM_PROVIDER=mock)…`);
     const salidaLog = openSync(join(tmp, 'servidor.log'), 'w');
-    // cwd = carpeta temporal: así el servidor no carga un `.env` del usuario.
+    // Las variables de `env` tienen prioridad sobre las de cualquier `.env` que cargue el servidor.
     servidor = spawn(process.execPath, [join(BACKEND, 'dist', 'server.js')], {
       cwd: tmp,
       env,
@@ -456,6 +448,7 @@ async function main() {
       await Promise.race([cerrado, espera(5000)]);
       if (servidor.exitCode === null) process.kill(servidor.pid, 'SIGKILL');
     }
+    postgres?.stop();
     rmSync(tmp, { recursive: true, force: true });
     log('Base temporal borrada.');
   }

@@ -1,5 +1,5 @@
 /**
- * Bandera verde de BE10 (reconocimiento) con `app.inject`, un SQLite temporal (migración + seed) y
+ * Bandera verde de BE10 (reconocimiento) con `app.inject`, una base PostgreSQL temporal (migración + seed) y
  * clientes `socket.io-client` reales para `recognition:new`.
  *
  * Cubre HU-13 (c. 1–4) y HU-18 (c. 1–2): racha semanal, mensajes variados sin repetir, insignias
@@ -17,8 +17,6 @@ import {
   type TriageResult,
 } from '@safemine/shared';
 import type { FastifyInstance } from 'fastify';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -45,11 +43,11 @@ import {
   variantOf,
 } from './messages';
 import recognitionRoutes from './routes';
+import { createTestDatabase, type TestDatabase } from '../../../test/database';
 
 type Client = Socket<ServerToClientEvents, ClientToServerEvents>;
 type Payload<E extends keyof ServerToClientEvents> = Parameters<ServerToClientEvents[E]>[0];
 
-const PRISMA_BIN = resolve(BACKEND_DIR, 'node_modules', '.bin', 'prisma');
 const MODULES_DIR = resolve(BACKEND_DIR, 'src', 'modules');
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Palabras que nunca deben aparecer en un mensaje de reconocimiento (HU-13 c. 4, RNF-10). */
@@ -76,10 +74,10 @@ function llmResult(partial: Partial<TriageResult> = {}): TriageResult {
 const config = loadConfig({
   NODE_ENV: 'test',
   JWT_SECRET: 'secreto-de-prueba',
-  DATABASE_URL: 'file:./no-se-usa.db',
+  DATABASE_URL: 'postgresql://safemine@127.0.0.1:1/no_se_usa',
 });
 
-let dir: string;
+let database: TestDatabase;
 let app: FastifyInstance;
 let prisma: PrismaClient;
 let url: string;
@@ -214,13 +212,8 @@ async function insertReport(autorId: string, data: Partial<Prisma.ReportUnchecke
 }
 
 beforeAll(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'safemine-be10-'));
-  const dbUrl = `file:${join(dir, 'test.db')}`;
-  execFileSync(PRISMA_BIN, ['migrate', 'deploy'], {
-    cwd: BACKEND_DIR,
-    env: { ...process.env, DATABASE_URL: dbUrl },
-    stdio: 'pipe',
-  });
+  database = await createTestDatabase();
+  const dbUrl = database.url;
   process.env['DATABASE_URL'] = dbUrl;
   prisma = getPrisma();
   await runSeed(prisma, () => {});
@@ -240,7 +233,7 @@ beforeAll(async () => {
     })
   ).id;
 
-  const noDir = join(dir, 'sin-modulos');
+  const noDir = join(tmpdir(), 'safemine-sin-modulos');
   app = await buildApp({
     config,
     modulesDir: noDir,
@@ -268,7 +261,7 @@ afterEach(async () => {
 afterAll(async () => {
   await app?.close();
   await disconnectPrisma();
-  if (dir) rmSync(dir, { recursive: true, force: true });
+  await database?.drop();
 });
 
 it('el registro automático encuentra recognition y lo carga antes que reports', async () => {

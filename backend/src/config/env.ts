@@ -38,7 +38,7 @@ const envSchema = z
     DATABASE_URL: z.string({
       error: (issue) =>
         issue.input === undefined
-          ? 'falta la variable obligatoria (por ejemplo file:./dev.db)'
+          ? 'falta la variable obligatoria (por ejemplo postgresql://safemine@127.0.0.1:5433/safemine)'
           : 'debe ser texto',
     }),
   })

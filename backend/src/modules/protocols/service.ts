@@ -8,7 +8,7 @@ import { genericProtocol, pickBestProtocol } from './catalog';
 
 type ProtocolRow = Awaited<ReturnType<PrismaClient['protocol']['findFirstOrThrow']>>;
 
-/** Fila de Prisma → entidad de la API (valida `tipo` y `pasosInmediatos`, que en SQLite son texto/Json). */
+/** Fila de Prisma → entidad de la API (valida `tipo` y `pasosInmediatos`, que se guardan como texto/Json). */
 export function toProtocol(row: ProtocolRow): Protocol {
   return Protocol.parse({
     id: row.id,

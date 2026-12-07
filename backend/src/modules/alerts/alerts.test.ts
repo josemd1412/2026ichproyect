@@ -1,5 +1,5 @@
 /**
- * Bandera verde de BE8 (alertas, gestión del supervisor y emergencia) con `app.inject`, un SQLite
+ * Bandera verde de BE8 (alertas, gestión del supervisor y emergencia) con `app.inject`, una base
  * temporal (migración + seed), clientes `socket.io-client` reales y un reloj manual para el
  * escalamiento de 30 s.
  *
@@ -20,8 +20,6 @@ import {
   type TriageResult,
 } from '@safemine/shared';
 import type { FastifyInstance } from 'fastify';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
@@ -41,11 +39,11 @@ import reportRoutes from '../reports/routes';
 import type { AlertClock } from './escalation';
 import { CANCEL_NOTE, FALSE_ALARM_NOTE, UNDO_NOTE, type AlertsService } from './index';
 import alertRoutes from './routes';
+import { createTestDatabase, type TestDatabase } from '../../../test/database';
 
 type Client = Socket<ServerToClientEvents, ClientToServerEvents>;
 type Payload<E extends keyof ServerToClientEvents> = Parameters<ServerToClientEvents[E]>[0];
 
-const PRISMA_BIN = resolve(BACKEND_DIR, 'node_modules', '.bin', 'prisma');
 const MODULES_DIR = resolve(BACKEND_DIR, 'src', 'modules');
 
 /** Reloj manual del escalamiento: los timers solo vencen con `advance`. */
@@ -91,10 +89,10 @@ function llmResult(partial: Partial<TriageResult>): TriageResult {
 const config = loadConfig({
   NODE_ENV: 'test',
   JWT_SECRET: 'secreto-de-prueba',
-  DATABASE_URL: 'file:./no-se-usa.db',
+  DATABASE_URL: 'postgresql://safemine@127.0.0.1:1/no_se_usa',
 });
 
-let dir: string;
+let database: TestDatabase;
 let app: FastifyInstance;
 let prisma: PrismaClient;
 let url: string;
@@ -228,13 +226,8 @@ async function events(reportId: string) {
 }
 
 beforeAll(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'safemine-be8-'));
-  const dbUrl = `file:${join(dir, 'test.db')}`;
-  execFileSync(PRISMA_BIN, ['migrate', 'deploy'], {
-    cwd: BACKEND_DIR,
-    env: { ...process.env, DATABASE_URL: dbUrl },
-    stdio: 'pipe',
-  });
+  database = await createTestDatabase();
+  const dbUrl = database.url;
   process.env['DATABASE_URL'] = dbUrl;
   prisma = getPrisma();
   await runSeed(prisma, () => {});
@@ -281,7 +274,7 @@ beforeAll(async () => {
     })
   ).id;
 
-  const noDir = join(dir, 'sin-modulos');
+  const noDir = join(tmpdir(), 'safemine-sin-modulos');
   app = await buildApp({
     config,
     modulesDir: noDir,
@@ -320,7 +313,7 @@ afterEach(async () => {
 afterAll(async () => {
   await app?.close();
   await disconnectPrisma();
-  if (dir) rmSync(dir, { recursive: true, force: true });
+  await database?.drop();
 });
 
 it('el registro automático encuentra el módulo alerts', async () => {

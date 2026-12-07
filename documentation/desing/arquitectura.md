@@ -13,12 +13,12 @@
 | D2  | **TypeScript en frontend y backend**                                                                         | Python en backend                          | Un solo lenguaje y tipos compartidos (`shared/`) para el contrato de la API y los eventos de WebSocket.                                                                                                                                    |
 | D3  | **Frontend: React + Vite + `vite-plugin-pwa`**                                                               | Flutter / React Native                     | El requisito del curso es una PWA, y la Web Speech API, la vibración y el *service worker* están disponibles en el navegador.                                                                                                              |
 | D4  | **Backend: Node.js + Fastify + Socket.IO** (detalle en §1.1)                                                 | Supabase / Firebase; Express, NestJS, Hono | Control total y funciona offline en LAN (por ejemplo, el campamento minero). Socket.IO resuelve las salas (`zona-turno`) y la reconexión. Fastify trae soporte nativo de TypeScript y validación con Zod.                                  |
-| D5  | **BD: SQLite (dev / demo) con Prisma** y migración a PostgreSQL sin cambiar el código                        | MongoDB                                    | Datos relacionales (reportes, eventos, usuarios, salas). Con SQLite basta un archivo, sin instalar nada para la demo.                                                                                                                      |
+| D5  | **BD: PostgreSQL con Prisma** en desarrollo, pruebas y producción                                            | SQLite; MongoDB                            | Datos relacionales (reportes, eventos, usuarios, salas). El despliegue usa un PostgreSQL gestionado (Supabase) y en local se usa el mismo motor, sin Docker (`npm run db:setup`), para que no haya diferencias entre entornos. Se empezó con SQLite y se cambió al preparar el despliegue. |
 | D6  | **Capa de abstracción del LLM** (`LlmProvider`) con adaptadores: Anthropic (Claude), Ollama (local) y *Mock* | Llamar al SDK directo                      | RF-23 / RNF-14: cambiar de proveedor por `.env`. El *mock* permite hacer la demo y los tests sin API key.                                                                                                                                  |
 | D7  | **Voz en el cliente**: Web Speech API (STT y TTS) + **Whisper como alternativa en el servidor** (`/api/stt`) | Solo Whisper                               | Web Speech tiene latencia baja y no tiene costo. No está disponible en todos los navegadores (por ejemplo, Firefox) y en Chrome usa un servicio en línea, así que Whisper (whisper.cpp / faster-whisper) cubre esos casos y el modo local. |
 | D8  | **Salida del LLM en JSON validado con Zod** + **clasificador por reglas** como *fallback*                    | Texto libre                                | RNF-18: evitar alucinaciones. Los protocolos salen solo del catálogo de la base de datos.                                                                                                                                                  |
 | D9  | **Offline-first en el operario**: *service worker* + IndexedDB (cola de reportes)                            | Solo en línea                              | RNF-06: interior mina sin señal.                                                                                                                                                                                                           |
-| D10 | **Sin Docker**: se ejecuta directamente con Node.js (`npm run dev` / `npm start`)                            | Docker / docker-compose                    | Proyecto académico: menos configuración y menos requisitos para instalar y evaluar. SQLite no necesita servidor y Ollama y Whisper son opcionales y se instalan aparte.                                                                    |
+| D10 | **Sin Docker**: se ejecuta directamente con Node.js (`npm run dev` / `npm start`)                            | Docker / docker-compose                    | Proyecto académico: menos configuración y menos requisitos para instalar y evaluar. Solo se requiere PostgreSQL instalado (los scripts `db:*` manejan un clúster propio del proyecto); Ollama y Whisper son opcionales y se instalan aparte.                                                                    |
 | D11 | **Una PWA con 2 interfaces, *mobile-first***: celular (prioritaria) y desktop, elegidas por rol y ancho de pantalla | Dos apps separadas (frontend-mobile y frontend-desktop) | Mismo código, despliegue, voz, API y tipos. El celular es el uso principal (operario y supervisor en campo), y el desktop se usa para gestión y análisis (supervisor en la caseta y HSE). Detalle en §4.2. |
 | D12 | **Capa de control híbrida**: comandos críticos y cortos por reglas deterministas (`CommandParser`), lenguaje libre al LLM | Todo por LLM | Lecciones 10 y 11: una emergencia no puede depender de un LLM (latencia, costo, no determinismo). Detalle en §5.1 y en la [guía de voz](guia-de-voz.md) §2. |
 | D13 | **RAG ligero para protocolos**: recuperación del catálogo por `tipo` + palabras clave, y cita del identificador; sin base de datos vectorial | Base vectorial con *embeddings* / protocolos generados por el LLM | Lección 11: respuestas fundamentadas y sin alucinaciones. El catálogo es pequeño; se pueden agregar *embeddings* después sin cambiar la interfaz. |
@@ -32,7 +32,7 @@
 | Plugins | `@fastify/jwt`, `@fastify/static`, `@fastify/rate-limit`, `@fastify/cors` | JWT y roles (RNF-07), servir la PWA desde el mismo proceso (D1), proteger el login y CORS en desarrollo. |
 | Tiempo real | `socket.io` | Salas por zona y turno, presencia (*awareness*) y reconexión automática. |
 | Validación | `zod` | Esquemas compartidos con el frontend (`shared/`) y validación de la salida del LLM (RNF-18). |
-| Base de datos | `prisma` | ORM tipado y migraciones. SQLite en la demo y PostgreSQL después sin cambiar el código (D5). |
+| Base de datos | `prisma` | ORM tipado y migraciones sobre PostgreSQL con `@prisma/adapter-pg` (D5). |
 | LLM | `@anthropic-ai/sdk`, `ollama` | Adaptadores detrás de la interfaz `LlmProvider` (D6). |
 | Ejecución en desarrollo | `tsx` | Ejecuta TypeScript sin paso de compilación. |
 | Pruebas | `vitest` | Rápido y compatible con TypeScript y Vite (también se usa en el frontend). |
@@ -85,7 +85,7 @@ flowchart TB
         sw["<b>Service Worker</b><br/>[Workbox]<br/>Caché de la app, background sync"]
         idb[("<b>IndexedDB</b><br/>[Navegador]<br/>Cola de reportes offline,<br/>perfil en caché")]
         api["<b>Backend monolito</b><br/>[Node.js + Fastify + Socket.IO]<br/>API REST, WebSocket de salas,<br/>sirve los estáticos de la PWA"]
-        db[("<b>Base de datos</b><br/>[SQLite → PostgreSQL, Prisma]<br/>Usuarios, salas, reportes,<br/>eventos, perfiles, protocolos")]
+        db[("<b>Base de datos</b><br/>[PostgreSQL, Prisma]<br/>Usuarios, salas, reportes,<br/>eventos, perfiles, protocolos")]
         whisper["<b>Whisper (opcional)</b><br/>[whisper.cpp / faster-whisper]<br/>STT local alternativo"]
     end
 
@@ -106,7 +106,7 @@ flowchart TB
 | PWA Frontend | UI no convencional (semáforo, *push-to-talk*), STT/TTS en el navegador, vibración, ayuda contextual, dashboard | React 19, Vite, TypeScript, Zustand (estado), Socket.IO client, `vite-plugin-pwa` |
 | Service Worker + IndexedDB | Funcionamiento offline, cola de reportes y sincronización | Workbox, `idb` |
 | Backend monolito | Autenticación, reportes, triage con LLM, salas en tiempo real, personalización, reconocimiento e indicadores | Node 22 LTS, Fastify, Socket.IO, Zod, Prisma |
-| Base de datos | Persistencia y auditoría | SQLite (demo) / PostgreSQL (producción) |
+| Base de datos | Persistencia y auditoría | PostgreSQL (clúster local en desarrollo; gestionado en producción) |
 | Whisper (opcional) | STT local cuando no hay Web Speech o se necesita privacidad o funcionamiento offline en LAN | whisper.cpp server o faster-whisper |
 | Proveedor LLM | Estructurar, clasificar y adaptar el tono | Claude API, Ollama (Llama / Qwen / Gemma / Mistral) o *Mock* |
 
@@ -524,10 +524,10 @@ safemine-handsfree/
 flowchart LR
     subgraph laptop["Laptop / servidor de campamento"]
         node["Node.js<br/>backend + PWA estática<br/>:443 (HTTPS)"]
-        sqlite[("safemine.db")]
+        pg[("PostgreSQL<br/>:5433 (local)")]
         ollama["Ollama (opcional)<br/>:11434"]
         wh["Whisper (opcional)<br/>:9000"]
-        node --- sqlite
+        node --- pg
         node -.-> ollama
         node -.-> wh
     end
@@ -536,7 +536,7 @@ flowchart LR
     node -.->|internet opcional| claude["Claude API"]
 ```
 
-- **Desarrollo:** `npm install && npm run seed && npm run dev` (Vite en :5173 con *proxy* al backend en :3000).
+- **Desarrollo:** `npm install && cp .env.example .env && npm run db:setup && npm run dev` (Vite en :5173 con *proxy* al backend en :3000). Las pruebas (`npm test`) levantan su propio PostgreSQL desechable.
 - **Demo / producción:** `npm run build && npm start` → un solo proceso sirve todo. HTTPS es obligatorio para el micrófono en dispositivos móviles (certificado local con `mkcert` o un túnel como `cloudflared`).
 - **Modo 100 % local (sin internet):** `LLM_PROVIDER=ollama` + Whisper. Es útil en campamentos mineros sin conexión.
 - **Modo demo sin credenciales:** `LLM_PROVIDER=mock`.

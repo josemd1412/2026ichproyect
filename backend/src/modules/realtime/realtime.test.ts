@@ -1,6 +1,6 @@
 /**
  * Bandera verde de BE2: salas en tiempo real con clientes `socket.io-client` reales sobre `buildApp()`
- * (puerto efímero) y un SQLite temporal (migración + seed), como `auth/auth.test.ts`.
+ * (puerto efímero) y una base PostgreSQL temporal (migración + seed), como `auth/auth.test.ts`.
  *
  * Cubre RF-13, HU-01 criterio 4 ("estoy en zona 4") y HU-15 criterio 4 (*awareness*).
  */
@@ -13,32 +13,28 @@ import {
   type ServerToClientEvents,
 } from '@safemine/shared';
 import type { FastifyInstance } from 'fastify';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { io as connectClient, type Socket } from 'socket.io-client';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { runSeed } from '../../../prisma/seed/index';
 import { buildApp } from '../../app';
 import { loadConfig } from '../../config/env';
 import { disconnectPrisma, getPrisma } from '../../db/client';
-import { BACKEND_DIR } from '../../db/database-url';
 import { emitToBrigade, emitToRoom, emitToUser, ROOM_JOIN_ERRORS } from './index';
 import realtimeModule from './routes';
+import { createTestDatabase, type TestDatabase } from '../../../test/database';
 
 type Client = Socket<ServerToClientEvents, ClientToServerEvents>;
-
-const PRISMA_BIN = resolve(BACKEND_DIR, 'node_modules', '.bin', 'prisma');
 
 const config = loadConfig({
   NODE_ENV: 'test',
   JWT_SECRET: 'secreto-de-prueba',
-  DATABASE_URL: 'file:./no-se-usa.db',
+  DATABASE_URL: 'postgresql://safemine@127.0.0.1:1/no_se_usa',
 });
 
-let dir: string;
+let database: TestDatabase;
 let app: FastifyInstance;
 let url: string;
 const clients: Client[] = [];
@@ -138,13 +134,8 @@ const presenceIn = (room: string, users: string[]) => (p: RoomPresencePayload) =
   p.room === room && JSON.stringify(names(p)) === JSON.stringify([...users].sort());
 
 beforeAll(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'safemine-be2-'));
-  const dbUrl = `file:${join(dir, 'test.db')}`;
-  execFileSync(PRISMA_BIN, ['migrate', 'deploy'], {
-    cwd: BACKEND_DIR,
-    env: { ...process.env, DATABASE_URL: dbUrl },
-    stdio: 'pipe',
-  });
+  database = await createTestDatabase();
+  const dbUrl = database.url;
   process.env['DATABASE_URL'] = dbUrl;
   const prisma = getPrisma();
   await runSeed(prisma, () => {});
@@ -169,7 +160,7 @@ beforeAll(async () => {
     })
   ).id;
 
-  const noDir = join(dir, 'sin-modulos');
+  const noDir = join(tmpdir(), 'safemine-sin-modulos');
   app = await buildApp({
     config,
     modulesDir: noDir,
@@ -188,7 +179,7 @@ afterEach(async () => {
 afterAll(async () => {
   await app?.close();
   await disconnectPrisma();
-  if (dir) rmSync(dir, { recursive: true, force: true });
+  await database?.drop();
 });
 
 describe('room:join (RF-13)', () => {

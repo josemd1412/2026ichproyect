@@ -1,13 +1,11 @@
 /**
  * Acceso a la base de datos: *singleton* de PrismaClient y chequeo para `/health`.
  *
- * Prisma 7 exige un *driver adapter*: para SQLite se usa `@prisma/adapter-better-sqlite3`.
- * Para pasar a PostgreSQL (D5) solo cambia `createPrismaClient` (adaptador `@prisma/adapter-pg`) y
- * el `provider` del esquema; el resto del código usa el mismo cliente.
+ * Prisma 7 exige un *driver adapter*: la base es PostgreSQL (D5) con `@prisma/adapter-pg`.
  */
+import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient } from './generated/client';
 import { resolveDatabaseUrl } from './database-url';
-import { PrismaPg } from '@prisma/adapter-pg';
 
 export { PrismaClient };
 export * from './generated/enums';
@@ -45,5 +43,3 @@ export async function checkDb(client: PrismaClient = getPrisma()): Promise<DbSta
     return 'error';
   }
 }
-
-

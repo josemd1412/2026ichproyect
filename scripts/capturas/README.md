@@ -8,14 +8,14 @@ npm run capturas -- --sin-build                    # reutiliza la compilación a
 npm run capturas -- --sin-build --solo P02,P04b    # solo algunas capturas
 ```
 
-Requisitos: Chromium del sistema en `/usr/bin/chromium` (o `CHROMIUM_PATH`). No se descarga ningún navegador: se usa `puppeteer-core`.
+Requisitos: PostgreSQL instalado (`initdb` y `pg_ctl`) y Chromium del sistema en `/usr/bin/chromium` (o `CHROMIUM_PATH`). No se descarga ningún navegador: se usa `puppeteer-core`.
 
 ## Qué hace `capturar.mjs`
 
-1. Crea una base SQLite en una carpeta temporal, aplica las migraciones (`prisma migrate deploy`) y corre el seed completo con `SEED_DEMO=1`.
-2. Compila (`npm run build`, salvo `--sin-build`) y levanta `backend/dist/server.js` con `LLM_PROVIDER=mock` en un puerto libre de `127.0.0.1`. El servidor corre con la carpeta temporal como directorio de trabajo, así que no lee el `.env` del usuario.
+1. Levanta un PostgreSQL desechable en una carpeta temporal y un puerto libre (`scripts/pg/cluster.mjs`), aplica las migraciones (`prisma migrate deploy`) y corre el seed completo con `SEED_DEMO=1`. No usa la base local de desarrollo ni la `DATABASE_URL` del `.env`.
+2. Compila (`npm run build`, salvo `--sin-build`) y levanta `backend/dist/server.js` con `LLM_PROVIDER=mock` en un puerto libre de `127.0.0.1`. Las variables que fija el script tienen prioridad sobre las del `.env` del usuario.
 3. Inicia sesión por API (`POST /api/auth/pin`) con OP001, OP002, SUP001 y HSE001 y escribe la sesión en `localStorage` con la clave del _store_ (`safemine.session`, formato de `zustand/persist`). Cada captura usa un contexto de navegador aislado.
-4. Al terminar (también si falla) cierra el navegador, detiene el servidor **por su PID** (`SIGTERM`, y `SIGKILL` si no cierra en 5 s) y borra la carpeta temporal. Nunca usa `pkill`.
+4. Al terminar (también si falla) cierra el navegador, detiene el servidor **por su PID** (`SIGTERM`, y `SIGKILL` si no cierra en 5 s) y apaga y borra el PostgreSQL desechable y la carpeta temporal. Nunca usa `pkill`.
 5. Si una pantalla no llega a su estado, no se inventa: queda listada como **pendiente de captura manual** y el comando termina con código 1.
 
 Tamaños: celular 360 × 780 con `deviceScaleFactor: 2` (PNG de 720 × 1560); desktop 1440 × 900. Tema oscuro por defecto y `prefers-reduced-motion: reduce` para que no queden animaciones a medias.

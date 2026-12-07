@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { ConfigError, loadConfig } from './env';
 
-const base = { JWT_SECRET: 'secreto', DATABASE_URL: 'file:./dev.db' };
+const base = { JWT_SECRET: 'secreto', DATABASE_URL: 'postgresql://safemine@127.0.0.1:1/no_se_usa' };
 
 describe('loadConfig', () => {
   it('aplica los valores por defecto', () => {

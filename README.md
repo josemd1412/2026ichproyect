@@ -11,13 +11,13 @@ Una sola PWA con dos interfaces, _**mobile-first**_:
 
 ## Stack
 
-| Capa         | Tecnología                                                                                      |
-| :----------- | :---------------------------------------------------------------------------------------------- |
-| Frontend     | React + Vite + `vite-plugin-pwa`, React Router, Zustand, `idb` (cola offline), Socket.IO client |
-| Backend      | Node.js 22 + Fastify (`fastify-type-provider-zod`, `@fastify/*`), Socket.IO, Prisma + SQLite    |
-| LLM          | Capa `LlmProvider`: Anthropic (Claude), Ollama (local) o _mock_ (`LLM_PROVIDER`)                |
-| Compartido   | `@safemine/shared`: tipos y esquemas Zod del contrato de la API y de los eventos WebSocket      |
-| Herramientas | TypeScript estricto, Vitest, ESLint (_flat config_) + Prettier, npm workspaces                  |
+| Capa         | Tecnología                                                                                       |
+| :----------- | :----------------------------------------------------------------------------------------------- |
+| Frontend     | React + Vite + `vite-plugin-pwa`, React Router, Zustand, `idb` (cola offline), Socket.IO client  |
+| Backend      | Node.js 22 + Fastify (`fastify-type-provider-zod`, `@fastify/*`), Socket.IO, Prisma + PostgreSQL |
+| LLM          | Capa `LlmProvider`: Anthropic (Claude), Ollama (local) o _mock_ (`LLM_PROVIDER`)                 |
+| Compartido   | `@safemine/shared`: tipos y esquemas Zod del contrato de la API y de los eventos WebSocket       |
+| Herramientas | TypeScript estricto, Vitest, ESLint (_flat config_) + Prettier, npm workspaces                   |
 
 ## Estructura
 
@@ -40,6 +40,7 @@ Una sola PWA con dos interfaces, _**mobile-first**_:
 ## Requisitos
 
 - Node.js 22 o superior y npm 10.
+- PostgreSQL 14 o superior instalado (basta con sus programas `initdb`, `pg_ctl` y `psql`; no hace falta Docker ni activar el servicio del sistema). En Arch: `sudo pacman -S postgresql`; en Debian/Ubuntu: `sudo apt install postgresql`.
 - Opcional: [Ollama](https://ollama.com) para el modo 100 % local, o una API key de Anthropic.
 
 ## Instalación y uso
@@ -47,13 +48,20 @@ Una sola PWA con dos interfaces, _**mobile-first**_:
 ```bash
 npm install            # instala los tres workspaces
 cp .env.example .env   # ajusta las variables (por defecto LLM_PROVIDER=mock)
-npm run db:deploy -w @safemine/backend  # crea las tablas
-npm run seed           # datos simulados
+npm run db:setup       # crea la base PostgreSQL local, aplica las migraciones y carga datos simulados
 npm run dev            # backend (tsx watch, :3000) y frontend (Vite, :5173) en paralelo
 ```
 
+La base local es un clúster propio del proyecto en `${XDG_DATA_HOME:-~/.local/share}/safemine-pg`, en el puerto 5433 (cámbialo con `SAFEMINE_PG_PORT` y ajusta `DATABASE_URL`). Solo escucha en `127.0.0.1` y sin contraseña: es para desarrollo. Después de reiniciar la máquina basta con `npm run db:up`.
+
+Si ya tenías un `.env`, cambia su `DATABASE_URL` por la de `.env.example`.
+
+`npm test` no usa esa base ni la del `.env`: levanta un PostgreSQL desechable y lo borra al terminar. Para usar un servidor propio, define `TEST_DATABASE_URL` (con un usuario que pueda crear bases).
+
 | Script              | Qué hace                                                                                        |
 | :------------------ | :---------------------------------------------------------------------------------------------- |
+| `npm run db:setup`  | Base local: la enciende, aplica las migraciones y carga datos simulados.                        |
+| `npm run db:up`     | Enciende la base local (`db:down` la apaga y `db:status` muestra su estado).                    |
 | `npm run dev`       | Levanta backend y frontend en paralelo (`concurrently`).                                        |
 | `npm run build`     | Compila `shared` (verificación de tipos), `backend` (`tsup`) y `frontend` (`vite build`).       |
 | `npm start`         | Ejecuta el backend compilado (`backend/dist/server.js`).                                        |

@@ -1,12 +1,9 @@
 // Esquema completo de SafeMine Hands-Free (nodo B4). Fuente: documentation/desing/arquitectura.md §7.
 //
 // Reglas de diseño:
-// - SQLite ahora, PostgreSQL después sin cambiar código (D5): solo se usan tipos y características
-//   que ambos proveedores soportan (enums, Json, índices compuestos, cuid). Para migrar basta con
-//   cambiar `provider` y el *driver adapter*, y regenerar las migraciones.
-// - Listas y objetos (insignias, emociones, pasos del protocolo, etc.) usan `Json`, que Prisma
-//   soporta en SQLite desde la 6.2 (se guarda como TEXT) y en PostgreSQL como JSONB.
-// - SQLite no valida los valores de un enum en la base; los valida Prisma Client.
+// - PostgreSQL en local, pruebas y producción (D5).
+// - Listas y objetos (insignias, emociones, pasos del protocolo, etc.) usan `Json` (JSONB).
+// - Los enums son tipos de PostgreSQL: la base también valida sus valores.
 // - Los reportes NO se borran (RNF-08): se anulan con estado ANULADO. Por eso toda relación hacia
 //   Report usa `onDelete: Restrict`.
 // - Identificadores en inglés; los campos de dominio que define §7 van en español.

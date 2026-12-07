@@ -1,38 +1,29 @@
 /**
  * Bandera verde del simulador (BE12; HU-22 criterio 2): sobre la app real (todos los módulos,
- * `LLM_PROVIDER=mock`) escuchando en un puerto local y un SQLite temporal con el seed completo,
+ * `LLM_PROVIDER=mock`) escuchando en un puerto local y una base PostgreSQL temporal con el seed completo,
  * `runSimulation` inicia sesión como operarios, envía reportes por la API y el supervisor los recibe
  * por Socket.IO y da el acuse.
  */
 import type { FastifyInstance } from 'fastify';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
 import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runSeed } from '../prisma/seed/index';
 import { credentialsFor, knownRooms, runSimulation, SimulatorError } from '../scripts/simulator';
 import { buildApp } from '../src/app';
 import { loadConfig } from '../src/config/env';
 import { disconnectPrisma, getPrisma } from '../src/db/client';
-import { BACKEND_DIR } from '../src/db/database-url';
+import { createTestDatabase, type TestDatabase } from './database';
 
-const PRISMA_BIN = resolve(BACKEND_DIR, 'node_modules', '.bin', 'prisma');
-
-let dir: string;
+let database: TestDatabase;
 let app: FastifyInstance;
 let url: string;
 const prevDemo = process.env['SEED_DEMO'];
 
 beforeAll(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'safemine-sim-'));
-  const dbUrl = `file:${join(dir, 'test.db')}`;
-  execFileSync(PRISMA_BIN, ['migrate', 'deploy'], {
-    cwd: BACKEND_DIR,
-    env: { ...process.env, DATABASE_URL: dbUrl },
-    stdio: 'pipe',
-  });
+  database = await createTestDatabase();
+  const dbUrl = database.url;
   process.env['DATABASE_URL'] = dbUrl;
   process.env['SEED_DEMO'] = '1';
   await runSeed(getPrisma(), () => {});
@@ -44,7 +35,7 @@ beforeAll(async () => {
       DATABASE_URL: dbUrl,
       LLM_PROVIDER: 'mock',
     }),
-    staticDir: join(dir, 'sin-frontend'),
+    staticDir: join(tmpdir(), 'safemine-sin-frontend'),
   });
   await app.listen({ port: 0, host: '127.0.0.1' });
   url = `http://127.0.0.1:${(app.server.address() as AddressInfo).port}`;
@@ -55,7 +46,7 @@ afterAll(async () => {
   await disconnectPrisma();
   if (prevDemo === undefined) delete process.env['SEED_DEMO'];
   else process.env['SEED_DEMO'] = prevDemo;
-  if (dir) rmSync(dir, { recursive: true, force: true });
+  await database?.drop();
 });
 
 describe('simulador (BE12)', () => {

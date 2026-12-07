@@ -1,15 +1,21 @@
-# Base de datos (Prisma 7 + SQLite)
+# Base de datos (Prisma 7 + PostgreSQL)
 
 Esquema completo del modelo de datos de `documentation/desing/arquitectura.md` §7 (nodo B4). B4 es el único dueño de `schema.prisma`; cualquier cambio lo serializa el orquestador (grafo §4.3).
 
 ## Cómo está configurado Prisma 7
 
-| Pieza                   | Dónde                                             | Nota                                                                                                                                                                         |
-| :---------------------- | :------------------------------------------------ | :--------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Configuración de la CLI | `backend/prisma.config.ts`                        | En Prisma 7 la URL ya no va en el esquema. Declara esquema, migraciones, comando de seed y `DATABASE_URL`.                                                                   |
-| Generador               | `generator client { provider = "prisma-client" }` | Genera TypeScript ESM en `backend/src/db/generated/` (ignorado por git; se regenera en `postinstall`, `build` y `typecheck`).                                                |
-| Driver adapter          | `@prisma/adapter-better-sqlite3`                  | Prisma 7 lo exige. El cliente se crea en `backend/src/db/client.ts`.                                                                                                         |
-| `DATABASE_URL`          | `.env` de la raíz (por defecto `file:./dev.db`)   | Una ruta relativa se resuelve contra `backend/` (`src/db/database-url.ts`), igual para la CLI y para el cliente. El `.env` se carga con `process.loadEnvFile`, sin `dotenv`. |
+| Pieza                   | Dónde                                             | Nota                                                                                                                                    |
+| :---------------------- | :------------------------------------------------ | :-------------------------------------------------------------------------------------------------------------------------------------- |
+| Configuración de la CLI | `backend/prisma.config.ts`                        | En Prisma 7 la URL ya no va en el esquema. Declara esquema, migraciones, comando de seed y `DATABASE_URL`.                              |
+| Generador               | `generator client { provider = "prisma-client" }` | Genera TypeScript ESM en `backend/src/db/generated/` (ignorado por git; se regenera en `postinstall`, `build` y `typecheck`).           |
+| Driver adapter          | `@prisma/adapter-pg`                              | Prisma 7 lo exige. El cliente se crea en `backend/src/db/client.ts`.                                                                    |
+| `DATABASE_URL`          | `.env` de la raíz                                 | Por defecto, la base local `postgresql://safemine@127.0.0.1:5433/safemine`. El `.env` se carga con `process.loadEnvFile`, sin `dotenv`. |
+
+## Base local, pruebas y producción
+
+- **Desarrollo:** desde la raíz, `npm run db:setup` (enciende, migra y carga el seed), `db:up`, `db:down` y `db:status`. Es un clúster propio en `${XDG_DATA_HOME:-~/.local/share}/safemine-pg`, puerto 5433 (`SAFEMINE_PG_PORT`), base `safemine` (`scripts/db-local.mjs`). `db:setup` siempre usa esa base, aunque el `.env` apunte a otra. Para empezar de cero: `npm run db:down` y borra esa carpeta.
+- **Pruebas:** `test/global-setup.ts` levanta un clúster desechable (o usa `TEST_DATABASE_URL`) y migra una base plantilla; cada archivo de test pide su copia con `createTestDatabase()` (`test/database.ts`).
+- **Producción:** PostgreSQL gestionado; la `DATABASE_URL` se define en el entorno del servidor.
 
 ## Scripts (`backend/package.json`)
 
@@ -20,10 +26,9 @@ Esquema completo del modelo de datos de `documentation/desing/arquitectura.md` �
 
 ## Decisiones
 
-- **Json para listas y objetos** (`insignias`, `emociones`, `horasUso`, `consentimientos`, `pasosInmediatos`). Prisma soporta `Json` en SQLite desde la 6.2 (se guarda como TEXT) y en PostgreSQL es JSONB, así que el código no cambia al migrar (D5). El cliente devuelve directamente el arreglo u objeto, sin `JSON.parse`.
-- **Error conocido de Prisma 7.10.1:** al generar una migración SQLite, los valores por defecto de las columnas Json salen sin comillas (corchetes o llaves sueltos), y SQLite los rechaza. Si una migración nueva toca esas tablas, créala con `prisma migrate dev --create-only`, pon esos valores entre comillas simples (`'[]'`, `'{}'`) y luego aplícala. Un test (`src/db/seed.test.ts`) falla si alguna migración conserva el error.
-- **Rol `brigada`** (BE1, migración `add_brigada_role`): en SQLite la migración no tiene sentencias, porque los enums se guardan como TEXT; queda registrada para que el historial coincida con el esquema.
-- **Enums** (`Role`, `Severity`, `ReportStatus`, `ActionStatus`, `Theme`) con los mismos valores que `@safemine/shared`. SQLite no los valida en la base; los valida Prisma Client.
+- **Json para listas y objetos** (`insignias`, `emociones`, `horasUso`, `consentimientos`, `pasosInmediatos`). En PostgreSQL son JSONB. El cliente devuelve directamente el arreglo u objeto, sin `JSON.parse`.
+- **Migraciones:** el historial empieza en `init_postgres`; las migraciones SQLite anteriores se reemplazaron al cambiar de proveedor (D5). El rol `brigada` (BE1) está incluido en ella.
+- **Enums** (`Role`, `Severity`, `ReportStatus`, `ActionStatus`, `Theme`) con los mismos valores que `@safemine/shared`. Son tipos de PostgreSQL, así que la base también los valida.
 - **Los reportes no se borran** (RNF-08): todas las relaciones hacia `Report` usan `onDelete: Restrict`; se anulan con el estado `ANULADO`.
 - **Telemetría sin datos personales:** `TelemetryEvent` no tiene `userId` (RNF-09).
 

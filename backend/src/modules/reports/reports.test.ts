@@ -1,5 +1,5 @@
 /**
- * Bandera verde de BE7 (Reports API) con `app.inject`, SQLite temporal (migración + seed) y
+ * Bandera verde de BE7 (Reports API) con `app.inject`, base PostgreSQL temporal (migración + seed) y
  * `MockProvider` inyectado como `app.llm` a través del módulo llm-gateway.
  *
  * Cubre HU-02/HU-03/HU-06 (borrador, corrección por campo, confirmación implícita y explícita),
@@ -15,8 +15,6 @@ import {
   type TriageResult,
 } from '@safemine/shared';
 import type { FastifyInstance } from 'fastify';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +23,6 @@ import { runSeed } from '../../../prisma/seed/index';
 import { buildApp } from '../../app';
 import { loadConfig } from '../../config/env';
 import { createPrismaClient, type PrismaClient } from '../../db/client';
-import { BACKEND_DIR } from '../../db/database-url';
 import { hashPin } from '../../db/pin';
 import { discoverModules } from '../../plugins/modules';
 import { MockProvider, type LlmProvider } from '../llm-gateway';
@@ -38,8 +35,8 @@ import {
   type ReportDomainEvent,
 } from './index';
 import reportRoutes from './routes';
+import { createTestDatabase, type TestDatabase } from '../../../test/database';
 
-const PRISMA_BIN = resolve(BACKEND_DIR, 'node_modules', '.bin', 'prisma');
 const MODULES_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const NOW = new Date('2026-11-26T15:00:00.000Z');
 
@@ -61,7 +58,7 @@ function llmResult(partial: Partial<TriageResult>): TriageResult {
 }
 
 describe('Reports API (BE7)', () => {
-  let dir: string;
+  let database: TestDatabase;
   let prisma: PrismaClient;
   let app: FastifyInstance;
   /** El proveedor que usa `app.llm` en cada test (se cambia con `useLlm`). */
@@ -82,13 +79,8 @@ describe('Reports API (BE7)', () => {
   const auth = (token: string) => ({ authorization: `Bearer ${token}` });
 
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), 'safemine-reports-'));
-    const url = `file:${join(dir, 'test.db')}`;
-    execFileSync(PRISMA_BIN, ['migrate', 'deploy'], {
-      cwd: BACKEND_DIR,
-      env: { ...process.env, DATABASE_URL: url },
-      stdio: 'pipe',
-    });
+    database = await createTestDatabase();
+    const url = database.url;
     prisma = createPrismaClient(url);
     await runSeed(prisma, () => {});
 
@@ -116,7 +108,7 @@ describe('Reports API (BE7)', () => {
       JWT_SECRET: 'secreto-de-prueba',
       DATABASE_URL: url,
     });
-    const noDir = join(dir, 'no-existe');
+    const noDir = join(tmpdir(), 'safemine-no-existe');
     app = await buildApp({
       config,
       modulesDir: noDir,
@@ -140,7 +132,7 @@ describe('Reports API (BE7)', () => {
   afterAll(async () => {
     await app?.close();
     await prisma?.$disconnect();
-    if (dir) rmSync(dir, { recursive: true, force: true });
+    await database?.drop();
   });
 
   async function draft(token: string, payload: Record<string, unknown>) {

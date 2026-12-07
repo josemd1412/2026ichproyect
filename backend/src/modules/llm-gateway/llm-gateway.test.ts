@@ -295,7 +295,11 @@ describe('createLlmProvider (RF-23)', () => {
 });
 
 describe('plugin llm-gateway', () => {
-  const config = loadConfig({ NODE_ENV: 'test', JWT_SECRET: 'x', DATABASE_URL: 'file:./test.db' });
+  const config = loadConfig({
+    NODE_ENV: 'test',
+    JWT_SECRET: 'x',
+    DATABASE_URL: 'postgresql://safemine@127.0.0.1:1/no_se_usa',
+  });
   const here = dirname(fileURLToPath(import.meta.url));
   const noDir = resolve(here, 'no-existe');
   let app: FastifyInstance | undefined;

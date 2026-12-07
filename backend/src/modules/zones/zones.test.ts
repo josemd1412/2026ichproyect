@@ -1,10 +1,8 @@
 /**
- * Bandera verde de FE5 (backend): `GET /api/zones` sobre un SQLite temporal con el seed base.
+ * Bandera verde de FE5 (backend): `GET /api/zones` sobre una base PostgreSQL temporal con el seed base.
  */
 import { ZonesResponse } from '@safemine/shared';
 import type { FastifyInstance } from 'fastify';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,26 +12,20 @@ import { runSeed } from '../../../prisma/seed/index';
 import { buildApp } from '../../app';
 import { loadConfig } from '../../config/env';
 import { createPrismaClient, type PrismaClient } from '../../db/client';
-import { BACKEND_DIR } from '../../db/database-url';
 import { discoverModules } from '../../plugins/modules';
 import zoneRoutes from './routes';
+import { createTestDatabase, type TestDatabase } from '../../../test/database';
 
-const PRISMA_BIN = resolve(BACKEND_DIR, 'node_modules', '.bin', 'prisma');
 const MODULES_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('GET /api/zones (FE5)', () => {
-  let dir: string;
+  let database: TestDatabase;
   let prisma: PrismaClient;
   let app: FastifyInstance;
 
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), 'safemine-zones-'));
-    const url = `file:${join(dir, 'test.db')}`;
-    execFileSync(PRISMA_BIN, ['migrate', 'deploy'], {
-      cwd: BACKEND_DIR,
-      env: { ...process.env, DATABASE_URL: url },
-      stdio: 'pipe',
-    });
+    database = await createTestDatabase();
+    const url = database.url;
     prisma = createPrismaClient(url);
     await runSeed(prisma, () => {});
 
@@ -42,7 +34,7 @@ describe('GET /api/zones (FE5)', () => {
       JWT_SECRET: 'secreto-de-prueba',
       DATABASE_URL: url,
     });
-    const noDir = join(dir, 'no-existe');
+    const noDir = join(tmpdir(), 'safemine-no-existe');
     app = await buildApp({
       config,
       modulesDir: noDir,
@@ -55,7 +47,7 @@ describe('GET /api/zones (FE5)', () => {
   afterAll(async () => {
     await app?.close();
     await prisma?.$disconnect();
-    if (dir) rmSync(dir, { recursive: true, force: true });
+    await database?.drop();
   });
 
   async function tokenFor(codigo: string) {

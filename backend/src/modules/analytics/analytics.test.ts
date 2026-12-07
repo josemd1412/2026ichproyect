@@ -1,5 +1,5 @@
 /**
- * Bandera verde de BE11 (analítica HSE y exportación CSV) con `app.inject`, SQLite temporal
+ * Bandera verde de BE11 (analítica HSE y exportación CSV) con `app.inject`, base PostgreSQL temporal
  * (migración + seed) y reportes creados directamente con Prisma.
  *
  * Cubre HU-19 criterios 1 y 2, CU-09 y RF-24: conteos por zona, tipo, severidad, estado y turno;
@@ -10,8 +10,6 @@
  */
 import type { AnalyticsResponse } from '@safemine/shared';
 import type { FastifyInstance } from 'fastify';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -20,15 +18,14 @@ import { runSeed } from '../../../prisma/seed/index';
 import { buildApp } from '../../app';
 import { loadConfig } from '../../config/env';
 import { createPrismaClient, type PrismaClient } from '../../db/client';
-import { BACKEND_DIR } from '../../db/database-url';
 import type { Prisma } from '../../db/generated/client';
 import { discoverModules } from '../../plugins/modules';
 import { CSV_BOM, CSV_COLUMNS, escapeCsvCell } from './csv';
 import { resolvePeriod } from './period';
 import { aiAccuracy, median } from './service';
 import analyticsRoutes from './routes';
+import { createTestDatabase, type TestDatabase } from '../../../test/database';
 
-const PRISMA_BIN = resolve(BACKEND_DIR, 'node_modules', '.bin', 'prisma');
 const MODULES_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const NOW = new Date('2026-11-26T15:00:00.000Z');
 
@@ -70,7 +67,7 @@ function parseCsv(text: string, sep = ';'): string[][] {
 }
 
 describe('Analytics HSE y exportación CSV (BE11)', () => {
-  let dir: string;
+  let database: TestDatabase;
   let prisma: PrismaClient;
   let app: FastifyInstance;
   const ids = { op: '', sup: '', zona1: '', zona2: '', zona3: '', dia: '', noche: '' };
@@ -94,13 +91,8 @@ describe('Analytics HSE y exportación CSV (BE11)', () => {
   }
 
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), 'safemine-analytics-'));
-    const url = `file:${join(dir, 'test.db')}`;
-    execFileSync(PRISMA_BIN, ['migrate', 'deploy'], {
-      cwd: BACKEND_DIR,
-      env: { ...process.env, DATABASE_URL: url },
-      stdio: 'pipe',
-    });
+    database = await createTestDatabase();
+    const url = database.url;
     prisma = createPrismaClient(url);
     await runSeed(prisma, () => {});
 
@@ -269,7 +261,7 @@ describe('Analytics HSE y exportación CSV (BE11)', () => {
       JWT_SECRET: 'secreto-de-prueba',
       DATABASE_URL: url,
     });
-    const noDir = join(dir, 'no-existe');
+    const noDir = join(tmpdir(), 'safemine-no-existe');
     app = await buildApp({
       config,
       modulesDir: noDir,
@@ -290,7 +282,7 @@ describe('Analytics HSE y exportación CSV (BE11)', () => {
   afterAll(async () => {
     await app?.close();
     await prisma?.$disconnect();
-    if (dir) rmSync(dir, { recursive: true, force: true });
+    await database?.drop();
   });
 
   const get = (url: string, token = tokens.hse) =>

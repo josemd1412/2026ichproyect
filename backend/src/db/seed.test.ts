@@ -1,40 +1,33 @@
 /**
- * Bandera verde de B4: sobre un SQLite temporal y limpio se aplica la migración con la CLI de Prisma,
- * se ejecuta el seed y se verifican los conteos. También cubre checkDb, el hash del PIN y la
- * idempotencia del seed.
+ * Bandera verde de B4: sobre una base PostgreSQL temporal y limpia, con las migraciones aplicadas por
+ * la CLI de Prisma, se ejecuta el seed y se verifican los conteos.
+ * También cubre checkDb, el hash del PIN y la idempotencia del seed.
  */
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readdirSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runSeed } from '../../prisma/seed/index';
 import { checkDb, createPrismaClient, type PrismaClient } from './client';
 import { BACKEND_DIR } from './database-url';
 import { hashPin, verifyPin } from './pin';
+import { createTestDatabase, withDatabase, type TestDatabase } from '../../test/database';
 
-const PRISMA_BIN = resolve(BACKEND_DIR, 'node_modules', '.bin', 'prisma');
 const MIGRATIONS_DIR = resolve(BACKEND_DIR, 'prisma', 'migrations');
 
 describe('base de datos (B4)', () => {
-  let dir: string;
+  let database: TestDatabase;
   let prisma: PrismaClient;
 
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), 'safemine-db-'));
-    const url = `file:${join(dir, 'test.db')}`;
-    execFileSync(PRISMA_BIN, ['migrate', 'deploy'], {
-      cwd: BACKEND_DIR,
-      env: { ...process.env, DATABASE_URL: url },
-      stdio: 'pipe',
-    });
+    database = await createTestDatabase();
+    const url = database.url;
     prisma = createPrismaClient(url);
     await runSeed(prisma, () => {});
   }, 60_000);
 
   afterAll(async () => {
     await prisma?.$disconnect();
-    if (dir) rmSync(dir, { recursive: true, force: true });
+    await database?.drop();
   });
 
   it('crea 1 área, 3 zonas, 2 turnos, 6 salas y 5 usuarios con perfil', async () => {
@@ -74,7 +67,7 @@ describe('base de datos (B4)', () => {
 
   it('checkDb devuelve ok con la base y error si no puede consultarla', async () => {
     expect(await checkDb(prisma)).toBe('ok');
-    const broken = createPrismaClient(`file:${join(dir, 'no-existe', 'x.db')}`);
+    const broken = createPrismaClient(withDatabase(database.url, 'no_existe'));
     expect(await checkDb(broken)).toBe('error');
     await broken.$disconnect().catch(() => {});
   });
@@ -86,7 +79,7 @@ describe('base de datos (B4)', () => {
  * En los demás tests los datos simulados se omiten (ver prisma/seed/demo.ts).
  */
 describe('seed completo con datos simulados (BE12)', () => {
-  let dir: string;
+  let database: TestDatabase;
   let prisma: PrismaClient;
   const REFERENCIA = '2026-11-26T05:00:00.000Z';
   const prev = { demo: process.env['SEED_DEMO'], ref: process.env['SEED_FECHA_REFERENCIA'] };
@@ -94,20 +87,15 @@ describe('seed completo con datos simulados (BE12)', () => {
   beforeAll(async () => {
     process.env['SEED_DEMO'] = '1';
     process.env['SEED_FECHA_REFERENCIA'] = REFERENCIA;
-    dir = mkdtempSync(join(tmpdir(), 'safemine-demo-'));
-    const url = `file:${join(dir, 'demo.db')}`;
-    execFileSync(PRISMA_BIN, ['migrate', 'deploy'], {
-      cwd: BACKEND_DIR,
-      env: { ...process.env, DATABASE_URL: url },
-      stdio: 'pipe',
-    });
+    database = await createTestDatabase();
+    const url = database.url;
     prisma = createPrismaClient(url);
     await runSeed(prisma, () => {});
   }, 120_000);
 
   afterAll(async () => {
     await prisma?.$disconnect();
-    if (dir) rmSync(dir, { recursive: true, force: true });
+    await database?.drop();
     for (const [key, value] of [
       ['SEED_DEMO', prev.demo],
       ['SEED_FECHA_REFERENCIA', prev.ref],
@@ -214,7 +202,7 @@ describe('PIN', () => {
 });
 
 describe('migraciones', () => {
-  // Prisma 7.10.1 genera `DEFAULT []` sin comillas para columnas Json en SQLite (ver prisma/README.md).
+  // Un `DEFAULT []` o `DEFAULT {}` sin comillas en una columna Json no es SQL válido.
   it('no contienen valores por defecto Json sin comillas', () => {
     for (const entry of readdirSync(MIGRATIONS_DIR, { withFileTypes: true })) {
       if (!entry.isDirectory()) continue;

@@ -3,7 +3,7 @@
  *
  * En Prisma 7 la URL de la base ya no va en `schema.prisma`: se declara aquí. El cliente en tiempo
  * de ejecución no lee este archivo; recibe la URL a través del *driver adapter* (src/db/client.ts).
- * Ambos usan `resolveDatabaseUrl`, así que apuntan al mismo archivo SQLite.
+ * Ambos usan `resolveDatabaseUrl`, así que apuntan a la misma base PostgreSQL.
  */
 import { defineConfig } from 'prisma/config';
 import { loadRootEnv, resolveDatabaseUrl } from './src/db/database-url';

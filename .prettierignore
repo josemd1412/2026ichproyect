@@ -9,3 +9,5 @@ CLAUDE.md
 *.db
 .claude
 backend/src/db/generated
+# Configuración de despliegue: se deja tal como está
+vercel.json

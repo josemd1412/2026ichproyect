@@ -1,31 +1,27 @@
 /**
- * Bandera verde de BE1: auth, perfil y health de la base con `app.inject` sobre un SQLite temporal
+ * Bandera verde de BE1: auth, perfil y health de la base con `app.inject` sobre una base PostgreSQL temporal
  * (migración con la CLI de Prisma + seed), igual que `src/db/seed.test.ts`.
  *
  * Cubre HU-01 (criterios 2–3), HU-24 (criterios 1–2), RNF-07 (401/403, rate limit) y RNF-09
  * (consentimientos granulares y borrado de emociones).
  */
 import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runSeed } from '../../../prisma/seed/index';
 import { buildApp } from '../../app';
 import { loadConfig } from '../../config/env';
 import { disconnectPrisma, getPrisma } from '../../db/client';
-import { BACKEND_DIR } from '../../db/database-url';
 import profileModule from '../profile/routes';
 import systemModule from '../system/routes';
 import authModule, { AUTH_RATE_LIMIT } from './routes';
-
-const PRISMA_BIN = resolve(BACKEND_DIR, 'node_modules', '.bin', 'prisma');
+import { createTestDatabase, type TestDatabase } from '../../../test/database';
 
 const config = loadConfig({
   NODE_ENV: 'test',
   JWT_SECRET: 'secreto-de-prueba',
-  DATABASE_URL: 'file:./no-se-usa.db',
+  DATABASE_URL: 'postgresql://safemine@127.0.0.1:1/no_se_usa',
 });
 
 /** Ruta protegida de prueba para comprobar 401 y 403 con `requireRole`. */
@@ -35,11 +31,11 @@ const probe: FastifyPluginAsync = async (api) => {
   }));
 };
 
-let dir: string;
+let database: TestDatabase;
 const apps: FastifyInstance[] = [];
 
 async function build(): Promise<FastifyInstance> {
-  const noDir = join(dir, 'sin-modulos');
+  const noDir = join(tmpdir(), 'safemine-sin-modulos');
   const app = await buildApp({
     config,
     modulesDir: noDir,
@@ -62,13 +58,8 @@ async function tokenFor(app: FastifyInstance, userId: string, pin: string): Prom
 }
 
 beforeAll(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'safemine-be1-'));
-  const url = `file:${join(dir, 'test.db')}`;
-  execFileSync(PRISMA_BIN, ['migrate', 'deploy'], {
-    cwd: BACKEND_DIR,
-    env: { ...process.env, DATABASE_URL: url },
-    stdio: 'pipe',
-  });
+  database = await createTestDatabase();
+  const url = database.url;
   // Los módulos usan el cliente compartido, que se crea con DATABASE_URL en el primer uso.
   process.env['DATABASE_URL'] = url;
   await runSeed(getPrisma(), () => {});
@@ -77,7 +68,7 @@ beforeAll(async () => {
 afterAll(async () => {
   await Promise.all(apps.map((app) => app.close()));
   await disconnectPrisma();
-  if (dir) rmSync(dir, { recursive: true, force: true });
+  await database?.drop();
 });
 
 describe('POST /api/auth/pin (HU-01)', () => {

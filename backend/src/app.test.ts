@@ -12,7 +12,7 @@ import { loadConfig } from './config/env';
 const config = loadConfig({
   NODE_ENV: 'test',
   JWT_SECRET: 'secreto-de-prueba',
-  DATABASE_URL: 'file:./test.db',
+  DATABASE_URL: 'postgresql://safemine@127.0.0.1:1/no_se_usa',
 });
 
 const tmpRoot = mkdtempSync(join(tmpdir(), 'safemine-b3-'));

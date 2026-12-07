@@ -1,5 +1,5 @@
 /**
- * Bandera verde de BE13 (telemetría conversacional) con `app.inject` y SQLite temporal.
+ * Bandera verde de BE13 (telemetría conversacional) con `app.inject` y base PostgreSQL temporal.
  *
  * Cubre HU-26: criterio 1 (registro anonimizado con etapa del fallo, turnos, latencias y
  * confianza), criterio 2 (fallos por etapa y turnos promedio en el resumen) y criterio 3 (WER por
@@ -7,8 +7,6 @@
  */
 import type { DraftResponse, TelemetryEventInput, TriageResult } from '@safemine/shared';
 import type { FastifyInstance } from 'fastify';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -17,7 +15,6 @@ import { runSeed } from '../../../prisma/seed/index';
 import { buildApp } from '../../app';
 import { loadConfig } from '../../config/env';
 import { createPrismaClient, type PrismaClient } from '../../db/client';
-import { BACKEND_DIR } from '../../db/database-url';
 import { discoverModules } from '../../plugins/modules';
 import { MockProvider, type LlmProvider } from '../llm-gateway';
 import llmGateway from '../llm-gateway/routes';
@@ -31,8 +28,8 @@ import {
   type TelemetrySummary,
 } from './index';
 import telemetryRoutes from './routes';
+import { createTestDatabase, type TestDatabase } from '../../../test/database';
 
-const PRISMA_BIN = resolve(BACKEND_DIR, 'node_modules', '.bin', 'prisma');
 const MODULES_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const NOW = new Date('2026-11-26T15:00:00.000Z');
 
@@ -78,7 +75,7 @@ async function waitFor<T>(fn: () => Promise<T | null | undefined | false>, ms = 
 }
 
 describe('Telemetría conversacional (BE13)', () => {
-  let dir: string;
+  let database: TestDatabase;
   let prisma: PrismaClient;
   let app: FastifyInstance;
   let mock = new MockProvider();
@@ -92,13 +89,8 @@ describe('Telemetría conversacional (BE13)', () => {
   const auth = (token: string) => ({ authorization: `Bearer ${token}` });
 
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), 'safemine-telemetry-'));
-    const url = `file:${join(dir, 'test.db')}`;
-    execFileSync(PRISMA_BIN, ['migrate', 'deploy'], {
-      cwd: BACKEND_DIR,
-      env: { ...process.env, DATABASE_URL: url },
-      stdio: 'pipe',
-    });
+    database = await createTestDatabase();
+    const url = database.url;
     prisma = createPrismaClient(url);
     await runSeed(prisma, () => {});
     const op = await prisma.user.findUniqueOrThrow({ where: { codigo: 'OP001' } });
@@ -110,7 +102,7 @@ describe('Telemetría conversacional (BE13)', () => {
       JWT_SECRET: 'secreto-de-prueba',
       DATABASE_URL: url,
     });
-    const noDir = join(dir, 'no-existe');
+    const noDir = join(tmpdir(), 'safemine-no-existe');
     app = await buildApp({
       config,
       modulesDir: noDir,
@@ -133,7 +125,7 @@ describe('Telemetría conversacional (BE13)', () => {
   afterAll(async () => {
     await app?.close();
     await prisma?.$disconnect();
-    if (dir) rmSync(dir, { recursive: true, force: true });
+    await database?.drop();
   });
 
   const post = (payload: object, token = tokens.op) =>

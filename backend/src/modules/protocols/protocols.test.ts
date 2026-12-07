@@ -1,11 +1,9 @@
 /**
- * Bandera verde de BE5 (con base de datos): sobre un SQLite temporal se aplica la migración, se
+ * Bandera verde de BE5 (con base de datos): sobre una base PostgreSQL temporal se aplica la migración, se
  * ejecuta el seed (dos veces) y se prueban `findProtocol` y las rutas de lectura.
  */
 import { RISK_TYPES } from '@safemine/shared';
 import type { FastifyInstance } from 'fastify';
-import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -15,27 +13,21 @@ import { runSeed } from '../../../prisma/seed/index';
 import { buildApp } from '../../app';
 import { loadConfig } from '../../config/env';
 import { createPrismaClient, type PrismaClient } from '../../db/client';
-import { BACKEND_DIR } from '../../db/database-url';
 import { discoverModules } from '../../plugins/modules';
 import { findProtocol, formatCitation } from './index';
 import protocolRoutes from './routes';
+import { createTestDatabase, type TestDatabase } from '../../../test/database';
 
-const PRISMA_BIN = resolve(BACKEND_DIR, 'node_modules', '.bin', 'prisma');
 const MODULES_DIR = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 describe('protocolos con base de datos (BE5)', () => {
-  let dir: string;
+  let database: TestDatabase;
   let prisma: PrismaClient;
   let app: FastifyInstance;
 
   beforeAll(async () => {
-    dir = mkdtempSync(join(tmpdir(), 'safemine-protocols-'));
-    const url = `file:${join(dir, 'test.db')}`;
-    execFileSync(PRISMA_BIN, ['migrate', 'deploy'], {
-      cwd: BACKEND_DIR,
-      env: { ...process.env, DATABASE_URL: url },
-      stdio: 'pipe',
-    });
+    database = await createTestDatabase();
+    const url = database.url;
     prisma = createPrismaClient(url);
     await runSeed(prisma, () => {});
 
@@ -44,7 +36,7 @@ describe('protocolos con base de datos (BE5)', () => {
       JWT_SECRET: 'secreto-de-prueba',
       DATABASE_URL: url,
     });
-    const noDir = join(dir, 'no-existe');
+    const noDir = join(tmpdir(), 'safemine-no-existe');
     app = await buildApp({
       config,
       modulesDir: noDir,
@@ -57,7 +49,7 @@ describe('protocolos con base de datos (BE5)', () => {
   afterAll(async () => {
     await app?.close();
     await prisma?.$disconnect();
-    if (dir) rmSync(dir, { recursive: true, force: true });
+    await database?.drop();
   });
 
   describe('seed 10-protocols', () => {

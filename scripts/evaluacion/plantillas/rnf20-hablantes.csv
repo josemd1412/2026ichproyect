@@ -1,0 +1,181 @@
+id,referencia,hipotesis,hablante,genero,region,condicion
+F01,hay un derrame de aceite en la zona tres cerca del chute,,H1,mujer,costa,silencio
+F02,el techo del tajo tiene planchones sueltos y falta desatar,,H1,mujer,costa,silencio
+F03,veo un cable pelado junto al tablero eléctrico de la chancadora,,H1,mujer,costa,silencio
+F04,huele a gas en el crucero y la ventilación no jala,,H1,mujer,costa,silencio
+F05,el scoop está botando petróleo en la galería de la zona dos,,H1,mujer,costa,silencio
+F06,la baranda de la escalera del nivel cuatro está suelta,,H1,mujer,costa,silencio
+F07,un compañero está sin casco en la rampa principal,,H1,mujer,costa,silencio
+F08,el andamio de la zona uno no tiene rodapié,,H1,mujer,costa,silencio
+F09,se cayó una comba desde la plataforma y casi le cae a alguien,,H1,mujer,costa,silencio
+F10,sale humo del motor de la faja transportadora,,H1,mujer,costa,silencio
+F11,el piso del buzón está resbaloso por el lodo,,H1,mujer,costa,silencio
+F12,el volquete pasó corriendo por la rampa sin tocar claxon,,H1,mujer,costa,silencio
+F13,hay un perno de anclaje roto en el techo de la galería norte,,H1,mujer,costa,silencio
+F14,falta la guarda de la polea en la faja dos,,H1,mujer,costa,silencio
+F15,hay agua empozada al lado del tablero de distribución,,H1,mujer,costa,silencio
+F16,el extintor del taller está vencido y sin precinto,,H1,mujer,costa,silencio
+F17,el winche tiene el cable de acero deshilachado,,H1,mujer,costa,silencio
+F18,no hay señalización en la excavación de la zona tres,,H1,mujer,costa,silencio
+F19,la manguera de aire comprimido está picada y salta,,H1,mujer,costa,silencio
+F20,mucho polvo en el frente de perforación y no hay riego,,H1,mujer,costa,silencio
+F21,la escalera telescópica está apoyada sobre material suelto,,H1,mujer,costa,silencio
+F22,el jumbo se quedó sin alarma de retroceso,,H1,mujer,costa,silencio
+F23,hay cilindros de oxígeno sin cadena junto a la soldadura,,H1,mujer,costa,silencio
+F24,un trabajador está en altura sin arnés enganchado,,H1,mujer,costa,silencio
+F25,la luminaria de la bodega de explosivos no prende,,H1,mujer,costa,silencio
+F26,se está filtrando shotcrete fresco sobre el paso peatonal,,H1,mujer,costa,silencio
+F27,la zanja del nivel dos no tiene entibado y se está abriendo,,H1,mujer,costa,silencio
+F28,hay roca suelta en el talud encima de la vía de acarreo,,H1,mujer,costa,silencio
+F29,el detector de gases marca monóxido alto en la chimenea,,H1,mujer,costa,silencio
+F30,la tolva está atorada y el operario quiere meterse a destrabar,,H1,mujer,costa,silencio
+F01,hay un derrame de aceite en la zona tres cerca del chute,,H2,hombre,costa,silencio
+F02,el techo del tajo tiene planchones sueltos y falta desatar,,H2,hombre,costa,silencio
+F03,veo un cable pelado junto al tablero eléctrico de la chancadora,,H2,hombre,costa,silencio
+F04,huele a gas en el crucero y la ventilación no jala,,H2,hombre,costa,silencio
+F05,el scoop está botando petróleo en la galería de la zona dos,,H2,hombre,costa,silencio
+F06,la baranda de la escalera del nivel cuatro está suelta,,H2,hombre,costa,silencio
+F07,un compañero está sin casco en la rampa principal,,H2,hombre,costa,silencio
+F08,el andamio de la zona uno no tiene rodapié,,H2,hombre,costa,silencio
+F09,se cayó una comba desde la plataforma y casi le cae a alguien,,H2,hombre,costa,silencio
+F10,sale humo del motor de la faja transportadora,,H2,hombre,costa,silencio
+F11,el piso del buzón está resbaloso por el lodo,,H2,hombre,costa,silencio
+F12,el volquete pasó corriendo por la rampa sin tocar claxon,,H2,hombre,costa,silencio
+F13,hay un perno de anclaje roto en el techo de la galería norte,,H2,hombre,costa,silencio
+F14,falta la guarda de la polea en la faja dos,,H2,hombre,costa,silencio
+F15,hay agua empozada al lado del tablero de distribución,,H2,hombre,costa,silencio
+F16,el extintor del taller está vencido y sin precinto,,H2,hombre,costa,silencio
+F17,el winche tiene el cable de acero deshilachado,,H2,hombre,costa,silencio
+F18,no hay señalización en la excavación de la zona tres,,H2,hombre,costa,silencio
+F19,la manguera de aire comprimido está picada y salta,,H2,hombre,costa,silencio
+F20,mucho polvo en el frente de perforación y no hay riego,,H2,hombre,costa,silencio
+F21,la escalera telescópica está apoyada sobre material suelto,,H2,hombre,costa,silencio
+F22,el jumbo se quedó sin alarma de retroceso,,H2,hombre,costa,silencio
+F23,hay cilindros de oxígeno sin cadena junto a la soldadura,,H2,hombre,costa,silencio
+F24,un trabajador está en altura sin arnés enganchado,,H2,hombre,costa,silencio
+F25,la luminaria de la bodega de explosivos no prende,,H2,hombre,costa,silencio
+F26,se está filtrando shotcrete fresco sobre el paso peatonal,,H2,hombre,costa,silencio
+F27,la zanja del nivel dos no tiene entibado y se está abriendo,,H2,hombre,costa,silencio
+F28,hay roca suelta en el talud encima de la vía de acarreo,,H2,hombre,costa,silencio
+F29,el detector de gases marca monóxido alto en la chimenea,,H2,hombre,costa,silencio
+F30,la tolva está atorada y el operario quiere meterse a destrabar,,H2,hombre,costa,silencio
+F01,hay un derrame de aceite en la zona tres cerca del chute,,H3,mujer,sierra,silencio
+F02,el techo del tajo tiene planchones sueltos y falta desatar,,H3,mujer,sierra,silencio
+F03,veo un cable pelado junto al tablero eléctrico de la chancadora,,H3,mujer,sierra,silencio
+F04,huele a gas en el crucero y la ventilación no jala,,H3,mujer,sierra,silencio
+F05,el scoop está botando petróleo en la galería de la zona dos,,H3,mujer,sierra,silencio
+F06,la baranda de la escalera del nivel cuatro está suelta,,H3,mujer,sierra,silencio
+F07,un compañero está sin casco en la rampa principal,,H3,mujer,sierra,silencio
+F08,el andamio de la zona uno no tiene rodapié,,H3,mujer,sierra,silencio
+F09,se cayó una comba desde la plataforma y casi le cae a alguien,,H3,mujer,sierra,silencio
+F10,sale humo del motor de la faja transportadora,,H3,mujer,sierra,silencio
+F11,el piso del buzón está resbaloso por el lodo,,H3,mujer,sierra,silencio
+F12,el volquete pasó corriendo por la rampa sin tocar claxon,,H3,mujer,sierra,silencio
+F13,hay un perno de anclaje roto en el techo de la galería norte,,H3,mujer,sierra,silencio
+F14,falta la guarda de la polea en la faja dos,,H3,mujer,sierra,silencio
+F15,hay agua empozada al lado del tablero de distribución,,H3,mujer,sierra,silencio
+F16,el extintor del taller está vencido y sin precinto,,H3,mujer,sierra,silencio
+F17,el winche tiene el cable de acero deshilachado,,H3,mujer,sierra,silencio
+F18,no hay señalización en la excavación de la zona tres,,H3,mujer,sierra,silencio
+F19,la manguera de aire comprimido está picada y salta,,H3,mujer,sierra,silencio
+F20,mucho polvo en el frente de perforación y no hay riego,,H3,mujer,sierra,silencio
+F21,la escalera telescópica está apoyada sobre material suelto,,H3,mujer,sierra,silencio
+F22,el jumbo se quedó sin alarma de retroceso,,H3,mujer,sierra,silencio
+F23,hay cilindros de oxígeno sin cadena junto a la soldadura,,H3,mujer,sierra,silencio
+F24,un trabajador está en altura sin arnés enganchado,,H3,mujer,sierra,silencio
+F25,la luminaria de la bodega de explosivos no prende,,H3,mujer,sierra,silencio
+F26,se está filtrando shotcrete fresco sobre el paso peatonal,,H3,mujer,sierra,silencio
+F27,la zanja del nivel dos no tiene entibado y se está abriendo,,H3,mujer,sierra,silencio
+F28,hay roca suelta en el talud encima de la vía de acarreo,,H3,mujer,sierra,silencio
+F29,el detector de gases marca monóxido alto en la chimenea,,H3,mujer,sierra,silencio
+F30,la tolva está atorada y el operario quiere meterse a destrabar,,H3,mujer,sierra,silencio
+F01,hay un derrame de aceite en la zona tres cerca del chute,,H4,hombre,sierra,silencio
+F02,el techo del tajo tiene planchones sueltos y falta desatar,,H4,hombre,sierra,silencio
+F03,veo un cable pelado junto al tablero eléctrico de la chancadora,,H4,hombre,sierra,silencio
+F04,huele a gas en el crucero y la ventilación no jala,,H4,hombre,sierra,silencio
+F05,el scoop está botando petróleo en la galería de la zona dos,,H4,hombre,sierra,silencio
+F06,la baranda de la escalera del nivel cuatro está suelta,,H4,hombre,sierra,silencio
+F07,un compañero está sin casco en la rampa principal,,H4,hombre,sierra,silencio
+F08,el andamio de la zona uno no tiene rodapié,,H4,hombre,sierra,silencio
+F09,se cayó una comba desde la plataforma y casi le cae a alguien,,H4,hombre,sierra,silencio
+F10,sale humo del motor de la faja transportadora,,H4,hombre,sierra,silencio
+F11,el piso del buzón está resbaloso por el lodo,,H4,hombre,sierra,silencio
+F12,el volquete pasó corriendo por la rampa sin tocar claxon,,H4,hombre,sierra,silencio
+F13,hay un perno de anclaje roto en el techo de la galería norte,,H4,hombre,sierra,silencio
+F14,falta la guarda de la polea en la faja dos,,H4,hombre,sierra,silencio
+F15,hay agua empozada al lado del tablero de distribución,,H4,hombre,sierra,silencio
+F16,el extintor del taller está vencido y sin precinto,,H4,hombre,sierra,silencio
+F17,el winche tiene el cable de acero deshilachado,,H4,hombre,sierra,silencio
+F18,no hay señalización en la excavación de la zona tres,,H4,hombre,sierra,silencio
+F19,la manguera de aire comprimido está picada y salta,,H4,hombre,sierra,silencio
+F20,mucho polvo en el frente de perforación y no hay riego,,H4,hombre,sierra,silencio
+F21,la escalera telescópica está apoyada sobre material suelto,,H4,hombre,sierra,silencio
+F22,el jumbo se quedó sin alarma de retroceso,,H4,hombre,sierra,silencio
+F23,hay cilindros de oxígeno sin cadena junto a la soldadura,,H4,hombre,sierra,silencio
+F24,un trabajador está en altura sin arnés enganchado,,H4,hombre,sierra,silencio
+F25,la luminaria de la bodega de explosivos no prende,,H4,hombre,sierra,silencio
+F26,se está filtrando shotcrete fresco sobre el paso peatonal,,H4,hombre,sierra,silencio
+F27,la zanja del nivel dos no tiene entibado y se está abriendo,,H4,hombre,sierra,silencio
+F28,hay roca suelta en el talud encima de la vía de acarreo,,H4,hombre,sierra,silencio
+F29,el detector de gases marca monóxido alto en la chimenea,,H4,hombre,sierra,silencio
+F30,la tolva está atorada y el operario quiere meterse a destrabar,,H4,hombre,sierra,silencio
+F01,hay un derrame de aceite en la zona tres cerca del chute,,H5,mujer,selva,silencio
+F02,el techo del tajo tiene planchones sueltos y falta desatar,,H5,mujer,selva,silencio
+F03,veo un cable pelado junto al tablero eléctrico de la chancadora,,H5,mujer,selva,silencio
+F04,huele a gas en el crucero y la ventilación no jala,,H5,mujer,selva,silencio
+F05,el scoop está botando petróleo en la galería de la zona dos,,H5,mujer,selva,silencio
+F06,la baranda de la escalera del nivel cuatro está suelta,,H5,mujer,selva,silencio
+F07,un compañero está sin casco en la rampa principal,,H5,mujer,selva,silencio
+F08,el andamio de la zona uno no tiene rodapié,,H5,mujer,selva,silencio
+F09,se cayó una comba desde la plataforma y casi le cae a alguien,,H5,mujer,selva,silencio
+F10,sale humo del motor de la faja transportadora,,H5,mujer,selva,silencio
+F11,el piso del buzón está resbaloso por el lodo,,H5,mujer,selva,silencio
+F12,el volquete pasó corriendo por la rampa sin tocar claxon,,H5,mujer,selva,silencio
+F13,hay un perno de anclaje roto en el techo de la galería norte,,H5,mujer,selva,silencio
+F14,falta la guarda de la polea en la faja dos,,H5,mujer,selva,silencio
+F15,hay agua empozada al lado del tablero de distribución,,H5,mujer,selva,silencio
+F16,el extintor del taller está vencido y sin precinto,,H5,mujer,selva,silencio
+F17,el winche tiene el cable de acero deshilachado,,H5,mujer,selva,silencio
+F18,no hay señalización en la excavación de la zona tres,,H5,mujer,selva,silencio
+F19,la manguera de aire comprimido está picada y salta,,H5,mujer,selva,silencio
+F20,mucho polvo en el frente de perforación y no hay riego,,H5,mujer,selva,silencio
+F21,la escalera telescópica está apoyada sobre material suelto,,H5,mujer,selva,silencio
+F22,el jumbo se quedó sin alarma de retroceso,,H5,mujer,selva,silencio
+F23,hay cilindros de oxígeno sin cadena junto a la soldadura,,H5,mujer,selva,silencio
+F24,un trabajador está en altura sin arnés enganchado,,H5,mujer,selva,silencio
+F25,la luminaria de la bodega de explosivos no prende,,H5,mujer,selva,silencio
+F26,se está filtrando shotcrete fresco sobre el paso peatonal,,H5,mujer,selva,silencio
+F27,la zanja del nivel dos no tiene entibado y se está abriendo,,H5,mujer,selva,silencio
+F28,hay roca suelta en el talud encima de la vía de acarreo,,H5,mujer,selva,silencio
+F29,el detector de gases marca monóxido alto en la chimenea,,H5,mujer,selva,silencio
+F30,la tolva está atorada y el operario quiere meterse a destrabar,,H5,mujer,selva,silencio
+F01,hay un derrame de aceite en la zona tres cerca del chute,,H6,hombre,selva,silencio
+F02,el techo del tajo tiene planchones sueltos y falta desatar,,H6,hombre,selva,silencio
+F03,veo un cable pelado junto al tablero eléctrico de la chancadora,,H6,hombre,selva,silencio
+F04,huele a gas en el crucero y la ventilación no jala,,H6,hombre,selva,silencio
+F05,el scoop está botando petróleo en la galería de la zona dos,,H6,hombre,selva,silencio
+F06,la baranda de la escalera del nivel cuatro está suelta,,H6,hombre,selva,silencio
+F07,un compañero está sin casco en la rampa principal,,H6,hombre,selva,silencio
+F08,el andamio de la zona uno no tiene rodapié,,H6,hombre,selva,silencio
+F09,se cayó una comba desde la plataforma y casi le cae a alguien,,H6,hombre,selva,silencio
+F10,sale humo del motor de la faja transportadora,,H6,hombre,selva,silencio
+F11,el piso del buzón está resbaloso por el lodo,,H6,hombre,selva,silencio
+F12,el volquete pasó corriendo por la rampa sin tocar claxon,,H6,hombre,selva,silencio
+F13,hay un perno de anclaje roto en el techo de la galería norte,,H6,hombre,selva,silencio
+F14,falta la guarda de la polea en la faja dos,,H6,hombre,selva,silencio
+F15,hay agua empozada al lado del tablero de distribución,,H6,hombre,selva,silencio
+F16,el extintor del taller está vencido y sin precinto,,H6,hombre,selva,silencio
+F17,el winche tiene el cable de acero deshilachado,,H6,hombre,selva,silencio
+F18,no hay señalización en la excavación de la zona tres,,H6,hombre,selva,silencio
+F19,la manguera de aire comprimido está picada y salta,,H6,hombre,selva,silencio
+F20,mucho polvo en el frente de perforación y no hay riego,,H6,hombre,selva,silencio
+F21,la escalera telescópica está apoyada sobre material suelto,,H6,hombre,selva,silencio
+F22,el jumbo se quedó sin alarma de retroceso,,H6,hombre,selva,silencio
+F23,hay cilindros de oxígeno sin cadena junto a la soldadura,,H6,hombre,selva,silencio
+F24,un trabajador está en altura sin arnés enganchado,,H6,hombre,selva,silencio
+F25,la luminaria de la bodega de explosivos no prende,,H6,hombre,selva,silencio
+F26,se está filtrando shotcrete fresco sobre el paso peatonal,,H6,hombre,selva,silencio
+F27,la zanja del nivel dos no tiene entibado y se está abriendo,,H6,hombre,selva,silencio
+F28,hay roca suelta en el talud encima de la vía de acarreo,,H6,hombre,selva,silencio
+F29,el detector de gases marca monóxido alto en la chimenea,,H6,hombre,selva,silencio
+F30,la tolva está atorada y el operario quiere meterse a destrabar,,H6,hombre,selva,silencio

@@ -1,0 +1,160 @@
+{
+  "fecha": "2026-12-07T18:25:31.259Z",
+  "equipo": {
+    "cpu": "Intel(R) Core(TM) Ultra 7 155U",
+    "hilos": 14,
+    "ramGiB": 15.1,
+    "kernel": "7.2.14-arch1-1",
+    "node": "v22.22.0"
+  },
+  "proveedor": "ollama",
+  "modelo": "qwen2.5:3b",
+  "versionOllama": "0.40.18",
+  "limitePorLlamadaMs": 30000,
+  "cargaSistema": { "antes": 2.06, "despues": 3.22 },
+  "modeloYaCargado": false,
+  "primeraLlamadaMs": 30476,
+  "draftMs": {
+    "n": 15,
+    "min": 13955,
+    "p50": 15640,
+    "p90": 30069,
+    "max": 30106
+  },
+  "sobre4s": 15,
+  "caidaAReglas": {
+    "con8s": { "reportes": 15, "de": 15, "porcentaje": 100 },
+    "con15s": { "reportes": 9, "de": 15, "porcentaje": 60 }
+  },
+  "provisionalesObservados": 3,
+  "reintentos": 0,
+  "muestras": [
+    {
+      "texto": "hay un derrame de aceite en la zona 1 junto al taller",
+      "totalMs": 30069,
+      "llamadasLlmMs": [],
+      "provisional": true,
+      "tipo": "derrame",
+      "severidad": "ambar"
+    },
+    {
+      "texto": "hay un cable pelado junto al tablero en la zona 1",
+      "totalMs": 30051,
+      "llamadasLlmMs": [],
+      "provisional": true,
+      "tipo": "electrico",
+      "severidad": "ambar"
+    },
+    {
+      "texto": "el piso está resbaloso en la zona 1 cerca del comedor",
+      "totalMs": 28130,
+      "llamadasLlmMs": [28034],
+      "provisional": false,
+      "tipo": "condicion_insegura",
+      "severidad": "verde"
+    },
+    {
+      "texto": "hay olor a gas en la zona 1 cerca de la galería norte",
+      "totalMs": 20404,
+      "llamadasLlmMs": [20302],
+      "provisional": false,
+      "tipo": "gas",
+      "severidad": "rojo"
+    },
+    {
+      "texto": "la baranda de la escalera en la zona 1 está suelta",
+      "totalMs": 23796,
+      "llamadasLlmMs": [23748],
+      "provisional": false,
+      "tipo": "condicion_insegura",
+      "severidad": "verde"
+    },
+    {
+      "texto": "un compañero está sin casco en la rampa de la zona 1",
+      "totalMs": 30106,
+      "llamadasLlmMs": [],
+      "provisional": true,
+      "tipo": "epp_faltante",
+      "severidad": "ambar"
+    },
+    {
+      "texto": "se desprendió una roca del techo en la zona 2 y casi le cae a mi compañero",
+      "totalMs": 23298,
+      "llamadasLlmMs": [23218],
+      "provisional": false,
+      "tipo": "derrumbe",
+      "severidad": "rojo"
+    },
+    {
+      "texto": "el scoop está botando petróleo en la galería de la zona 3",
+      "totalMs": 15640,
+      "llamadasLlmMs": [15598],
+      "provisional": false,
+      "tipo": "derrame",
+      "severidad": "verde"
+    },
+    {
+      "texto": "sale humo del tablero de la chancadora en la zona 2",
+      "totalMs": 14504,
+      "llamadasLlmMs": [14467],
+      "provisional": false,
+      "tipo": "incendio",
+      "severidad": "rojo"
+    },
+    {
+      "texto": "el andamio de la zona 3 no tiene rodapié",
+      "totalMs": 13955,
+      "llamadasLlmMs": [13912],
+      "provisional": false,
+      "tipo": "caida_objetos",
+      "severidad": "verde"
+    },
+    {
+      "texto": "hay mucho polvo en el crucero y la ventilación no jala",
+      "totalMs": 14207,
+      "llamadasLlmMs": [14169],
+      "provisional": false,
+      "tipo": "condicion_insegura",
+      "severidad": "rojo"
+    },
+    {
+      "texto": "el volquete pasó corriendo por la rampa de la zona 1",
+      "totalMs": 15180,
+      "llamadasLlmMs": [15142],
+      "provisional": false,
+      "tipo": "acto_inseguro",
+      "severidad": "verde"
+    },
+    {
+      "texto": "falta la guarda de la faja transportadora en la zona 2",
+      "totalMs": 14687,
+      "llamadasLlmMs": [14649],
+      "provisional": false,
+      "tipo": "condicion_insegura",
+      "severidad": "verde"
+    },
+    {
+      "texto": "hay agua empozada junto al tablero eléctrico en la zona 3",
+      "totalMs": 14783,
+      "llamadasLlmMs": [14746],
+      "provisional": false,
+      "tipo": "condicion_insegura",
+      "severidad": "verde"
+    },
+    {
+      "texto": "se cayó una herramienta desde la plataforma en la zona 1",
+      "totalMs": 14781,
+      "llamadasLlmMs": [14740],
+      "provisional": false,
+      "tipo": "caida_objetos",
+      "severidad": "verde"
+    }
+  ],
+  "rafagaSimultanea": [
+    { "totalMs": 14013, "ok": true, "provisional": false },
+    { "totalMs": 29713, "ok": true, "provisional": false },
+    { "totalMs": 30055, "ok": true, "provisional": true },
+    { "totalMs": 30059, "ok": true, "provisional": true },
+    { "totalMs": 30069, "ok": true, "provisional": true }
+  ]
+}

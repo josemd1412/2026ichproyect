@@ -29,7 +29,14 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "seed": "npm run seed -w @safemine/backend",
     "simulate": "npm run simulate -w @safemine/backend --",
-    "capturas": "node scripts/capturas/capturar.mjs"
+    "capturas": "node scripts/capturas/capturar.mjs",
+    "eval:latencia": "node scripts/evaluacion/latencia.mjs",
+    "eval:interfaz": "node scripts/evaluacion/interfaz.mjs",
+    "eval:ollama": "node scripts/evaluacion/latencia-ollama.mjs",
+    "eval:carga": "node scripts/evaluacion/carga.mjs",
+    "eval:lighthouse": "node scripts/evaluacion/lighthouse.mjs",
+    "eval:offline": "node scripts/evaluacion/offline.mjs",
+    "eval:wer": "tsx scripts/evaluacion/wer.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

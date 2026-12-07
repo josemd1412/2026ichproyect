@@ -10,3 +10,4 @@
   - **EV4 🟡:** probado en Chrome a 360×780; en P04 las acciones quedan fuera de la pantalla (EV4-01).
 - El usuario añadió `documentation/evaluacion/` a `.gitignore`; no se fuerzan archivos nuevos de esa carpeta.
 - **Pausa:** EV5 espera a EV3 (pruebas con usuarios) y a las etiquetas del experto.
+- **Detenido a pedido del usuario**, que va a modificar el frontend y probar el despliegue. Se pararon la corrección de la emergencia (EV1-01 y EV1-02, **sin integrar**) y la clasificación de las 60 frases con Ollama.

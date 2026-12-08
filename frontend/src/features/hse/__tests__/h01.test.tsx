@@ -431,14 +431,11 @@ describe('FE9 – sin datos y plataforma', () => {
     expect(screen.queryByRole('heading', { name: 'No hay reportes en estas fechas' })).toBeNull();
   });
 
-  it('a 360 px muestra el aviso de usar una computadora', async () => {
-    const { calls } = mockBackend();
+  it('a 360 px (celular) también muestra los indicadores', async () => {
+    mockBackend();
     renderH01('/hse', 360);
-    expect(
-      await screen.findByRole('heading', { level: 1, name: 'Ábrela en una computadora' }),
-    ).toBeTruthy();
-    expect(document.querySelector('[data-view="h01"]')).toBeNull();
-    expect(analyticsCalls(calls)).toHaveLength(0);
+    await screen.findByRole('region', { name: 'Resumen del periodo' });
+    expect(document.querySelector('[data-view="h01"]')).toBeTruthy();
   });
 
   it('otro rol no ve H01', async () => {

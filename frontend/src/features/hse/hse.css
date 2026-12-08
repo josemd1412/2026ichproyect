@@ -418,3 +418,75 @@
   border-style: double;
   border-width: 6px;
 }
+
+/* ---------- Celular y ventanas angostas ---------- */
+
+@media (max-width: 1279px) {
+  .sm-hse {
+    padding: 0;
+  }
+
+  .sm-hse-export {
+    align-items: stretch;
+    width: 100%;
+    max-width: none;
+    text-align: left;
+  }
+
+  .sm-hse-filters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .sm-hse-filters input,
+  .sm-hse-filters select {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .sm-hse-filters > button {
+    grid-column: 1 / -1;
+  }
+
+  .sm-hse-filters__help {
+    grid-column: 1 / -1;
+  }
+
+  .sm-hse-cards,
+  .sm-hse-cards--small {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 799px) {
+  .sm-hse-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sm-hse-chart {
+    padding: var(--space-3);
+  }
+
+  .sm-hse-table {
+    font-size: 0.8125rem;
+  }
+
+  .sm-hse-table th,
+  .sm-hse-table td {
+    padding-inline: var(--space-1);
+  }
+
+  .sm-hse-matrix__head .sm-hse-mark {
+    display: none;
+  }
+
+  .sm-hse-matrix th {
+    font-size: 0.6875rem;
+  }
+
+  .sm-hse-filters input,
+  .sm-hse-filters select {
+    padding-inline: var(--space-1);
+    font-size: 0.875rem;
+  }
+}

@@ -1,6 +1,6 @@
 # Guía de uso y pruebas – SafeMine Hands-Free
 
-Datos **simulados**. Qué hace cada parte: [`especificaciones.md`](especificaciones.md). Todas las cuentas y los QR: [`README.md`](README.md).
+Datos **simulados**. Para probar todas las funcionalidades caso por caso: [`plan-de-pruebas-funcionales.md`](plan-de-pruebas-funcionales.md). Qué hace cada parte: [`especificaciones.md`](especificaciones.md). Todas las cuentas y los QR: [`README.md`](README.md).
 
 ## 1. Antes de empezar
 - **Navegador:** Chrome o Edge (Firefox no reconoce voz). Permite el micrófono.
@@ -93,7 +93,7 @@ Marca cada casilla al comprobarla.
 - [ ] Activa "reporte anónimo": la supervisora ve "Operario anónimo".
 - [ ] Cierra sesión: resumen del turno.
 
-### 4.7 HSE (pantalla de 1280 px o más)
+### 4.7 HSE (computadora o celular)
 - [ ] Entra con `HSE001`. Revisa tarjetas, gráficos, matriz de precisión y calidad de la conversación.
 - [ ] Filtra por fechas, zona y turno.
 - [ ] "Exportar CSV" y ábrelo.
@@ -104,7 +104,7 @@ Marca cada casilla al comprobarla.
 
 ### 4.9 Instalar y sin señal
 - [ ] En Chrome del celular: menú → "Instalar aplicación".
-- [ ] Con la app ya cargada una vez, activa modo avión (o DevTools → Network → Offline) y dicta un reporte: "Pendiente de envío".
+- [ ] Con la app ya cargada una vez, activa modo avión (o DevTools → Network → Offline) y reporta desde Ayuda → tarjeta de riesgo (sin señal el navegador no transcribe la voz): "Pendiente de envío".
 - [ ] Quita el modo avión: se envía solo en pocos segundos.
 - [ ] ⚠️ **No confíes en la emergencia sin señal:** hoy se pierde.
 
@@ -135,6 +135,6 @@ El micrófono exige HTTPS. Con `mkcert`, genera `certs/localhost.pem` y `certs/l
 | No llega la alerta | Supervisor y operario en la misma sala; recarga la ventana |
 | Tarda mucho o dice "provisional" | Ollama en CPU; usa `LLM_PROVIDER=mock` |
 | No veo "Primero ponte a salvo" | Activa el permiso de emociones en Perfil |
-| `/hse` pide una computadora | La ventana mide menos de 1280 px |
+| Indicadores de HSE vacíos | Rango de fechas del filtro; base encendida (`npm run db:up`) |
 
 Anota cada fallo con: cuenta usada, pantalla, qué dijiste o tocaste y qué pasó.

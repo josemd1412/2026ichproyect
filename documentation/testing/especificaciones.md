@@ -40,7 +40,7 @@ Perfil de cada usuario: velocidad y volumen de voz, modo silencio, tema, reporte
 | S01 | Alertas del turno | `/supervisor` | Supervisor, HSE | Lista por severidad; en escritorio (≥ 1280 px) 3 columnas con filtros y teclado |
 | S02 | Alerta entrante | (sobre S01 y S03) | Supervisor | Roja: pantalla completa que exige "Recibido" |
 | S03 | Detalle | `/supervisor/reporte/:id` | Supervisor, HSE | Acciones sobre el reporte |
-| H01 | Indicadores | `/hse` | HSE, admin | Gráficos, precisión de la IA, calidad de la conversación, CSV |
+| H01 | Indicadores | `/hse` | HSE, admin | Gráficos, precisión de la IA, calidad de la conversación, CSV (escritorio y celular) |
 
 No existe la pantalla H02 (administrar protocolos y vocabulario).
 
@@ -165,3 +165,4 @@ El despliegue en Render respondía el 07/12/2026 con `LLM_PROVIDER=mock`: **no u
 | 6 | No se puede decir "estoy en zona 4" para cambiar de zona. | Baja |
 | 7 | No implementado: H02, escritura de protocolos y vocabulario, `/stt` (Whisper) y adjuntar foto. Algunas rutas figuran en el contrato pero responden 404 o error. | Baja |
 | 8 | El reconocimiento de voz depende de Chrome o Edge y de internet. | Límite |
+| 9 | El permiso "usar mi voz" no se aplica: sin él, el micrófono se abre igual. | Media |

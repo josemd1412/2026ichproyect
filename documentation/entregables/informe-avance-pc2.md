@@ -199,7 +199,7 @@ Las demás condiciones (dificultades del habla, mudez o pérdida temporal de la 
 
 **Plataformas:** una sola PWA con **2 interfaces**, diseñada primero para celular (*mobile-first*):
 - **Celular (prioritaria):** toda la experiencia del operario (P00–P09) y el supervisor en campo (dashboard compacto S01, alertas S02 y detalle S03).
-- **Desktop (secundaria):** el supervisor en la caseta (dashboard completo con filtros, S01 y S03) y el ingeniero HSE (H01 y H02).
+- **Desktop (secundaria):** el supervisor en la caseta (dashboard completo con filtros, S01 y S03) y el ingeniero HSE (H01 y H02). H01 también se puede consultar en el celular, en una sola columna.
 
 **Dentro del alcance:** reporte por voz con estructuración y clasificación por LLM, semáforo de severidad, confirmación y corrección por voz, modo emergencia, salas por zona y turno con alertas en tiempo real al supervisor, dashboard de supervisor, perfil personalizado persistente, reconocimiento positivo, ayuda contextual, modo offline básico, datos simulados y capa de abstracción del LLM.
 
@@ -550,7 +550,7 @@ Interfaz: 📱 = celular (prioritaria), 💻 = desktop.
 | S01 | Dashboard del turno | Supervisor | 📱 compacto · 💻 completo | Contadores, alertas ordenadas por severidad, filtros y estado de la sala (quién está conectado). |
 | S02 | Alerta entrante (*overlay*) | Supervisor | 📱 💻 | Tarjeta grande de severidad con botón "Recibido". |
 | S03 | Detalle del reporte | Supervisor | 📱 💻 | Datos, transcripción, etiqueta "Sugerido por IA", cambiar severidad, asignar, cerrar y "Reconocer". |
-| H01 | Indicadores y exportación | HSE | 💻 | Gráficos por zona, tipo y turno, y exportación CSV. |
+| H01 | Indicadores y exportación | HSE | 💻 📱 | Gráficos por zona, tipo y turno, y exportación CSV. |
 | H02 | Protocolos y vocabulario | HSE | 💻 | CRUD del catálogo. |
 
 ### 10.2 Diagrama de interacciones entre pantallas

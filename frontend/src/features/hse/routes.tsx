@@ -13,8 +13,7 @@ const H01Indicators = lazy(() =>
 
 /**
  * Rutas del ingeniero HSE (FE9). Rol de interfaz `hse` (incluye al administrador, que FE2 mapea a
- * esta interfaz). Solo desktop (≥ 1280 px, informe §10.1 H01 💻): en una pantalla más chica,
- * `RouteGuard` muestra el aviso "Ábrela en una computadora".
+ * esta interfaz). Desktop (≥ 1280 px, informe §10.1 H01 💻) y celular 📱 (una sola columna).
  */
 export const routes: FeatureRoute[] = [
   {
@@ -28,6 +27,6 @@ export const routes: FeatureRoute[] = [
       </RequireSession>
     ),
     roles: ['hse'],
-    platforms: ['desktop'],
+    platforms: ['desktop', 'mobile'],
   },
 ];

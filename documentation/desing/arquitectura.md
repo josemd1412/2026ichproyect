@@ -205,7 +205,7 @@ Una sola PWA, diseñada primero para celular (*mobile-first*): los estilos base 
 | Interfaz | Prioridad | Usuarios | Pantallas | Características |
 | :--- | :--- | :--- | :--- | :--- |
 | 📱 Celular (`MobileShell`) | **Alta**: se diseña y construye primero | Operario; supervisor en campo | P00–P09; S01 compacto, S02, S03 | Una columna, botones ≥ 20 mm, voz, vibración y offline. Instalable desde el navegador del celular. |
-| 💻 Desktop (`DesktopShell`) | Secundaria | Supervisor en la caseta; ingeniero HSE | S01 completo, S02, S03; H01, H02 | Varias columnas (lista + detalle), filtros, gráficos, exportación CSV y navegación por teclado (WCAG 2.2 AA). |
+| 💻 Desktop (`DesktopShell`) | Secundaria | Supervisor en la caseta; ingeniero HSE | S01 completo, S02, S03; H01, H02 (H01 también en celular, en una columna) | Varias columnas (lista + detalle), filtros, gráficos, exportación CSV y navegación por teclado (WCAG 2.2 AA). |
 
 Las features (`operario`, `supervisor`, `hse`) y el `core` (voz, API, tiempo real) son los mismos en las dos interfaces. Solo cambian el *layout* y la densidad de información.
 

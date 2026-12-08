@@ -1,4 +1,5 @@
 import type { RiskStatus } from '../../../design-system';
+import { usePlatform } from '../../../app/AppShell';
 import { ChartFigure } from './ChartFigure';
 import { SHAPE_NAMES, SHAPE_PATHS } from './SeverityMark';
 
@@ -25,11 +26,13 @@ export interface BarChartProps {
   description?: string;
 }
 
-const WIDTH = 480;
+/** Medidas del dibujo: en el celular el lienzo es angosto para que el texto no se encoja. */
+const SIZES = {
+  desktop: { width: 480, labelW: 176, valueW: 64 },
+  mobile: { width: 330, labelW: 162, valueW: 46 },
+};
 const ROW = 36;
 const BAR = 22;
-const LABEL_W = 176;
-const VALUE_W = 64;
 
 /** Resumen textual del gráfico: total y categoría mayor (empates incluidos). */
 export function describeBars(items: readonly BarItem[], unit: string, fmt: (v: number) => string) {
@@ -57,6 +60,7 @@ export function BarChart({
   unit = 'reportes',
   description,
 }: BarChartProps) {
+  const { width: WIDTH, labelW: LABEL_W, valueW: VALUE_W } = SIZES[usePlatform()];
   const max = Math.max(1, ...items.map((i) => i.value));
   const barSpace = WIDTH - LABEL_W - VALUE_W;
   const height = Math.max(1, items.length) * ROW + 8;

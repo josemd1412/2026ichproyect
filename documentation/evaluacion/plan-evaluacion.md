@@ -3,7 +3,7 @@
 Aplica la Lección 12 (*Introducción a la evaluación*: marco DECIDE, tipos de evaluación, ética, validez) y la Lección 13 (*Evaluación UX con IA*: proceso híbrido IA + experto, fórmula de severidad, NASA-TLX, accesibilidad con *axe-core*, Fitts en nuevas modalidades).
 
 > Las metas cuantitativas salen del informe: criterios de usabilidad §8.1 y RNF de §4.3 ([informe](../entregables/informe-avance-pc2.md)).
-> Los formularios (consentimiento, cuestionario demográfico, guía del moderador) serán los materiales del curso (`MATERIALES/`) cuando se habiliten para esta etapa.
+> Los formularios (guía del moderador, cuestionario demográfico, consentimiento, guía de notas con SUS y NASA-TLX, agradecimiento y ASQ/PSSUQ) son los materiales del curso adaptados a SafeMine: archivos `*_SafeMine.docx` en [`../MATERIALES/`](../MATERIALES/).
 
 ---
 
@@ -41,6 +41,7 @@ Según la Lección 12, la evaluación es iterativa y no solo se hace al final:
 | *axe-core* + Lighthouse | Sin usuarios (automático) | WCAG 2.2, contraste, instalable | RNF-02, RNF-03, RNF-13 |
 | Prueba de usabilidad (5–8 participantes, 6 tareas) | Controlada con usuarios | Éxito, tiempo, errores | §8.1 |
 | SUS y NASA-TLX | Consulta a usuarios | Satisfacción y carga cognitiva | §8.1 |
+| ASQ (tras cada tarea) y PSSUQ (al final), Lewis 1995 | Consulta a usuarios | Satisfacción por escenario y del sistema (1–7, menor es mejor) | §8.1 (Satisfacción) |
 | Telemetría conversacional | Análisis de *logs* | Turnos, fallos por etapa, latencias | RNF-05, RNF-19 |
 | Auditoría de sesgo del ASR | Controlada | WER por acento y género | RNF-04, RNF-20 |
 | Precisión de la IA vs experto | Sin usuarios | Coincidencia de severidad | RF-06 |
@@ -89,7 +90,7 @@ Según los *checks* de la Lección 13, durante la prueba se verifica que el usua
 | 4 | Reclutar 5–8 participantes, variando acento y género (para RNF-20) | Equipo |
 | 5 | 6 tareas: T1 reporte normal, T2 corrección, T3 emergencia, T4 reportar sin señal, T5 pedir ayuda, T6 supervisor gestiona una alerta | Equipo |
 | 6 | Ejecutar las pruebas con guantes y ruido de 85 dB, registrando éxito, tiempo, errores y turnos | Moderador + observador |
-| 7 | SUS, NASA-TLX y 3 preguntas abiertas | Moderador |
+| 7 | ASQ tras cada tarea; al final PSSUQ, SUS, NASA-TLX y 3 preguntas abiertas | Moderador |
 | 8 | Revisión experta (heurística + VUI) | Equipo |
 | 9 | Análisis: patrones, fallos por etapa (telemetría) y severidad *S* | Equipo + IA |
 | 10 | Informe de evaluación con recomendaciones priorizadas | Equipo |

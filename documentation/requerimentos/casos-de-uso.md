@@ -137,7 +137,7 @@ flowchart LR
 ## CU-09 – Ver indicadores y exportar
 | Campo | Detalle |
 | :--- | :--- |
-| Actores | Ingeniero HSE (interfaz desktop) |
+| Actores | Ingeniero HSE (interfaz desktop; consulta también en celular) |
 | HU / RF | HU-19 / RF-24 |
 | Flujo principal | 1. Abre H01. 2. Elige un rango de fechas y filtros. 3. El sistema muestra gráficos (por zona, tipo, severidad, tiempo de cierre y precisión de la IA). 4. Toca "Exportar CSV" y el sistema genera el archivo. |
 | Flujos alternos | **3a.** Sin datos en el rango → mensaje "No hay reportes en estas fechas". |

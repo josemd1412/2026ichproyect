@@ -1,3 +1,4 @@
+import { usePlatform } from '../../../app/AppShell';
 import { formatDay, formatDecimal, formatInt, formatLongDay } from '../format';
 import { ChartFigure } from './ChartFigure';
 
@@ -6,7 +7,8 @@ export interface DailyPoint {
   total: number;
 }
 
-const WIDTH = 960;
+/** Lienzo angosto en el celular para que las fechas no se encojan. */
+const WIDTHS = { desktop: 960, mobile: 340 };
 const HEIGHT = 220;
 const LEFT = 40;
 const RIGHT = 12;
@@ -39,12 +41,15 @@ function tickStep(days: number): number {
  * fechas espaciadas; la tabla alternativa lista todos los días.
  */
 export function DailyChart({ points }: { points: readonly DailyPoint[] }) {
+  const mobile = usePlatform() === 'mobile';
+  const WIDTH = WIDTHS[mobile ? 'mobile' : 'desktop'];
   const max = Math.max(1, ...points.map((p) => p.total));
   const plotW = WIDTH - LEFT - RIGHT;
   const plotH = HEIGHT - TOP - BOTTOM;
   const slot = plotW / Math.max(1, points.length);
   const barW = Math.max(1, slot * 0.7);
-  const step = tickStep(points.length);
+  // En el celular caben menos fechas en el eje.
+  const step = tickStep(points.length) * (mobile ? 2 : 1);
   const yTicks = [0, Math.round(max / 2), max].filter((v, i, a) => a.indexOf(v) === i);
 
   return (
@@ -95,7 +100,7 @@ export function DailyChart({ points }: { points: readonly DailyPoint[] }) {
                     height={h}
                     className="sm-hse-fill--accent"
                   />
-                  {i % step === 0 || i === points.length - 1 ? (
+                  {i % step === 0 || (!mobile && i === points.length - 1) ? (
                     <text
                       x={x + barW / 2}
                       y={HEIGHT - 10}

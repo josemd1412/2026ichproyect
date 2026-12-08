@@ -11,6 +11,7 @@
  * Los reportes nunca se borran (RNF-08): no hay función de borrado.
  */
 import {
+  DEFAULT_SEVERITY,
   RISK_TYPES,
   UNDO_WINDOW_MS,
   canTransition,
@@ -531,6 +532,8 @@ export async function correctReport(
   if (patch.tipo !== undefined && patch.tipo !== row.tipo) {
     const protocolo = await findProtocol(patch.tipo, row.transcripcion, prisma);
     data.protocoloId = isGenericProtocol(protocolo) ? null : protocolo.id;
+    // Incendio, gas o persona herida son peligro: la corrección nunca los deja por debajo.
+    if (DEFAULT_SEVERITY[patch.tipo] === 'rojo') data.severidadIA = 'rojo';
   }
   // La sala sigue a la zona corregida (mismo turno), para que la alerta llegue a quien corresponde.
   if (nuevaZona && row.roomId) {

@@ -41,7 +41,9 @@ function timeLabel(iso: string): string {
   const date = new Date(iso);
   const hh = String(date.getHours()).padStart(2, '0');
   const mm = String(date.getMinutes()).padStart(2, '0');
-  return `${hh}:${mm}`;
+  const dd = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return `${dd}/${month} · ${hh}:${mm}`;
 }
 
 function ReportCard({ report }: { report: Report }) {
@@ -70,7 +72,7 @@ function ReportCard({ report }: { report: Report }) {
           <dd>{zoneLabel(report.zonaId)}</dd>
         </div>
         <div>
-          <dt>Hora</dt>
+          <dt>Fecha</dt>
           <dd>
             <time dateTime={report.creadoEn}>{timeLabel(report.creadoEn)}</time>
           </dd>

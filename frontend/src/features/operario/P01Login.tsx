@@ -198,7 +198,7 @@ export function LoginScreen() {
                     key={p}
                     variant={prefix === p ? 'primary' : 'secondary'}
                     aria-pressed={prefix === p}
-                    onClick={() => setCode(p + splitCode(code).digits)}
+                    onClick={() => setCode(p)}
                   >
                     {p}
                   </Button>
@@ -216,6 +216,7 @@ export function LoginScreen() {
                   variant="secondary"
                   onClick={() => {
                     setStep('codigo');
+                    setCode('');
                     setPin('');
                   }}
                 >

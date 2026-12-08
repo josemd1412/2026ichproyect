@@ -614,3 +614,36 @@ html[data-theme='claro'] .sm-s01 .sm-drop__option[aria-pressed='true'] {
   background: transparent;
   color: var(--color-text);
 }
+
+/* Aviso de nuevo reporte en el celular: el texto va debajo de la señal, a todo el ancho. */
+.sm-sup-notice__head {
+  flex-wrap: wrap;
+}
+
+.sm-sup-notice__title {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+
+.sm-sup-notice__actions {
+  gap: var(--space-4);
+}
+
+.sm-sup-notice__actions .sm-button {
+  flex: 1 1 8rem;
+}
+
+/* S02: el título se ve al abrir y "Recibido" queda siempre a mano, abajo. */
+.sm-s02 > * {
+  flex-shrink: 0;
+}
+
+.sm-s02 .sm-status--full .sm-status__shape {
+  width: min(32vw, 8rem);
+  height: min(32vw, 8rem);
+}
+
+.sm-s02__ack {
+  position: sticky;
+  bottom: 0;
+}

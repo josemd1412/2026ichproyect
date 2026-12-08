@@ -59,7 +59,7 @@ export function effectiveSeverity(report: Report): Severity {
 
 /** Rojo o emergencia: alerta bloqueante (S02 a pantalla completa, HU-15 criterio 2). */
 export function isRedAlert(report: Report): boolean {
-  return report.emergencia || effectiveSeverity(report) === 'rojo';
+  return effectiveSeverity(report) === 'rojo';
 }
 
 /** Mismo orden que el servidor: primero peligro y, dentro de cada grupo, la más reciente. */

@@ -19,14 +19,15 @@ export const SEVERITY_LABELS: Readonly<Record<Severity, string>> = {
 };
 
 /**
- * Severidad vigente: la que fijó el supervisor o, si no la cambió, la de la IA (RF-12).
- * Una emergencia siempre cuenta como roja.
+ * Severidad vigente: la que fijó el supervisor (RF-12); si no la cambió, roja para una emergencia
+ * y, en lo demás, la de la IA.
  */
 export function effectiveSeverity(
   row: Pick<DbReport, 'severidadFinal' | 'severidadIA' | 'emergencia'>,
 ): Severity {
+  if (row.severidadFinal) return row.severidadFinal;
   if (row.emergencia) return 'rojo';
-  return row.severidadFinal ?? row.severidadIA ?? 'ambar';
+  return row.severidadIA ?? 'ambar';
 }
 
 /** Si el reporte es una alerta roja (va también a la brigada y se escala sin acuse). */

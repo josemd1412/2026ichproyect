@@ -11,3 +11,4 @@ export {
   type VocabularyTerm,
 } from './classify.js';
 export { normalizeText } from './normalize.js';
+export { DEFAULT_SEVERITY } from './dictionary.js';

@@ -282,6 +282,22 @@ afterEach(() => {
 // ── Tests ──────────────────────────────────────────────────────────────────
 
 describe('P02 – Toca para hablar (HU-02)', () => {
+  it('sin el permiso de voz, tocar el botón no abre el micrófono y explica qué hacer', async () => {
+    backend();
+    renderOperario();
+    await screen.findByRole('button', { name: 'Toca para hablar' });
+    act(() =>
+      useSessionStore.setState({
+        profile: makeProfile({
+          consentimientos: { voz: false, emociones: false, vocabulario: false },
+        }),
+      }),
+    );
+    fireEvent.click(talkButton());
+    expect(input.start).not.toHaveBeenCalled();
+    expect(spoken.join(' ')).toContain('El permiso de voz está apagado');
+  });
+
   it('botón ≥ 50 % de la pantalla, objetivos táctiles, zona, turno, red, saludo y huecos', async () => {
     backend();
     renderOperario();
@@ -701,10 +717,15 @@ describe('Correcciones de la evaluación formativa (EVF.1 a EVF.4)', () => {
     const cards = within(list).getAllByRole('button');
     expect(cards.map((c) => c.textContent)).toEqual([
       'Derrame',
-      'Fuego',
+      'Caída de objetos',
       'Derrumbe',
+      'Fuego',
       'Eléctrico',
+      'Presencia de gas',
       'Acto inseguro',
+      'Condición insegura',
+      'Falta de EPP',
+      'Persona herida',
     ]);
     expect(cards[0]!.getAttribute('aria-pressed')).toBe('true');
     // Botones ≥ 76 px y separación ≥ 32 px (RNF-01): las mismas tarjetas de P08.

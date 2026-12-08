@@ -573,3 +573,11 @@
   padding-inline: var(--space-1);
   font-size: clamp(0.9375rem, 4.6vw, var(--font-size-label));
 }
+
+/*
+ * Con un aviso largo, el botón de hablar cede alto para que Ayuda y EMERGENCIA no salgan de la
+ * pantalla. Sin avisos sigue ocupando todo el espacio libre (≥ 50 %, HU-02).
+ */
+.sm-p02 .sm-talk--hero {
+  min-height: 30dvh !important;
+}

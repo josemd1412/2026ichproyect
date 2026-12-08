@@ -18,7 +18,7 @@ export const CONSENT_OPTIONS: readonly ConsentOption[] = [
     key: 'voz',
     label: 'Usar mi voz para reportar',
     detail:
-      'El micrófono se abre solo mientras mantienes el botón. Se guarda el texto, nunca el audio. Sin este permiso puedes usar los botones.',
+      'El micrófono se abre cuando tocas el botón y se cierra al tocarlo otra vez. Se guarda el texto, nunca el audio. Sin este permiso puedes usar los botones.',
   },
   {
     key: 'emociones',

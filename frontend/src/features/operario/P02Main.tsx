@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Button } from '../../design-system';
+import { OFFLINE_SAVED_MESSAGE, useOfflineQueue } from '../../core/offline';
 import { useSessionStore } from '../../core/store';
 import { pickBackchannel } from '../../content/microcopy/backchannel';
 import type { PushToTalkResult } from '../../core/voice';
@@ -139,7 +140,11 @@ export function MainScreen() {
   const listening = ptt.state === 'escuchando';
   const showP03 = listening || ptt.state === 'procesando' || processing;
   const greeting = user ? buildGreeting(user, sala) : null;
-  const status = notice ?? spoken?.texto ?? greeting;
+  // "Lo guardé y lo envío…" deja de ser cierto cuando ya no queda nada por enviar.
+  const { pendientes } = useOfflineQueue();
+  const message = notice ?? spoken?.texto;
+  const stale = pendientes === 0 && message?.startsWith(OFFLINE_SAVED_MESSAGE);
+  const status = (stale ? null : message) ?? greeting;
 
   return (
     <section

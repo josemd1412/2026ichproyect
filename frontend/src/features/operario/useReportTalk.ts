@@ -15,7 +15,13 @@ import {
   offerSupervisor,
 } from './P08helpState';
 import { getReportFlowDeps } from './reportFlow';
-import { FASTER_MESSAGE, FASTEST_MESSAGE, SLOWER_MESSAGE, SLOWEST_MESSAGE } from './reportCopy';
+import {
+  FASTER_MESSAGE,
+  FASTEST_MESSAGE,
+  SLOWER_MESSAGE,
+  SLOWEST_MESSAGE,
+  VOICE_OFF_MESSAGE,
+} from './reportCopy';
 
 export interface ReportTalkOptions extends UsePushToTalkOptions {
   /**
@@ -30,6 +36,8 @@ export interface ReportTalkOptions extends UsePushToTalkOptions {
 export function useReportTalk({ helpContext, ...options }: ReportTalkOptions = {}): UsePushToTalk {
   const deps = getReportFlowDeps();
   const navigate = useNavigate();
+  // Sin el permiso "usar mi voz" el micrófono no se abre (Ley 29733, P00).
+  const voiceOff = useSessionStore((s) => s.profile?.consentimientos?.voz === false);
 
   function openHelp(state: HelpLocationState) {
     if (!helpContext) return;
@@ -68,6 +76,7 @@ export function useReportTalk({ helpContext, ...options }: ReportTalkOptions = {
     telemetry: deps.telemetry(),
     now: deps.now,
     ...options,
+    disabled: voiceOff || options.disabled,
     onResult,
   });
 
@@ -78,7 +87,9 @@ export function useReportTalk({ helpContext, ...options }: ReportTalkOptions = {
     // `miss` cambia en cada render; solo importa cada vez que aparece el aviso.
   }, [helpContext, noSpeech]);
 
-  return ptt;
+  if (!voiceOff) return ptt;
+  const explain = () => void deps.output().speak(VOICE_OFF_MESSAGE);
+  return { ...ptt, press: explain, bind: { ...ptt.bind, onClick: explain } };
 }
 
 /**

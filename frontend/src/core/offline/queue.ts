@@ -107,6 +107,14 @@ export interface OfflineQueue {
   nextRetryIn(): number | null;
 }
 
+/**
+ * Elementos que otra parte de la app está enviando (la emergencia con P06 abierta): la cola los
+ * guarda pero no los envía. Al recargar la app el conjunto está vacío y se envían solos.
+ */
+const held = new Set<string>();
+export const holdQueued = (clientId: string) => void held.add(clientId);
+export const releaseQueued = (clientId: string) => void held.delete(clientId);
+
 export function createOfflineQueue(partial: Partial<OfflineQueueDeps> = {}): OfflineQueue {
   const deps: OfflineQueueDeps = { ...defaultOfflineDeps(), ...partial };
   let inFlight: Promise<SyncResult> | null = null;
@@ -133,7 +141,7 @@ export function createOfflineQueue(partial: Partial<OfflineQueueDeps> = {}): Off
 
   function schedule(items: readonly QueueItem[]) {
     clearTimer();
-    const waiting = mine(items).filter((i) => i.estado !== 'rechazado');
+    const waiting = mine(items).filter((i) => i.estado !== 'rechazado' && !held.has(i.clientId));
     if (waiting.length === 0 || !cleanup) return;
     const head = waiting[0]!;
     const delay =
@@ -166,7 +174,8 @@ export function createOfflineQueue(partial: Partial<OfflineQueueDeps> = {}): Off
 
   async function runSync(): Promise<SyncResult> {
     let items = await publish();
-    const eligible = () => mine(items).filter((i) => i.estado !== 'rechazado');
+    const eligible = () =>
+      mine(items).filter((i) => i.estado !== 'rechazado' && !held.has(i.clientId));
     if (eligible().length === 0) {
       useOfflineQueueStore.setState({ needsLogin: false });
       return { enviados: 0, restantes: items.length, necesitaSesion: false };

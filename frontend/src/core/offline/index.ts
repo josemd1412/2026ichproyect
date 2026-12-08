@@ -7,6 +7,8 @@ export {
   defaultOfflineDeps,
   EMERGENCY_RETRY_MS,
   getOfflineQueue,
+  holdQueued,
+  releaseQueued,
   isOfflineFailure,
   resetOfflineQueue,
   RETRY_BASE_MS,

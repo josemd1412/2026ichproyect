@@ -449,6 +449,7 @@ export async function correctReport(
       triage: {
         ...current.triage,
         tipo: res.report.tipo,
+        severidad: tipoCambio ? res.report.severidadIA : current.triage.severidad,
         zona: zone?.corto ?? current.triage.zona,
         ubicacion: res.report.ubicacion,
         descripcion: res.report.descripcion,

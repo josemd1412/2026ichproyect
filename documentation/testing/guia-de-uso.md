@@ -106,7 +106,7 @@ Marca cada casilla al comprobarla.
 - [ ] En Chrome del celular: menú → "Instalar aplicación".
 - [ ] Con la app ya cargada una vez, activa modo avión (o DevTools → Network → Offline) y reporta desde Ayuda → tarjeta de riesgo (sin señal el navegador no transcribe la voz): "Pendiente de envío".
 - [ ] Quita el modo avión: se envía solo en pocos segundos.
-- [ ] ⚠️ **No confíes en la emergencia sin señal:** hoy se pierde.
+- [ ] Lanza una emergencia sin señal: queda pendiente y llega al volver la red.
 
 En local, la prueba sin señal necesita la versión compilada: `npm run build && npm start` (http://localhost:3000).
 

@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import type { Protocol, Report, ReportUpdatedPayload } from '@safemine/shared';
+import { getOfflineQueue, holdQueued, releaseQueued } from '../../core/offline';
 import { api, ApiRequestError, toFriendlyMessage } from '../../core/api';
 import { useSessionStore } from '../../core/store';
 import {
@@ -66,6 +67,42 @@ const DEFAULT_STEPS = ['Aléjate del peligro.', 'Espera a la brigada en un lugar
 
 let retryTimer: ReturnType<typeof setTimeout> | null = null;
 
+/** Copia guardada en el celular de la emergencia que no pudo salir (RNF-06). */
+let savedId: string | null = null;
+let sending = false;
+
+async function keepSafe(texto: string | null, zonaActual: string | null): Promise<void> {
+  if (savedId) return;
+  const clientId = `emergencia-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+  savedId = clientId;
+  holdQueued(clientId);
+  await getOfflineQueue()
+    .enqueue({ clientId, tipo: 'emergencia', texto: texto ?? '', zonaActual })
+    .catch(() => undefined);
+}
+
+/** Ya salió por otra vía: se borra la copia. */
+function dropSaved(): void {
+  const id = savedId;
+  if (!id) return;
+  savedId = null;
+  void getOfflineQueue()
+    .remove(id)
+    .catch(() => undefined)
+    .finally(() => releaseQueued(id));
+}
+
+/** Se cierra P06 sin haberla enviado: la cola se encarga de enviarla. */
+function handOverToQueue(): void {
+  const id = savedId;
+  if (!id) return;
+  savedId = null;
+  releaseQueued(id);
+  void getOfflineQueue()
+    .sync()
+    .catch(() => undefined);
+}
+
 function clearRetry() {
   if (retryTimer !== null) clearTimeout(retryTimer);
   retryTimer = null;
@@ -85,10 +122,13 @@ async function sendEmergency(first: boolean): Promise<boolean> {
   const deps = getReportFlowDeps();
   const { texto } = useEmergency.getState();
   const zonaActual = useSessionStore.getState().sala?.zonaId ?? null;
+  sending = true;
   try {
     const res = await api.call('emergency', {
       body: { ...(texto ? { texto } : {}), zonaActual },
     });
+    sending = false;
+    dropSaved();
     if (useEmergency.getState().phase === 'inactiva') return false; // se cerró mientras esperaba
     clearRetry();
     useEmergency.setState({
@@ -104,7 +144,12 @@ async function sendEmergency(first: boolean): Promise<boolean> {
     void deps.output().speak(`${EMERGENCY_SELF_PROTECTION} ${res.instrucciones.join(' ')}`);
     return true;
   } catch (failure) {
-    if (useEmergency.getState().phase === 'inactiva') return false;
+    sending = false;
+    if (isTransient(failure)) await keepSafe(texto, zonaActual);
+    if (useEmergency.getState().phase === 'inactiva') {
+      handOverToQueue(); // se cerró P06 mientras se intentaba
+      return false;
+    }
     const aviso = isTransient(failure) ? EMERGENCY_OFFLINE : toFriendlyMessage(failure);
     useEmergency.setState({ phase: 'sin_conexion', aviso });
     if (first) {
@@ -218,5 +263,6 @@ export async function markFalseAlarm(): Promise<boolean> {
 /** Cierra P06 (o tests). */
 export function resetEmergency(): void {
   clearRetry();
+  if (!sending) handOverToQueue();
   useEmergency.setState({ ...INITIAL });
 }

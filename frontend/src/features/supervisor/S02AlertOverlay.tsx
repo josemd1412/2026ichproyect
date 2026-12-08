@@ -50,7 +50,10 @@ export function BlockingAlertOverlay({
   const dialogRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    dialogRef.current?.querySelector<HTMLButtonElement>('.sm-s02__ack')?.focus();
+    // Sin desplazar: al abrir se debe leer el título de la alerta.
+    dialogRef.current
+      ?.querySelector<HTMLButtonElement>('.sm-s02__ack')
+      ?.focus({ preventScroll: true });
     const ring = () => {
       vibrate('larga');
       playAlertSound('alarma');

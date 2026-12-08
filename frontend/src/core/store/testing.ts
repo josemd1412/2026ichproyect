@@ -17,7 +17,7 @@ export function makeProfile(overrides: Partial<Profile> = {}): Profile {
     anonimoPorDefecto: false,
     zonaHabitualId: 'z3',
     turnoId: 't-dia',
-    consentimientos: { voz: false, emociones: false, vocabulario: false },
+    consentimientos: { voz: true, emociones: false, vocabulario: false },
     palabrasPorMinuto: null,
     racha: 0,
     insignias: [],

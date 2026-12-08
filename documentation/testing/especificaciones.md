@@ -72,7 +72,7 @@ Salas por zona y turno (3 zonas × 2 turnos), presencia de conectados, acuse al 
 - Mensajes variados, sin culpa; resumen del turno al cerrar sesión.
 
 ### Sin conexión
-La app abre sin red y guarda los reportes en el celular para enviarlos al volver la señal. **La emergencia sin red no está bien resuelta** (§11).
+La app abre sin red y guarda los reportes en el celular para enviarlos al volver la señal. La emergencia sin red también se guarda y se envía al volver la señal.
 
 ### Accesibilidad
 Semáforo con color, forma, texto y vibración; botones grandes; 3 temas (claro por defecto, oscuro y sol; se cambian en Perfil); velocidad de voz y modo silencio; texto de todo lo que se dice.
@@ -157,10 +157,8 @@ El despliegue en Render respondía el 07/12/2026 con `LLM_PROVIDER=mock`: **no u
 
 | # | Problema | Gravedad |
 | :-: | :--- | :--- |
-| 1 | Una **emergencia sin señal no se guarda**: se pierde al salir de la pantalla. | Alta |
-| 2 | Si el servidor no responde, la emergencia dice "AYUDA EN CAMINO" sin haberse enviado. | Alta |
-| 3 | Algunos botones están muy juntos, hay letra de 12 px y con texto al 200 % se desborda. | Media |
-| 4 | No se puede decir "estoy en zona 4" para cambiar de zona. | Baja |
-| 5 | No implementado: H02, escritura de protocolos y vocabulario, `/stt` (Whisper) y adjuntar foto. Algunas rutas figuran en el contrato pero responden 404 o error. | Baja |
-| 6 | El reconocimiento de voz depende de Chrome o Edge y de internet. | Límite |
-| 7 | El permiso "usar mi voz" no se aplica: sin él, el micrófono se abre igual. | Media |
+| 1 | Si el servidor no responde, la emergencia dice "AYUDA EN CAMINO" sin haberse enviado. | Alta |
+| 2 | Algunos botones están muy juntos, hay letra de 12 px y con texto al 200 % se desborda. | Media |
+| 3 | No se puede decir "estoy en zona 4" para cambiar de zona. | Baja |
+| 4 | No implementado: H02, escritura de protocolos y vocabulario, `/stt` (Whisper) y adjuntar foto. Algunas rutas figuran en el contrato pero responden 404 o error. | Baja |
+| 5 | El reconocimiento de voz depende de Chrome o Edge y de internet. | Límite |

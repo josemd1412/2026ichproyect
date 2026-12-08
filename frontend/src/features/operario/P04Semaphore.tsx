@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { FormEvent } from 'react';
-import type { RiskType } from '@safemine/shared';
+import { RISK_TYPES, type RiskType } from '@safemine/shared';
 import { RISK_CARDS } from '../../content/microcopy/help';
 import { useNavigate } from 'react-router-dom';
 import { Button, StatusShape } from '../../design-system';
@@ -60,9 +60,11 @@ import './P08help.css';
 import './report.css';
 
 /** Tipos que se pueden elegir por toque: las tarjetas de P08 (sin "Hablar"). */
-const TYPE_CARDS = RISK_CARDS.filter(
-  (card): card is (typeof RISK_CARDS)[number] & { tipo: RiskType } => card.tipo !== null,
-);
+/** Todos los tipos (menos "otro"); los que tienen tarjeta en Ayuda conservan nombre e ícono. */
+const TYPE_CARDS = RISK_TYPES.filter((tipo) => tipo !== 'otro').map((tipo) => {
+  const card = RISK_CARDS.find((c) => c.tipo === tipo);
+  return { tipo, label: card?.label ?? RISK_LABELS[tipo], icon: card?.icon ?? null };
+});
 
 type TouchEditor = 'menu' | 'tipo' | 'lugar';
 
@@ -292,6 +294,11 @@ export function SemaphoreScreen() {
     return () => clearTimeout(timer);
   }, [waitingAnswer, promptSeq]);
 
+  // En el celular las opciones de corrección quedan bajo los botones fijos: se traen a la vista.
+  useEffect(() => {
+    if (editor) document.querySelector('.sm-p04__correct')?.scrollIntoView?.({ block: 'start' });
+  }, [editor]);
+
   if (!draft) return null;
 
   const { triage, protocolo, report } = draft;
@@ -446,7 +453,7 @@ export function SemaphoreScreen() {
                   disabled={busy || sending}
                   onClick={() => void chooseType(card.tipo)}
                 >
-                  <RiskCardIcon icon={card.icon} />
+                  {card.icon ? <RiskCardIcon icon={card.icon} /> : null}
                   <span>{card.label}</span>
                 </button>
               </li>

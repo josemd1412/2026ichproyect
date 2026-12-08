@@ -38,3 +38,12 @@
 - La brigada ordena por **última modificación**, no por hora de creación. Su propio "Recibido" no reordena.
 - Asignar a "Brigada de emergencia" ahora le llega con **aviso a pantalla completa** y la acción pedida, sea cual sea el color (antes solo veía las rojas y sin aviso).
 - Sin cambios de base de datos.
+
+## Prompt – Pruebas en el despliegue (celular)
+- Recorrido en Chrome sobre https://2026ichproyect.vercel.app: resultados en `testing/resultados-despliegue-08-12.md`. 13 fallos (4 altos). Sin cambios de código.
+
+## Prompt – Corrección de los 13 fallos del despliegue
+- Emergencia sin señal se guarda y se envía; permiso de voz respetado; aviso del supervisor y alerta a pantalla completa legibles; Emergencia siempre visible.
+- Corregir a un tipo de peligro sube la severidad; todos los tipos al corregir; la severidad del supervisor manda en emergencias.
+- La PWA se actualiza sola; "Cambiar" limpia el código; texto de bienvenida; aviso de "sin señal" se retira; fecha en Mis reportes.
+- 748 pruebas en verde. Sin cambios de base de datos. Pendiente de commit y push.

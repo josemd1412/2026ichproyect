@@ -160,3 +160,6 @@ export function moreDetailsText(protocolo: Protocol | null): string | null {
   const cita = isGenericProtocol(protocolo) ? '' : `Según el protocolo ${protocolo.codigo}: `;
   return `${cita}${parts.join(' ')}`;
 }
+
+export const VOICE_OFF_MESSAGE =
+  'El permiso de voz está apagado. Actívalo en Mi perfil o toca Ayuda para reportar.';

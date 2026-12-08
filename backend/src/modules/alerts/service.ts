@@ -56,6 +56,7 @@ import {
   type TransitionResult,
 } from '../reports';
 import {
+  compareForBrigade,
   compareForSupervisor,
   effectiveSeverity,
   isRedAlert,
@@ -81,6 +82,10 @@ export const FALSE_ALARM_NOTE =
 export const EMERGENCY_NOTE = 'Emergencia enviada sin confirmación.';
 /** Descripción provisional de una emergencia sin texto. */
 export const EMERGENCY_PLACEHOLDER = 'Emergencia reportada con el botón; aún sin descripción.';
+
+/** Añade la acción pedida a la brigada, si la hay. */
+const forBrigade = <T extends object>(report: T, accion: string | undefined) =>
+  accion ? { ...report, accionBrigada: accion } : report;
 
 /** Instrucciones de autoprotección si el catálogo no tiene un protocolo para el riesgo (RF-10). */
 export const SELF_PROTECTION_STEPS: readonly string[] = [
@@ -205,6 +210,8 @@ export class AlertsService {
       viewer.id,
       joinNotes(severityChangeNote(row, severidad), body?.nota),
       severidad,
+      // El "Recibido" de la propia brigada no reordena su lista: no es algo que le envíen.
+      viewer.role === 'brigada',
     );
     return { report: toApiReport(result.row, viewer) };
   }
@@ -237,6 +244,11 @@ export class AlertsService {
         asignadaPorId: viewer.id,
       },
     });
+    // Aviso a la brigada, sea cual sea la severidad: se lo acaban de enviar.
+    if (/brigada/i.test(body.responsable)) {
+      const payload = { report: forBrigade(toApiReport(result.row), body.accion) };
+      await this.safely(() => emitToBrigade('report:new', payload), id);
+    }
     return { report: toApiReport(result.row, viewer), accion: toApiCorrectiveAction(accion) };
   }
 
@@ -586,10 +598,23 @@ export class AlertsService {
     const rows = await this.prisma.report.findMany({
       where: { estado: { notIn: [...DASHBOARD_HIDDEN_STATES] } },
     });
+    const acciones = await this.brigadeActions();
     return rows
-      .filter(isRedAlert)
-      .sort(compareForSupervisor)
-      .map((r) => toApiReport(r, viewer));
+      .filter((r) => isRedAlert(r) || acciones.has(r.id))
+      .sort(compareForBrigade)
+      .map((r) => forBrigade(toApiReport(r, viewer), acciones.get(r.id)));
+  }
+
+  /** Reportes asignados a la brigada → acción pedida (la última si hay varias). */
+  private async brigadeActions(reportId?: string): Promise<Map<string, string>> {
+    const rows = await this.prisma.correctiveAction.findMany({
+      where: {
+        ...(reportId ? { reportId } : {}),
+        responsable: { contains: 'brigada', mode: 'insensitive' },
+      },
+      orderBy: { creadoEn: 'asc' },
+    });
+    return new Map(rows.map((a) => [a.reportId, a.accion]));
   }
 
   // ── Ayuda (RF-19, CU-06 4b) ───────────────────────────────────────────────
@@ -720,12 +745,19 @@ export class AlertsService {
     actorId: string,
     nota: string | null,
     severidadFinal?: Severity,
+    keepUpdatedAt = false,
   ): Promise<TransitionResult> {
     const result = await transitionReport(row.id, to, actorId, nota, {
       prisma: this.prisma,
       now: this.now,
       data: severidadFinal ? { severidadFinal } : {},
     });
+    if (keepUpdatedAt) {
+      result.row = await this.prisma.report.update({
+        where: { id: row.id },
+        data: { actualizadoEn: row.actualizadoEn },
+      });
+    }
     await this.notify(result.row, result.deEstado, result.aEstado, nota);
     return result;
   }
@@ -770,7 +802,11 @@ export class AlertsService {
     const sala = { report: toApiReport(row), deEstado, aEstado, nota };
     if (row.roomId)
       await this.safely(() => emitToRoom(row.roomId!, 'report:updated', sala), row.id);
-    if (brigada) await this.safely(() => emitToBrigade('report:updated', sala), row.id);
+    const accion = (await this.brigadeActions(row.id)).get(row.id);
+    if (brigada || accion) {
+      const payload = { ...sala, report: forBrigade(sala.report, accion) };
+      await this.safely(() => emitToBrigade('report:updated', payload), row.id);
+    }
     const autor = { ...sala, report: toApiReport(row, { id: row.autorId, role: 'operario' }) };
     await this.safely(() => emitToUser(row.autorId, 'report:updated', autor), row.id);
   }
@@ -779,7 +815,9 @@ export class AlertsService {
     const payload = { reportId: row.id, motivo };
     if (row.roomId)
       await this.safely(() => emitToRoom(row.roomId!, 'report:voided', payload), row.id);
-    if (isRedAlert(row)) await this.safely(() => emitToBrigade('report:voided', payload), row.id);
+    if (isRedAlert(row) || (await this.brigadeActions(row.id)).has(row.id)) {
+      await this.safely(() => emitToBrigade('report:voided', payload), row.id);
+    }
   }
 
   private async emitEmergency(row: DbReport, protocolo: Protocol | null): Promise<void> {

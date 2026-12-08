@@ -48,6 +48,11 @@ export function useSupervisorSync(): UseRealtime {
   useRealtimeEvent('report:new', ({ report }) => {
     const s = store.getState();
     s.upsert(report);
+    // Asignación a la brigada: aviso a pantalla completa aunque la alerta ya estuviera recibida.
+    if (brigade && report.accionBrigada) {
+      s.pushBlocking({ report, protocolo: null });
+      return;
+    }
     if (report.estado !== 'ENVIADO') return;
     if (isRedAlert(report)) s.pushBlocking({ report, protocolo: null });
     else s.pushNotice({ kind: 'report', id: `report-${report.id}`, report });
@@ -62,7 +67,10 @@ export function useSupervisorSync(): UseRealtime {
   useRealtimeEvent('report:updated', ({ report }) => {
     const s = store.getState();
     // A la brigada le deja de interesar una alerta que ya no es de peligro.
-    if (report.estado === 'ANULADO' || (brigade && !isRedAlert(report))) s.remove(report.id);
+    const assigned =
+      report.accionBrigada ?? s.reports.find((r) => r.id === report.id)?.accionBrigada;
+    if (report.estado === 'ANULADO' || (brigade && !isRedAlert(report) && !assigned))
+      s.remove(report.id);
     else s.upsert(report);
   });
 

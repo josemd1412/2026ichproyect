@@ -96,6 +96,10 @@ export const Report = z.object({
   estado: ReportState,
   protocoloId: Id.nullable(),
   creadoEn: IsoDateTime,
+  /** Última modificación enviada (ordena la lista de la brigada). */
+  actualizadoEn: IsoDateTime.optional(),
+  /** Acción pedida a la brigada, si el supervisor le asignó el reporte (solo en sus avisos). */
+  accionBrigada: z.string().optional(),
 });
 export type Report = z.infer<typeof Report>;
 

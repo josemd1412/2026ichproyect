@@ -66,7 +66,7 @@ export function DashboardScreen() {
   return (
     <section className="sm-s01" aria-labelledby="s01-titulo">
       <header className="sm-s01__header">
-        <h1 id="s01-titulo">{brigade ? 'Alertas de peligro' : 'Alertas del turno'}</h1>
+        <h1 id="s01-titulo">{brigade ? 'Alertas de la brigada' : 'Alertas del turno'}</h1>
         <p className="sm-s01__presence" aria-live="polite">
           {brigade ? 'Todas las zonas' : connectedLabel(operarios)}
         </p>
@@ -130,7 +130,7 @@ export function DashboardScreen() {
           {status === 'ready' && reports.length === 0 ? (
             <p className="sm-s01__empty">
               {brigade
-                ? 'No hay alertas de peligro por ahora.'
+                ? 'No hay alertas para la brigada por ahora.'
                 : 'No hay alertas abiertas en tu sala. Todo en orden por ahora.'}
             </p>
           ) : null}

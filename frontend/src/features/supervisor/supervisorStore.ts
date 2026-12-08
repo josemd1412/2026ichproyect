@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import type { Protocol, Report, ReportState, Severity } from '@safemine/shared';
 import { api, toFriendlyMessage } from '../../core/api';
-import { compareReports } from './labels';
+import { compareForBrigade, compareReports } from './labels';
 
 /**
  * Estado del supervisor (S01–S03): reportes de la sala, alertas rojas pendientes de "Recibido"
@@ -77,6 +77,10 @@ const INITIAL: SupervisorData = {
 /** Máximo de avisos visibles a la vez (los más antiguos se descartan). */
 export const MAX_NOTICES = 3;
 
+/** La brigada ordena por última modificación; la sala, peligro primero y por fecha. */
+const orderFor = (roomId: string | null) =>
+  roomId === 'brigada' ? compareForBrigade : compareReports;
+
 let loadSeq = 0;
 
 export const useSupervisorStore = create<SupervisorState>()((set, get) => ({
@@ -93,17 +97,21 @@ export const useSupervisorStore = create<SupervisorState>()((set, get) => ({
     try {
       const { reports } = await api.call('roomReports', { params: { id: roomId } });
       if (seq !== loadSeq) return;
-      set({ reports: [...reports].sort(compareReports), status: 'ready', error: null });
+      set({ reports: [...reports].sort(orderFor(roomId)), status: 'ready', error: null });
     } catch (error) {
       if (seq !== loadSeq) return;
       set({ status: get().reports.length ? 'ready' : 'error', error: toFriendlyMessage(error) });
     }
   },
 
-  upsert(report) {
+  upsert(incoming) {
+    // La respuesta a una acción propia no trae `accionBrigada`: se conserva la que ya se sabía.
+    const previous = get().reports.find((r) => r.id === incoming.id)?.accionBrigada;
+    const report =
+      previous && !incoming.accionBrigada ? { ...incoming, accionBrigada: previous } : incoming;
     const others = get().reports.filter((r) => r.id !== report.id);
     const blocking = get().blocking.map((a) => (a.report.id === report.id ? { ...a, report } : a));
-    set({ reports: [...others, report].sort(compareReports), blocking });
+    set({ reports: [...others, report].sort(orderFor(get().roomId)), blocking });
   },
 
   remove(reportId) {

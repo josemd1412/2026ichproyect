@@ -54,6 +54,7 @@ export function toApiReport(row: DbReport, viewer?: ReportViewer): Report {
     estado: row.estado,
     protocoloId: row.protocoloId,
     creadoEn: row.creadoEn.toISOString(),
+    actualizadoEn: row.actualizadoEn.toISOString(),
   };
 }
 

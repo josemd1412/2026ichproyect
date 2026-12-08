@@ -15,7 +15,7 @@ Hay **5 roles** en el sistema y **3 interfaces**.
 | `operario` | Trabajador de campo | Operario (`/operario`), siempre de celular | Sí | Reportar, corregir, deshacer, emergencia, pedir ayuda, ver sus reportes, su perfil |
 | `supervisor` | Responsable de zona y turno | Supervisor (`/supervisor`), celular o escritorio | Sí | Ver alertas de la sala, recibir, asignar, cerrar, anular, cambiar severidad, reconocer |
 | `hse` | Ingeniero de seguridad | Indicadores (`/hse`, escritorio) y supervisor | No | Todo lo del supervisor, indicadores, exportar CSV, telemetría |
-| `brigada` | Brigada de emergencia | Interfaz de supervisor | No (canal de brigada) | Ver las alertas de peligro de todas las zonas y dar acuse |
+| `brigada` | Brigada de emergencia | Interfaz de supervisor | No (canal de brigada) | Ver las alertas de peligro de todas las zonas y las que el supervisor le asigne (con aviso), ordenadas por última modificación, y dar acuse |
 | `admin` | Soporte técnico | Interfaz HSE | No | Indicadores y telemetría. No gestiona reportes |
 
 Además de los roles hay un **sistema externo**: el modelo de lenguaje (LLM).

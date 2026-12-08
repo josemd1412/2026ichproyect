@@ -351,6 +351,10 @@ export function ReportDetail({ reportId: id, embedded = false, ref }: ReportDeta
         </p>
       </section>
 
+      {report.accionBrigada ? (
+        <p className="sm-s03__confirmation">Asignado a la brigada: {report.accionBrigada}</p>
+      ) : null}
+
       <dl className="sm-s03__data">
         <div>
           <dt>Zona</dt>

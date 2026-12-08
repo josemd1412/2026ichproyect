@@ -53,6 +53,12 @@ export function compareForSupervisor(a: DbReport, b: DbReport): number {
   return a.id.localeCompare(b.id);
 }
 
+/** Orden de la brigada: la alerta modificada más recientemente va primero (RF-11). */
+export function compareForBrigade(a: DbReport, b: DbReport): number {
+  const byChange = b.actualizadoEn.getTime() - a.actualizadoEn.getTime();
+  return byChange !== 0 ? byChange : a.id.localeCompare(b.id);
+}
+
 const ACTION_STATES: Readonly<Record<DbCorrectiveAction['estado'], CorrectiveActionState>> = {
   PENDIENTE: 'pendiente',
   EN_CURSO: 'en_curso',

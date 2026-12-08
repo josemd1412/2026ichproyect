@@ -59,6 +59,9 @@ export function AlertCard({
           {formatTime(report.creadoEn)}
         </span>
         <span className="sm-alert-card__meta">{authorLabel(report, presence)}</span>
+        {report.accionBrigada ? (
+          <strong>Asignado a la brigada: {report.accionBrigada}</strong>
+        ) : null}
       </span>
       <span className={`sm-state sm-state--${report.estado.toLowerCase()}`}>
         {STATE_LABELS[report.estado]}

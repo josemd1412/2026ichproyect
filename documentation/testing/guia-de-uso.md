@@ -100,7 +100,7 @@ Marca cada casilla al comprobarla.
 - [ ] Con `ADM001` se ven los indicadores.
 
 ### 4.8 Brigada
-- [ ] Entra con `BRI001` y lanza una emergencia desde OP001. La brigada ve "Alertas de peligro" de todas las zonas y puede dar "Recibido".
+- [ ] Entra con `BRI001` y lanza una emergencia desde OP001. La brigada ve "Alertas de la brigada" (peligro y asignadas a ella, la última modificada primero) y puede dar "Recibido".
 
 ### 4.9 Instalar y sin señal
 - [ ] En Chrome del celular: menú → "Instalar aplicación".

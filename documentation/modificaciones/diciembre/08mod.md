@@ -30,3 +30,11 @@
 - **Ingreso:** el teclado se adapta al tamaño del celular.
 - **Voz:** "envíalo sí", "lo confirmo sí" y similares ya confirman.
 - **Semáforo:** Enviar, Corregir y Cancelar fijos abajo (EV4-01).
+
+## Prompt – HSE no se veía en el celular del despliegue
+- Verificado https://2026ichproyect.vercel.app a 360 px: sirve la versión nueva y HSE muestra los indicadores. La causa probable es la versión anterior guardada en el celular (PWA). Sin cambios de código.
+
+## Prompt – Brigada: orden y asignaciones del supervisor
+- La brigada ordena por **última modificación**, no por hora de creación. Su propio "Recibido" no reordena.
+- Asignar a "Brigada de emergencia" ahora le llega con **aviso a pantalla completa** y la acción pedida, sea cual sea el color (antes solo veía las rojas y sin aviso).
+- Sin cambios de base de datos.

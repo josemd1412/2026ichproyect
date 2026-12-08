@@ -71,6 +71,12 @@ export function compareReports(a: Report, b: Report): number {
   return a.id.localeCompare(b.id);
 }
 
+/** Orden de la brigada, igual que el servidor: la última modificada primero. */
+export function compareForBrigade(a: Report, b: Report): number {
+  const when = (r: Report) => Date.parse(r.actualizadoEn ?? r.creadoEn);
+  return when(b) - when(a) || a.id.localeCompare(b.id);
+}
+
 /** Hora local "HH:MM". */
 export function formatTime(iso: string): string {
   const date = new Date(iso);

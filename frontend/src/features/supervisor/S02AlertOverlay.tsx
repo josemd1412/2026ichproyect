@@ -96,13 +96,22 @@ export function BlockingAlertOverlay({
       ref={dialogRef}
     >
       <p className="sm-s02__kicker">
-        {report.emergencia ? 'Emergencia' : `Alerta ${SEVERITY_LABELS[severity].toLowerCase()}`}
+        {report.accionBrigada
+          ? 'Asignado a la brigada'
+          : report.emergencia
+            ? 'Emergencia'
+            : `Alerta ${SEVERITY_LABELS[severity].toLowerCase()}`}
       </p>
       <StatusShape status={SEVERITY_STATUS[severity]} size="full" />
       <h2 id="s02-titulo" className="sm-s02__title">
         {RISK_TYPE_LABELS[report.tipo]} · {zoneOf(report)}
       </h2>
       <div id="s02-detalle" className="sm-s02__detail">
+        {report.accionBrigada ? (
+          <p>
+            <strong>Acción pedida: {report.accionBrigada}</strong>
+          </p>
+        ) : null}
         {report.descripcion ? <p>{report.descripcion}</p> : null}
         <p>
           {formatTime(report.creadoEn)} · {authorLabel(report, presence)}

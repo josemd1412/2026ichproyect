@@ -24,7 +24,7 @@ import type { AddressInfo } from 'node:net';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { io as connectClient, type Socket } from 'socket.io-client';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { runSeed } from '../../../prisma/seed/index';
 import { buildApp } from '../../app';
 import { loadConfig } from '../../config/env';
@@ -845,6 +845,62 @@ describe('GET /rooms/:id/reports (HU-15 c. 3)', () => {
     expect(lista).toEqual(expect.arrayContaining([rojo1.id, rojo2.id]));
     expect(lista).not.toContain(ambar.id);
     expect((await get(ids.room1)).statusCode).toBe(403);
+  });
+
+  it('un ámbar asignado a la brigada le llega con aviso y queda en su lista', async () => {
+    const bri = await connected(ids.bri, 'brigada');
+    const avisos = record(bri, 'report:new');
+    const ambar = await insertReport({ severidadIA: 'ambar' });
+    const res = await app.inject({
+      method: 'POST',
+      url: `/api/reports/${ambar.id}/assign`,
+      headers: auth(tokens.sup),
+      payload: { responsable: 'Brigada de emergencia', accion: 'Evacuar la zona' },
+    });
+    expect(res.statusCode, res.body).toBe(200);
+    await vi.waitFor(() => expect(avisos).toHaveLength(1));
+    expect(JSON.stringify(avisos[0])).toContain('Evacuar la zona');
+    const lista = await app.inject({
+      method: 'GET',
+      url: '/api/rooms/brigada/reports',
+      headers: auth(tokens.bri),
+    });
+    const primero = lista.json<ReportListResponse>().reports[0];
+    expect(primero).toMatchObject({ id: ambar.id, accionBrigada: 'Evacuar la zona' });
+  });
+
+  it('la brigada ve primero la última alerta modificada, aunque sea la más antigua', async () => {
+    const antigua = await insertReport({
+      severidadIA: 'rojo',
+      creadoEn: new Date('2026-11-26T06:00:00.000Z'),
+    });
+    const reciente = await insertReport({ severidadIA: 'rojo' });
+    const primeras = async () =>
+      (
+        await app.inject({
+          method: 'GET',
+          url: '/api/rooms/brigada/reports',
+          headers: auth(tokens.bri),
+        })
+      )
+        .json<ReportListResponse>()
+        .reports.map((r) => r.id)
+        .filter((id) => id === antigua.id || id === reciente.id);
+    expect(await primeras()).toEqual([reciente.id, antigua.id]);
+
+    const post = (url: string, token: string, payload: object) =>
+      app.inject({ method: 'POST', url, headers: auth(token), payload });
+    const asignada = await post(`/api/reports/${antigua.id}/assign`, tokens.sup, {
+      responsable: 'Brigada de emergencia',
+      accion: 'Evacuar la zona',
+    });
+    expect(asignada.statusCode, asignada.body).toBe(200);
+    expect(await primeras()).toEqual([antigua.id, reciente.id]);
+
+    // El "Recibido" de la brigada no cambia el orden.
+    const ack = await post(`/api/reports/${reciente.id}/ack`, tokens.bri, {});
+    expect(ack.statusCode, ack.body).toBe(200);
+    expect(await primeras()).toEqual([antigua.id, reciente.id]);
   });
 
   it('ordena peligro primero y luego lo más reciente, con filtros', async () => {

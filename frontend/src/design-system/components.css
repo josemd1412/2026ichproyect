@@ -186,3 +186,15 @@
 .sm-s03__data {
   padding: var(--space-3);
 }
+
+/* Logo: el SVG trae mucho margen blanco arriba y abajo, que se recorta. */
+.sm-logo {
+  display: block;
+  flex-shrink: 0;
+  width: 100%;
+  max-width: 20rem;
+  margin-inline: auto;
+  aspect-ratio: 5 / 2;
+  object-fit: cover;
+  border-radius: var(--radius);
+}

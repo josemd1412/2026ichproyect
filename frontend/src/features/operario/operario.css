@@ -288,11 +288,14 @@
   touch-action: manipulation;
 }
 
-/* Activado en amarillo, con contorno negro para que se vea sobre superficies claras. */
+/* Activado en verde. */
 .sm-switch[aria-checked='true'] {
-  color: var(--color-accent);
-  filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000)
-    drop-shadow(0 -1px 0 #000);
+  color: #28716a; /* verde del logo */
+}
+
+/* En el tema oscuro ese verde casi no se ve. */
+html[data-theme='oscuro'] .sm-switch[aria-checked='true'] {
+  color: var(--color-controlado);
 }
 
 .sm-switch:focus-visible,

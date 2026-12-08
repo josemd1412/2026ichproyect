@@ -12,6 +12,7 @@ import type { LoginLocationState } from './P01Login';
 import { CONSENT_OPTIONS } from './P00Consent';
 import { EmotionsControl, LearnedWords, MyBadges } from './P09Learned';
 import { closeShift } from './shiftSummary';
+import { Logo } from '../../design-system/Logo';
 import './operario.css';
 
 const VOLUME_STEP = 0.1;
@@ -131,6 +132,7 @@ export function ProfileScreen() {
 
   return (
     <section className="sm-page sm-profile" aria-labelledby="titulo-perfil">
+      <Logo />
       <h1 id="titulo-perfil">Mi perfil</h1>
       <Button variant="secondary" onClick={() => navigate('/')}>
         Volver

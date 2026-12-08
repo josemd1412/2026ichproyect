@@ -9,6 +9,7 @@ import { CONSENT_PATH, useSession } from '../../app/session';
 import { PinKeypad } from './components/PinKeypad';
 import { QrScanner } from './components/QrScanner';
 import { buildGreeting } from './greeting';
+import { Logo } from '../../design-system/Logo';
 import './operario.css';
 
 const PIN_LENGTH = 4;
@@ -145,6 +146,7 @@ export function LoginScreen() {
 
   return (
     <section className="sm-page sm-login" aria-labelledby="titulo-ingreso">
+      <Logo />
       <h1 id="titulo-ingreso">Inicio de turno</h1>
 
       {/* FE7: resumen del turno leído al cerrar sesión, también como texto (RNF-02). */}

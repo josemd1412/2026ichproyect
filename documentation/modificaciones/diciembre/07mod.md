@@ -53,4 +53,7 @@
 
 ## Prompt – Íconos de interruptor en el perfil
 - En "Mi perfil", los botones "Activado/Desactivado" pasan a ser los íconos `toggle2-on.svg` y `toggle2-off.svg` (sin texto; el estado se anuncia con `aria-checked`).
-- El ícono activado va en amarillo con contorno negro.
+- El ícono activado va en verde (#28716A).
+
+## Prompt – Logo
+- Logo `icons/logo-safemine.svg` en bienvenida (P00), inicio de turno (P01) y perfil (P09), con el componente `design-system/Logo.tsx`.

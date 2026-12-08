@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import type { Consents } from '@safemine/shared';
 import { Button } from '../../design-system';
 import { acceptConsents, useSessionStore } from '../../core/store';
+import { Logo } from '../../design-system/Logo';
 import './operario.css';
 
 interface ConsentOption {
@@ -62,6 +63,7 @@ export function ConsentScreen() {
 
   return (
     <section className="sm-page sm-consent" aria-labelledby="titulo-consentimiento">
+      <Logo />
       <h1 id="titulo-consentimiento">Bienvenido a SafeMine</h1>
 
       <ul className="sm-consent__facts">

@@ -537,3 +537,37 @@
   width: 1.6em;
   height: 1.6em;
 }
+
+/* P04: las acciones quedan fijas abajo, sin tener que desplazarse (EV4-01). */
+.sm-p04 .sm-p04__status {
+  gap: var(--space-3);
+  padding: 0;
+}
+
+.sm-p04 .sm-p04__status .sm-status__shape {
+  width: min(30vw, 7.5rem);
+  height: min(30vw, 7.5rem);
+}
+
+.sm-p04 .sm-p04__actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4) var(--touch-gap);
+  margin: auto calc(-1 * var(--space-4)) calc(-1 * var(--space-4));
+  padding: var(--space-3) var(--space-4) max(var(--space-4), env(safe-area-inset-bottom));
+  border-top: var(--border-width) solid currentColor;
+  background: inherit;
+}
+
+.sm-p04 .sm-p04__actions > :first-child,
+.sm-p04 .sm-p04__actions > :last-child:nth-child(even) {
+  grid-column: 1 / -1;
+}
+
+.sm-p04 .sm-p04__actions > .sm-button {
+  min-width: 0;
+  padding-inline: var(--space-2);
+}

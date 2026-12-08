@@ -6,6 +6,7 @@ import { stopVibration, vibrate } from '../../core/feedback';
 import { Button, StatusShape } from '../../design-system';
 import { ackReport } from './actions';
 import { playAlertSound } from './alertSound';
+import { useZoneLabel } from './brigade';
 import { detailPath } from './components/AlertCard';
 import {
   authorLabel,
@@ -14,7 +15,6 @@ import {
   RISK_TYPE_LABELS,
   SEVERITY_LABELS,
   SEVERITY_STATUS,
-  zoneLabel,
 } from './labels';
 import { useSupervisorStore, type BlockingAlert, type Notice } from './supervisorStore';
 
@@ -100,7 +100,7 @@ export function BlockingAlertOverlay({
       </p>
       <StatusShape status={SEVERITY_STATUS[severity]} size="full" />
       <h2 id="s02-titulo" className="sm-s02__title">
-        {RISK_TYPE_LABELS[report.tipo]} · {zoneLabel(report, sala)}
+        {RISK_TYPE_LABELS[report.tipo]} · {zoneOf(report)}
       </h2>
       <div id="s02-detalle" className="sm-s02__detail">
         {report.descripcion ? <p>{report.descripcion}</p> : null}
@@ -186,7 +186,7 @@ function NoticeCard({ notice, sala }: { notice: Notice; sala: AssignedRoom | nul
           Nuevo reporte: {RISK_TYPE_LABELS[report.tipo]}
           <span className="sm-sup-notice__text">
             {' '}
-            · {zoneLabel(report, sala)} · {formatTime(report.creadoEn)}
+            · {zoneOf(report)} · {formatTime(report.creadoEn)}
           </span>
         </p>
       </div>

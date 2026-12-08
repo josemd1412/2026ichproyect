@@ -1,11 +1,13 @@
 import { useEffect } from 'react';
 import { useSession } from '../../app/session';
+import { api } from '../../core/api';
 import {
   useRealtime,
   useRealtimeEvent,
   useRealtimeReconnect,
   type UseRealtime,
 } from '../../core/realtime';
+import { BRIGADE_LIST_ID, useIsBrigade } from './brigade';
 import { isRedAlert } from './labels';
 import { useSupervisorStore } from './supervisorStore';
 
@@ -16,16 +18,28 @@ import { useSupervisorStore } from './supervisorStore';
  * - `alert:emergency` → S02 bloqueante con el protocolo;
  * - `report:updated` → refleja el nuevo estado; `report:voided` → quita la tarjeta;
  * - `help:request` → aviso "{operario} pide ayuda".
+ * La brigada no tiene sala: carga las alertas de peligro de todas y los nombres de las zonas.
  */
 export function useSupervisorSync(): UseRealtime {
   const { sala } = useSession();
-  const roomId = sala?.id ?? null;
+  const brigade = useIsBrigade();
+  const roomId = brigade ? BRIGADE_LIST_ID : (sala?.id ?? null);
   const realtime = useRealtime();
   const store = useSupervisorStore;
 
   useEffect(() => {
     if (roomId) void store.getState().load(roomId);
   }, [roomId, store]);
+
+  useEffect(() => {
+    if (!brigade) return;
+    api
+      .call('listZones')
+      .then((res) =>
+        store.setState({ zoneNames: Object.fromEntries(res.zonas.map((z) => [z.id, z.nombre])) }),
+      )
+      .catch(() => undefined);
+  }, [brigade, store]);
 
   useRealtimeReconnect(() => {
     if (roomId) void store.getState().load(roomId);
@@ -47,7 +61,8 @@ export function useSupervisorSync(): UseRealtime {
 
   useRealtimeEvent('report:updated', ({ report }) => {
     const s = store.getState();
-    if (report.estado === 'ANULADO') s.remove(report.id);
+    // A la brigada le deja de interesar una alerta que ya no es de peligro.
+    if (report.estado === 'ANULADO' || (brigade && !isRedAlert(report))) s.remove(report.id);
     else s.upsert(report);
   });
 

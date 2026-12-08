@@ -41,12 +41,15 @@ export function sentAt(row: Pick<DbReport, 'enviadoEn' | 'creadoEn'>): Date {
   return row.enviadoEn ?? row.creadoEn;
 }
 
-/** Orden del dashboard: rojo → ámbar → verde y, dentro de cada color, el más antiguo primero. */
+/**
+ * Orden del dashboard (HU-15, criterio 3): primero las de peligro y, dentro de cada grupo, la más
+ * reciente primero. Ámbar y verde van juntas, ordenadas por fecha.
+ */
 export function compareForSupervisor(a: DbReport, b: DbReport): number {
-  const bySeverity = SEVERITY_RANK[effectiveSeverity(a)] - SEVERITY_RANK[effectiveSeverity(b)];
-  if (bySeverity !== 0) return bySeverity;
-  const byAge = sentAt(a).getTime() - sentAt(b).getTime();
-  if (byAge !== 0) return byAge;
+  const byDanger = Number(!isRedAlert(a)) - Number(!isRedAlert(b));
+  if (byDanger !== 0) return byDanger;
+  const byDate = b.creadoEn.getTime() - a.creadoEn.getTime();
+  if (byDate !== 0) return byDate;
   return a.id.localeCompare(b.id);
 }
 

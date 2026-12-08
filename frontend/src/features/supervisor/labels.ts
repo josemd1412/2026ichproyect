@@ -52,8 +52,6 @@ export const VOID_REASON_LABELS: Record<Exclude<VoidReason, 'deshacer'>, string>
   duplicado: 'Duplicado',
 };
 
-const SEVERITY_RANK: Record<Severity, number> = { rojo: 0, ambar: 1, verde: 2 };
-
 /** Severidad vigente: la final del supervisor si existe; si no, la sugerida por la IA. */
 export function effectiveSeverity(report: Report): Severity {
   return report.severidadFinal ?? report.severidadIA;
@@ -64,12 +62,12 @@ export function isRedAlert(report: Report): boolean {
   return report.emergencia || effectiveSeverity(report) === 'rojo';
 }
 
-/** Mismo orden que el servidor: rojo → ámbar → verde y luego el más antiguo primero. */
+/** Mismo orden que el servidor: primero peligro y, dentro de cada grupo, la más reciente. */
 export function compareReports(a: Report, b: Report): number {
-  const bySeverity = SEVERITY_RANK[effectiveSeverity(a)] - SEVERITY_RANK[effectiveSeverity(b)];
-  if (bySeverity !== 0) return bySeverity;
-  const byAge = Date.parse(a.creadoEn) - Date.parse(b.creadoEn);
-  if (byAge !== 0) return byAge;
+  const byDanger = Number(!isRedAlert(a)) - Number(!isRedAlert(b));
+  if (byDanger !== 0) return byDanger;
+  const byDate = Date.parse(b.creadoEn) - Date.parse(a.creadoEn);
+  if (byDate !== 0) return byDate;
   return a.id.localeCompare(b.id);
 }
 

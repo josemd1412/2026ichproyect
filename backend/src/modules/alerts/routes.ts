@@ -6,7 +6,7 @@
  *   POST  /api/reports/:id/close      supervisor, hse            EN_ATENCION → CERRADO
  *   POST  /api/reports/:id/void       supervisor, hse            → ANULADO (falsa alarma, duplicado)
  *   PATCH /api/reports/:id/severity   supervisor, hse            severidad final al instante (EVF.6)
- *   GET   /api/rooms/:id/reports      supervisor, hse            dashboard de la sala
+ *   GET   /api/rooms/:id/reports      supervisor, hse, brigada   dashboard de la sala (brigada: rojas)
  *   POST  /api/reports/:id/undo       operario (autor)           deshacer ≤ 10 s / falsa alarma
  *   POST  /api/reports/:id/cancel     operario (autor)           cancelar un borrador
  *   POST  /api/reports/emergency      operario                   emergencia sin LLM

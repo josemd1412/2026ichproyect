@@ -551,6 +551,7 @@ export class AlertsService {
    * primero. Sin filtro de estado oculta los borradores y los anulados.
    */
   async listRoom(viewer: ReportViewer, roomIdOrSlug: string, query: RoomReportsQuery) {
+    if (viewer.role === 'brigada') return this.listBrigade(viewer, roomIdOrSlug);
     const room = await this.prisma.room.findFirst({
       where: { OR: [{ id: roomIdOrSlug }, { slug: roomIdOrSlug.replace(/^room:/, '') }] },
     });
@@ -569,6 +570,24 @@ export class AlertsService {
     });
     return rows
       .filter((r) => !query.severidad || effectiveSeverity(r) === query.severidad)
+      .sort(compareForSupervisor)
+      .map((r) => toApiReport(r, viewer));
+  }
+
+  /** Brigada (RF-11): alertas de peligro de todas las salas, sin borradores ni anuladas. */
+  private async listBrigade(viewer: ReportViewer, id: string) {
+    if (id !== 'brigada') {
+      throw new ReportServiceError(
+        403,
+        'solo_brigada',
+        'La brigada solo ve las alertas de peligro.',
+      );
+    }
+    const rows = await this.prisma.report.findMany({
+      where: { estado: { notIn: [...DASHBOARD_HIDDEN_STATES] } },
+    });
+    return rows
+      .filter(isRedAlert)
       .sort(compareForSupervisor)
       .map((r) => toApiReport(r, viewer));
   }

@@ -2,6 +2,7 @@ import { lazy } from 'react';
 import type { ReactNode } from 'react';
 import { usePlatform } from '../../../app/AppShell';
 import { LazyBoundary } from '../../../app/LazyBoundary';
+import { useIsBrigade } from '../brigade';
 import { useSupervisorStore } from '../supervisorStore';
 import { useBlockingFocusTrap } from './useFocusTrap';
 
@@ -22,9 +23,11 @@ const SupervisorDesktop = lazy(() =>
  */
 export function SupervisorPlatformView({ mobile }: { mobile: ReactNode }) {
   const platform = usePlatform();
+  const brigade = useIsBrigade();
   const blocked = useSupervisorStore((s) => s.blocking.length > 0);
   useBlockingFocusTrap(blocked);
-  if (platform !== 'desktop') return mobile;
+  // La brigada atiende en campo: siempre la vista compacta.
+  if (platform !== 'desktop' || brigade) return mobile;
   return (
     <LazyBoundary label="Cargando el panel del supervisor…">
       <SupervisorDesktop />

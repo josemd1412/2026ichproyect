@@ -42,6 +42,8 @@ interface SupervisorData {
   protocols: Record<string, Protocol>;
   /** Se conserva al abrir un reporte y volver. */
   filter: ListFilter;
+  /** Nombres de zona por id; solo la brigada los carga (recibe alertas de varias zonas). */
+  zoneNames: Readonly<Record<string, string>>;
 }
 
 interface SupervisorActions {
@@ -69,6 +71,7 @@ const INITIAL: SupervisorData = {
   notices: [],
   protocols: {},
   filter: NO_FILTER,
+  zoneNames: {},
 };
 
 /** Máximo de avisos visibles a la vez (los más antiguos se descartan). */

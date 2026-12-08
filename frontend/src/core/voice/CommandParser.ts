@@ -180,6 +180,29 @@ const FIELD_ALIASES: Array<[CorrectableField, RegExp]> = [
   ['descripcion', /^(la )?(descripcion|detalle)$/],
 ];
 
+/** Palabras que, solas, ya expresan que sí se envíe. */
+const CONFIRM_WORD =
+  /^(si|sip|claro|dale|correcto|exacto|conforme|adelante|envia|enviar|envialo|enviala|envialos|envienlo|envie|manda|mandar|mandalo|mandala|confirmo|confirmar|confirmado|confirma|confirmalo|confirmala)$/;
+/** Palabras que pueden acompañar a una confirmación sin cambiarla. */
+const CONFIRM_COMPANION = new Set(
+  'lo la el reporte alerta aviso ya nomas ok okey listo bien esta todo asi es eso de acuerdo que pues puedes quiero enviado mas'.split(
+    ' ',
+  ),
+);
+
+/**
+ * Confirmación dicha con naturalidad ("envíalo sí", "lo confirmo, sí"): toda la frase son palabras
+ * de confirmar o de acompañamiento, así una descripción de un riesgo no se confunde con un "sí".
+ */
+function isConfirmation(text: string): boolean {
+  const tokens = text.split(' ');
+  return (
+    tokens.length <= 8 &&
+    tokens.some((t) => CONFIRM_WORD.test(t)) &&
+    tokens.every((t) => CONFIRM_WORD.test(t) || CONFIRM_COMPANION.has(t))
+  );
+}
+
 function matchesAny(text: string, patterns: RegExp[]): boolean {
   return patterns.some((p) => p.test(text));
 }
@@ -250,7 +273,7 @@ export function parseCommand(raw: string, options: ParseOptions = {}): ParsedCom
 
   if (hasEmergencyWord(tokens)) return { intencion: 'emergencia' };
 
-  if (matchesAny(text, CONFIRM_PATTERNS)) {
+  if (matchesAny(text, CONFIRM_PATTERNS) || isConfirmation(text)) {
     const confianza = options.confianza;
     const isolatedYes = text === 'si' || text === 'sip';
     if (isolatedYes && confianza != null && confianza < MIN_CONFIDENCE_ISOLATED_YES) {

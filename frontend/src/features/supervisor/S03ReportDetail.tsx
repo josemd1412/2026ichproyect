@@ -24,7 +24,6 @@ import {
   SEVERITY_STATUS,
   STATE_LABELS,
   VOID_REASON_LABELS,
-  zoneLabel,
 } from './labels';
 import { RecognizeSlot } from './RecognizeSlot';
 import { useSupervisorRealtime } from './SupervisorScreen';
@@ -121,8 +120,9 @@ export interface ReportDetailProps {
 
 /** Contenido de S03 para un reporte. Lo usan la pantalla móvil y el panel derecho de desktop. */
 export function ReportDetail({ reportId: id, embedded = false, ref }: ReportDetailProps) {
-  const { sala } = useSession();
   const realtime = useSupervisorRealtime();
+  const brigade = useIsBrigade();
+  const zoneOf = useZoneLabel();
   const stored = useSupervisorStore((s) => s.reports.find((r) => r.id === id));
   const listStatus = useSupervisorStore((s) => s.status);
   const protocols = useSupervisorStore((s) => s.protocols);
@@ -354,7 +354,7 @@ export function ReportDetail({ reportId: id, embedded = false, ref }: ReportDeta
       <dl className="sm-s03__data">
         <div>
           <dt>Zona</dt>
-          <dd>{zoneLabel(report, sala)}</dd>
+          <dd>{zoneOf(report)}</dd>
         </div>
         {report.ubicacion ? (
           <div>
@@ -404,7 +404,7 @@ export function ReportDetail({ reportId: id, embedded = false, ref }: ReportDeta
         </section>
       ) : null}
 
-      {!final ? (
+      {!final && !brigade ? (
         <section className="sm-s03__severity" aria-labelledby={`${ids}-sev`}>
           <Subheading id={`${ids}-sev`}>Cambiar severidad</Subheading>
           <p className="sm-s03__hint">Se guarda al tocar. La sugerencia de la IA se conserva.</p>
@@ -440,7 +440,7 @@ export function ReportDetail({ reportId: id, embedded = false, ref }: ReportDeta
             </Button>
           ) : null}
 
-          {report.estado === 'RECIBIDO' ? (
+          {report.estado === 'RECIBIDO' && !brigade ? (
             <Button
               variant={panel === 'assign' ? 'secondary' : 'primary'}
               fullWidth
@@ -498,7 +498,7 @@ export function ReportDetail({ reportId: id, embedded = false, ref }: ReportDeta
             </div>
           ) : null}
 
-          {report.estado === 'EN_ATENCION' ? (
+          {report.estado === 'EN_ATENCION' && !brigade ? (
             <Button
               variant={panel === 'close' ? 'secondary' : 'primary'}
               fullWidth
@@ -533,14 +533,16 @@ export function ReportDetail({ reportId: id, embedded = false, ref }: ReportDeta
             </div>
           ) : null}
 
-          <Button
-            variant="secondary"
-            fullWidth
-            aria-expanded={panel === 'void'}
-            onClick={() => openPanel('void')}
-          >
-            Anular
-          </Button>
+          {brigade ? null : (
+            <Button
+              variant="secondary"
+              fullWidth
+              aria-expanded={panel === 'void'}
+              onClick={() => openPanel('void')}
+            >
+              Anular
+            </Button>
+          )}
           {panel === 'void' ? (
             <div className="sm-s03__panel">
               <p>Un reporte no se borra: queda registrado como anulado. ¿Por qué lo anulas?</p>
@@ -564,7 +566,7 @@ export function ReportDetail({ reportId: id, embedded = false, ref }: ReportDeta
         </section>
       ) : null}
 
-      <RecognizeSlot report={report} />
+      {brigade ? null : <RecognizeSlot report={report} />}
     </section>
   );
 }

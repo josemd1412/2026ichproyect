@@ -235,7 +235,8 @@ export const apiContract = {
   roomReports: endpoint({
     method: 'GET',
     path: '/api/rooms/:id/reports',
-    access: SUPERVISION,
+    // La brigada pide `:id = brigada` y recibe las alertas de peligro de todas las salas (RF-11).
+    access: ACK,
     params: S.RoomIdParams,
     query: S.RoomReportsQuery,
     response: S.ReportListResponse,

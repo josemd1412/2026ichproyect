@@ -89,7 +89,7 @@ export const SEED_DEMO_USERS: readonly SeedDemoUser[] = [
     zona: 'Zona 2',
     turno: 'dia',
     perfil: {
-      tema: 'sol',
+      tema: 'claro',
       ttsRate: 1.2,
       palabrasPorMinuto: 152,
       racha: 2,
@@ -161,7 +161,7 @@ export const SEED_DEMO_USERS: readonly SeedDemoUser[] = [
     zona: 'Zona 1',
     turno: 'dia',
     perfil: {
-      tema: 'sol',
+      tema: 'claro',
       ttsRate: 1.3,
       palabrasPorMinuto: 161,
       racha: 1,
@@ -204,7 +204,7 @@ export const SEED_DEMO_USERS: readonly SeedDemoUser[] = [
     puesto: 'Supervisor de perforación y voladura',
     zona: 'Zona 2',
     turno: 'dia',
-    perfil: { tema: 'sol', consentimientos: SOLO_VOZ },
+    perfil: { tema: 'claro', consentimientos: SOLO_VOZ },
   },
   {
     codigo: 'SUP004',

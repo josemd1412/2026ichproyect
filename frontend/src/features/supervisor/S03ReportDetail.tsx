@@ -1,7 +1,6 @@
 import { useEffect, useId, useImperativeHandle, useRef, useState, type Ref } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { SEVERITIES, type Protocol, type Report, type Severity } from '@safemine/shared';
-import { useSession } from '../../app/session';
 import { ApiRequestError, toFriendlyMessage } from '../../core/api';
 import { vibrate } from '../../core/feedback';
 import { Button, StatusShape } from '../../design-system';
@@ -14,6 +13,7 @@ import {
   loadProtocol,
   voidReport,
 } from './actions';
+import { useIsBrigade, useZoneLabel } from './brigade';
 import { DictateButton } from './components/DictateButton';
 import {
   authorLabel,

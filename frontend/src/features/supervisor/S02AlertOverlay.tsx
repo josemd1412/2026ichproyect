@@ -36,10 +36,10 @@ interface LayerProps {
 export function BlockingAlertOverlay({
   alert,
   pending,
-  sala,
   presence,
 }: LayerProps & { alert: BlockingAlert; pending: number }) {
   const { report } = alert;
+  const zoneOf = useZoneLabel();
   const cachedProtocol = useSupervisorStore((s) =>
     report.protocoloId ? s.protocols[report.protocoloId] : undefined,
   );
@@ -147,7 +147,8 @@ export function BlockingAlertOverlay({
 }
 
 /** Aviso superior no bloqueante: ámbar o verde (sonido suave) o pedido de ayuda. */
-function NoticeCard({ notice, sala }: { notice: Notice; sala: AssignedRoom | null }) {
+function NoticeCard({ notice }: { notice: Notice }) {
+  const zoneOf = useZoneLabel();
   const navigate = useNavigate();
   const dismiss = () => useSupervisorStore.getState().dismissNotice(notice.id);
 
@@ -221,7 +222,7 @@ export function AlertLayer({ sala, presence }: LayerProps) {
     <>
       <div className="sm-sup-notices" role="region" aria-live="polite" aria-label="Avisos">
         {notices.map((n) => (
-          <NoticeCard key={n.id} notice={n} sala={sala} />
+          <NoticeCard key={n.id} notice={n} />
         ))}
       </div>
       {current ? (

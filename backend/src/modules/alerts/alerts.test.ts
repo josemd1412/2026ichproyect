@@ -828,13 +828,52 @@ describe('escalamiento a los 30 s (CU-04 5a)', () => {
 });
 
 describe('GET /rooms/:id/reports (HU-15 c. 3)', () => {
-  it('ordena rojo → ámbar → verde y luego por antigüedad, con filtros', async () => {
+  it('la brigada ve las alertas de peligro de todas las salas y ninguna otra (RF-11)', async () => {
+    const rojo1 = await insertReport({ severidadIA: 'rojo' });
+    const rojo2 = await insertReport({
+      severidadIA: 'rojo',
+      roomId: ids.room2,
+      zonaId: ids.zona2,
+    });
+    const ambar = await insertReport({ severidadIA: 'ambar' });
+    const get = (room: string) =>
+      app.inject({ method: 'GET', url: `/api/rooms/${room}/reports`, headers: auth(tokens.bri) });
+
+    const res = await get('brigada');
+    expect(res.statusCode, res.body).toBe(200);
+    const lista = res.json<ReportListResponse>().reports.map((r) => r.id);
+    expect(lista).toEqual(expect.arrayContaining([rojo1.id, rojo2.id]));
+    expect(lista).not.toContain(ambar.id);
+    expect((await get(ids.room1)).statusCode).toBe(403);
+  });
+
+  it('ordena peligro primero y luego lo más reciente, con filtros', async () => {
     const t = (min: number) => new Date(Date.parse('2026-11-26T08:00:00.000Z') + min * 60_000);
     const base = { roomId: ids.room2, zonaId: ids.zona2 };
-    const verdeViejo = await insertReport({ ...base, severidadIA: 'verde', enviadoEn: t(0) });
-    const ambarNuevo = await insertReport({ ...base, severidadIA: 'ambar', enviadoEn: t(30) });
-    const ambarViejo = await insertReport({ ...base, severidadIA: 'ambar', enviadoEn: t(10) });
-    const rojoNuevo = await insertReport({ ...base, severidadIA: 'rojo', enviadoEn: t(40) });
+    const verdeViejo = await insertReport({
+      ...base,
+      severidadIA: 'verde',
+      enviadoEn: t(0),
+      creadoEn: t(0),
+    });
+    const ambarNuevo = await insertReport({
+      ...base,
+      severidadIA: 'ambar',
+      enviadoEn: t(30),
+      creadoEn: t(30),
+    });
+    const ambarViejo = await insertReport({
+      ...base,
+      severidadIA: 'ambar',
+      enviadoEn: t(10),
+      creadoEn: t(10),
+    });
+    const rojoNuevo = await insertReport({
+      ...base,
+      severidadIA: 'rojo',
+      enviadoEn: t(40),
+      creadoEn: t(40),
+    });
     // Ámbar de la IA subido a rojo por el supervisor y más antiguo que el otro rojo.
     const subido = await insertReport({
       ...base,
@@ -843,6 +882,7 @@ describe('GET /rooms/:id/reports (HU-15 c. 3)', () => {
       severidadFinal: 'rojo',
       estado: 'RECIBIDO',
       enviadoEn: t(20),
+      creadoEn: t(20),
     });
     await insertReport({ ...base, estado: 'BORRADOR', enviadoEn: null });
     await insertReport({ ...base, estado: 'ANULADO', enviadoEn: t(5) });
@@ -861,15 +901,15 @@ describe('GET /rooms/:id/reports (HU-15 c. 3)', () => {
     const mias = [verdeViejo, ambarNuevo, ambarViejo, rojoNuevo, subido].map((r) => r.id);
     const solo = (list: string[]) => list.filter((id) => mias.includes(id));
     expect(solo(await get())).toEqual([
-      subido.id,
       rojoNuevo.id,
-      ambarViejo.id,
+      subido.id,
       ambarNuevo.id,
+      ambarViejo.id,
       verdeViejo.id,
     ]);
     expect(solo(await get('?estado=RECIBIDO'))).toEqual([subido.id]);
     expect(solo(await get('?tipo=gas'))).toEqual([subido.id]);
-    expect(solo(await get('?severidad=ambar'))).toEqual([ambarViejo.id, ambarNuevo.id]);
+    expect(solo(await get('?severidad=ambar'))).toEqual([ambarNuevo.id, ambarViejo.id]);
     expect(await get(`?zonaId=${ids.zona1}`)).toEqual([]);
     expect(await get('?estado=BORRADOR')).toEqual([]);
     // Por slug y como HSE.

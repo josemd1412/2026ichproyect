@@ -52,7 +52,7 @@ afterEach(() => {
 });
 
 describe('S01 compacto (HU-15 c. 3 y 4, HU-17 c. 4)', () => {
-  it('carga la sala, ordena rojo → ámbar → verde y por antigüedad, con contadores', async () => {
+  it('carga la sala, ordena peligro primero y luego lo más reciente, con contadores', async () => {
     const verde = makeReport({ severidadIA: 'verde', tipo: 'epp_faltante' });
     const ambarNuevo = makeReport({ creadoEn: '2026-11-26T14:10:00.000Z' });
     const rojo = makeReport({
@@ -68,7 +68,7 @@ describe('S01 compacto (HU-15 c. 3 y 4, HU-17 c. 4)', () => {
     renderSupervisor();
     await screen.findByRole('heading', { name: 'Alertas del turno' });
     await waitFor(() =>
-      expect(cardIds()).toEqual([rojo.id, ambarViejo.id, ambarNuevo.id, verde.id]),
+      expect(cardIds()).toEqual([rojo.id, ambarNuevo.id, verde.id, ambarViejo.id]),
     );
 
     expect(calls.some((c) => c.url === `/api/rooms/${ROOM_ID}/reports`)).toBe(true);
@@ -158,7 +158,7 @@ describe('S01 compacto (HU-15 c. 3 y 4, HU-17 c. 4)', () => {
   });
 
   it('report:new ámbar aparece arriba como aviso, sin bloquear, y entra ordenado a la lista', async () => {
-    const verde = makeReport({ severidadIA: 'verde' });
+    const verde = makeReport({ severidadIA: 'verde', creadoEn: '2026-11-26T13:00:00.000Z' });
     mockSupervisorApi([verde]);
     renderSupervisor();
     await waitFor(() => expect(cardIds()).toEqual([verde.id]));
@@ -179,7 +179,7 @@ describe('S01 compacto (HU-15 c. 3 y 4, HU-17 c. 4)', () => {
 
   it('report:updated refleja el estado y report:voided quita la tarjeta', async () => {
     const a = makeReport();
-    const b = makeReport({ severidadIA: 'verde' });
+    const b = makeReport({ severidadIA: 'verde', creadoEn: '2026-11-26T13:00:00.000Z' });
     mockSupervisorApi([a, b]);
     renderSupervisor();
     await waitFor(() => expect(cardIds()).toEqual([a.id, b.id]));

@@ -85,18 +85,22 @@ export function DashboardScreen() {
             <FilterDropdowns
               groups={[
                 // Todo lo de la brigada es peligro: el filtro por tipo no le sirve.
-                ...(brigade ? [] : [{
-                  name: 'Tipo',
-                  value: filter.severidad ?? '',
-                  options: SEVERITIES.toReversed().map((sev) => ({
-                    value: sev,
-                    label: SEVERITY_LABELS[sev],
-                    glyph: STATUS_DEFINITIONS[SEVERITY_STATUS[sev]].glyph,
-                    count: bySeverity.get(sev) ?? 0,
-                  })),
-                  onChange: (v) =>
-                    setFilter({ ...filter, severidad: (v || null) as Severity | null }),
-                }]),
+                ...(brigade
+                  ? []
+                  : [
+                      {
+                        name: 'Tipo',
+                        value: filter.severidad ?? '',
+                        options: SEVERITIES.toReversed().map((sev) => ({
+                          value: sev,
+                          label: SEVERITY_LABELS[sev],
+                          glyph: STATUS_DEFINITIONS[SEVERITY_STATUS[sev]].glyph,
+                          count: bySeverity.get(sev) ?? 0,
+                        })),
+                        onChange: (v: string) =>
+                          setFilter({ ...filter, severidad: (v || null) as Severity | null }),
+                      },
+                    ]),
                 {
                   name: 'Estado',
                   value: filter.estado ?? '',

@@ -195,7 +195,7 @@ MIT/Apache/GPL y datos simulados incluidos.
 - **Criterios de aceptación:**
   1. **Dado** que un operario de mi sala confirma un reporte, **cuando** se envía, **entonces** aparece en mi dashboard en ≤ 2 s con un sonido según la severidad.
   2. **Dado** una alerta roja, **cuando** llega, **entonces** se muestra un *overlay* a pantalla completa que solo se cierra con "Recibido".
-  3. **Dado** varias alertas abiertas, **cuando** veo el dashboard, **entonces** están ordenadas por rojo → ámbar → verde y luego por antigüedad.
+  3. **Dado** varias alertas abiertas, **cuando** veo el dashboard, **entonces** primero están las de peligro (rojo) y luego el resto; en cada grupo, la más reciente primero.
   4. **Dado** que estoy en la sala, **cuando** veo el encabezado, **entonces** sé cuántos operarios están conectados (*awareness*).
   5. **Dado** que estoy en campo con el celular, **cuando** llega una alerta, **entonces** la recibo en la interfaz celular (S02) con vibración, igual que en la interfaz desktop.
 

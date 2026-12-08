@@ -15,7 +15,7 @@ Hay **5 roles** en el sistema y **3 interfaces**.
 | `operario` | Trabajador de campo | Operario (`/operario`), siempre de celular | Sí | Reportar, corregir, deshacer, emergencia, pedir ayuda, ver sus reportes, su perfil |
 | `supervisor` | Responsable de zona y turno | Supervisor (`/supervisor`), celular o escritorio | Sí | Ver alertas de la sala, recibir, asignar, cerrar, anular, cambiar severidad, reconocer |
 | `hse` | Ingeniero de seguridad | Indicadores (`/hse`, escritorio) y supervisor | No | Todo lo del supervisor, indicadores, exportar CSV, telemetría |
-| `brigada` | Brigada de emergencia | Interfaz de supervisor | No (canal de brigada) | Recibir alertas rojas y dar acuse. **No puede listar las alertas** (ver §11) |
+| `brigada` | Brigada de emergencia | Interfaz de supervisor | No (canal de brigada) | Ver las alertas de peligro de todas las zonas y dar acuse |
 | `admin` | Soporte técnico | Interfaz HSE | No | Indicadores y telemetría. No gestiona reportes |
 
 Además de los roles hay un **sistema externo**: el modelo de lenguaje (LLM).
@@ -159,10 +159,8 @@ El despliegue en Render respondía el 07/12/2026 con `LLM_PROVIDER=mock`: **no u
 | :-: | :--- | :--- |
 | 1 | Una **emergencia sin señal no se guarda**: se pierde al salir de la pantalla. | Alta |
 | 2 | Si el servidor no responde, la emergencia dice "AYUDA EN CAMINO" sin haberse enviado. | Alta |
-| 3 | En P04, Enviar, Corregir y Cancelar quedan fuera de la pantalla del celular (hay que desplazarse). | Alta |
-| 4 | La brigada ve la pantalla del supervisor, pero la API le niega la lista de alertas. | Media |
-| 5 | Algunos botones están muy juntos, hay letra de 12 px y con texto al 200 % se desborda. | Media |
-| 6 | No se puede decir "estoy en zona 4" para cambiar de zona. | Baja |
-| 7 | No implementado: H02, escritura de protocolos y vocabulario, `/stt` (Whisper) y adjuntar foto. Algunas rutas figuran en el contrato pero responden 404 o error. | Baja |
-| 8 | El reconocimiento de voz depende de Chrome o Edge y de internet. | Límite |
-| 9 | El permiso "usar mi voz" no se aplica: sin él, el micrófono se abre igual. | Media |
+| 3 | Algunos botones están muy juntos, hay letra de 12 px y con texto al 200 % se desborda. | Media |
+| 4 | No se puede decir "estoy en zona 4" para cambiar de zona. | Baja |
+| 5 | No implementado: H02, escritura de protocolos y vocabulario, `/stt` (Whisper) y adjuntar foto. Algunas rutas figuran en el contrato pero responden 404 o error. | Baja |
+| 6 | El reconocimiento de voz depende de Chrome o Edge y de internet. | Límite |
+| 7 | El permiso "usar mi voz" no se aplica: sin él, el micrófono se abre igual. | Media |

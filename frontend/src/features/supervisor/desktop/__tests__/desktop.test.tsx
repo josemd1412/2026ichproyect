@@ -59,7 +59,12 @@ afterEach(() => {
 function setup(path = '/supervisor', width = 1280, extra: Report[] = []) {
   const rojo = makeReport({ severidadIA: 'rojo', tipo: 'gas', estado: 'RECIBIDO' });
   const ambar = makeReport({ tipo: 'derrame', creadoEn: '2026-11-26T14:05:00.000Z' });
-  const verde = makeReport({ severidadIA: 'verde', tipo: 'epp_faltante', zonaId: 'z4' });
+  const verde = makeReport({
+    severidadIA: 'verde',
+    tipo: 'epp_faltante',
+    zonaId: 'z4',
+    creadoEn: '2026-11-26T12:00:00.000Z',
+  });
   const ambarZ4 = makeReport({
     tipo: 'caida_objetos',
     zonaId: 'z4',
@@ -257,7 +262,7 @@ describe('FE8 – filtros en la URL, sin recargar (HU-17 c. 2)', () => {
 
     fireEvent.change(screen.getByLabelText('Severidad'), { target: { value: 'ambar' } });
     // El grupo de la zona 4 sube: su ámbar es el más antiguo (orden del servidor).
-    expect(visibleIds()).toEqual([ambarZ4.id, ambar.id]);
+    expect(visibleIds()).toEqual([ambar.id, ambarZ4.id]);
     expect(router.state.location.search).toBe('?severidad=ambar');
     expect(screen.getByText('Mostrando 2 de 4 alertas')).toBeTruthy();
 
@@ -303,7 +308,7 @@ describe('FE8 – alertas en vivo', () => {
     serverEmit(fake, 'report:new', { report: nuevo });
 
     const z4 = screen.getByRole('list', { name: 'Alertas de Zona 4 – Chancado' });
-    expect(idsIn(z4)).toEqual([ambarZ4.id, nuevo.id, verde.id]);
+    expect(idsIn(z4)).toEqual([nuevo.id, ambarZ4.id, verde.id]);
     expect(card(nuevo.id).classList.contains('sm-desk-card--new')).toBe(true);
     expect(card(ambarZ4.id).classList.contains('sm-desk-card--new')).toBe(false);
     expect(liveRegion().textContent).toBe(

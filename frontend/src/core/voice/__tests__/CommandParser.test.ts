@@ -153,3 +153,28 @@ describe('parseCommand: sin red', () => {
     }
   });
 });
+
+describe('confirmaciones dichas con naturalidad', () => {
+  it.each([
+    'envíalo por favor',
+    'envíalo sí',
+    'sí, envíalo porfavor',
+    'lo confirmo sí',
+    'sí lo confirmo',
+    'sí, puedes enviar ya',
+    'confírmalo',
+    'sí envía el reporte por favor',
+  ])('"%s" confirma', (frase) => {
+    expect(parseCommand(frase).intencion).toBe('confirmar');
+  });
+
+  it.each([
+    'no lo envíes',
+    'no, no lo confirmo',
+    'sí hay un derrame en la zona 1',
+    'dale la vuelta al cable pelado',
+    'lo envío',
+  ])('"%s" no confirma', (frase) => {
+    expect(parseCommand(frase).intencion).not.toBe('confirmar');
+  });
+});

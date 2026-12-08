@@ -397,7 +397,7 @@ html[data-theme='oscuro'] .sm-switch[aria-checked='true'] {
 
 /*
  * Ingreso en el celular: logo, código y teclado se ajustan a la pantalla. Las teclas crecen con
- * el alto (≈ 76 px desde 760 px de alto; nunca menos de 56 px).
+ * el alto (≈ 70 px en un celular de 780 px; nunca menos de 54 px).
  */
 @media (max-width: 600px) {
   .sm-login.sm-page {
@@ -405,7 +405,7 @@ html[data-theme='oscuro'] .sm-switch[aria-checked='true'] {
   }
 
   .sm-login .sm-logo {
-    max-width: min(60%, 14rem);
+    max-width: min(48%, 11rem);
   }
 
   .sm-login h1 {
@@ -417,7 +417,7 @@ html[data-theme='oscuro'] .sm-switch[aria-checked='true'] {
   }
 
   .sm-login .sm-keypad__key {
-    min-height: clamp(56px, 10dvh, 104px);
+    min-height: clamp(54px, 9dvh, 96px);
     font-size: clamp(1.75rem, 5dvh, 2.75rem);
   }
 
@@ -435,5 +435,21 @@ html[data-theme='oscuro'] .sm-switch[aria-checked='true'] {
     min-width: 0;
     min-height: clamp(56px, 8dvh, 76px);
     padding-inline: var(--space-1);
+  }
+}
+
+/* Celulares bajos: se quitan el logo y la indicación para que el teclado entre completo. */
+@media (max-width: 600px) and (max-height: 700px) {
+  .sm-login .sm-logo,
+  .sm-login .sm-login__prefixes + p {
+    display: none;
+  }
+
+  .sm-login h1 {
+    font-size: var(--font-size-label);
+  }
+
+  .sm-login input {
+    min-height: 56px;
   }
 }

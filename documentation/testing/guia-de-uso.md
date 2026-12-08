@@ -75,7 +75,7 @@ Marca cada casilla al comprobarla.
 - [ ] Sin tocar "Recibido", a los 30 s la alerta vuelve a sonar.
 
 ### 4.5 Supervisor
-- [ ] La lista está ordenada: rojo, ámbar, verde.
+- [ ] La lista muestra primero las de peligro y luego el resto; la más reciente arriba.
 - [ ] Abre un reporte: "Recibido" → "Asignar" (responsable y acción) → "Cerrar".
 - [ ] Cambia la severidad: se guarda al tocar y se conserva la sugerida por la IA.
 - [ ] Anula otro reporte como falsa alarma o duplicado.
@@ -100,7 +100,7 @@ Marca cada casilla al comprobarla.
 - [ ] Con `ADM001` se ven los indicadores.
 
 ### 4.8 Brigada
-- [ ] Entra con `BRI001` y lanza una emergencia desde OP001. **Fallo conocido:** la lista de alertas no carga para la brigada.
+- [ ] Entra con `BRI001` y lanza una emergencia desde OP001. La brigada ve "Alertas de peligro" de todas las zonas y puede dar "Recibido".
 
 ### 4.9 Instalar y sin señal
 - [ ] En Chrome del celular: menú → "Instalar aplicación".

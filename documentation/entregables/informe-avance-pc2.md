@@ -224,7 +224,7 @@ Prioridad según MoSCoW: **M** = Must, **S** = Should, **C** = Could.
 | RF-11 | El sistema debe enviar en tiempo real la alerta a los supervisores de la sala (zona + turno) y, si es roja, también a la brigada de emergencia. | M |
 | RF-12 | El supervisor debe poder confirmar la recepción, asignar una acción correctiva, cambiar la severidad y cerrar el reporte. El operario recibe un acuse por voz y vibración. | M |
 | RF-13 | El sistema debe gestionar salas por zona y turno, y unir automáticamente a los usuarios según su perfil al iniciar el turno. | M |
-| RF-14 | El sistema debe ofrecer un dashboard de supervisor con alertas ordenadas por severidad y antigüedad, filtros por zona, estado y tipo, y contadores del turno. | M |
+| RF-14 | El sistema debe ofrecer un dashboard de supervisor con alertas ordenadas con las de peligro primero y luego por fecha (la más reciente arriba), filtros por zona, estado y tipo, y contadores del turno. | M |
 | RF-15 | El operario debe poder consultar por voz o en pantalla el historial y el estado de sus reportes ("¿qué pasó con mi reporte?"). | S |
 | RF-16 | El sistema debe actualizar continuamente el perfil: vocabulario técnico frecuente del área, correcciones habituales, velocidad de habla, horario de mayor uso y preferencias de respuesta. | M |
 | RF-17 | El sistema debe registrar el estado emocional declarado ("estoy nervioso") o inferido (palabras de estrés, repeticiones) y adaptar el tono, la longitud y la velocidad de las respuestas del asistente. | S |
@@ -547,7 +547,7 @@ Interfaz: 📱 = celular (prioritaria), 💻 = desktop.
 | P07 | Mis reportes | Operario | 📱 | Lista de tarjetas con estado (enviado, recibido, en atención, cerrado). |
 | P08 | Ayuda contextual | Operario | 📱 | "Puedes decir…" con 3 ejemplos y la cuadrícula de tarjetas de riesgo (modo C). |
 | P09 | Perfil y preferencias | Operario | 📱 | Voz (velocidad y volumen), tema, vocabulario aprendido, insignias y anónimo por defecto. |
-| S01 | Dashboard del turno | Supervisor | 📱 compacto · 💻 completo | Contadores, alertas ordenadas por severidad, filtros y estado de la sala (quién está conectado). |
+| S01 | Dashboard del turno | Supervisor | 📱 compacto · 💻 completo | Contadores, alertas con las de peligro primero y por fecha, filtros y estado de la sala (quién está conectado). |
 | S02 | Alerta entrante (*overlay*) | Supervisor | 📱 💻 | Tarjeta grande de severidad con botón "Recibido". |
 | S03 | Detalle del reporte | Supervisor | 📱 💻 | Datos, transcripción, etiqueta "Sugerido por IA", cambiar severidad, asignar, cerrar y "Reconocer". |
 | H01 | Indicadores y exportación | HSE | 💻 📱 | Gráficos por zona, tipo y turno, y exportación CSV. |

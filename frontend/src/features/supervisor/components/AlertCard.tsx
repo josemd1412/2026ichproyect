@@ -4,6 +4,7 @@ import { StatusShape } from '../../../design-system';
 import {
   authorLabel,
   effectiveSeverity,
+  formatDate,
   formatTime,
   RISK_TYPE_LABELS,
   SEVERITY_STATUS,
@@ -26,8 +27,8 @@ interface AlertCardProps extends Omit<LinkProps, 'to' | 'className' | 'children'
 }
 
 /**
- * Tarjeta de alerta del dashboard compacto (S01): forma + texto de severidad, tipo, zona, hora,
- * autor y estado. Toda la tarjeta es un enlace grande (≥ 76 px) al detalle S03.
+ * Tarjeta de alerta del dashboard compacto (S01): forma + texto de severidad, tipo, zona, fecha,
+ * hora, autor y estado. Toda la tarjeta es un enlace grande (≥ 76 px) al detalle S03.
  */
 export function AlertCard({
   report,
@@ -54,7 +55,8 @@ export function AlertCard({
           {report.emergencia ? <span className="sm-badge sm-badge--danger">Emergencia</span> : null}
         </span>
         <span className="sm-alert-card__meta">
-          {zoneName ?? zoneLabel(report, sala)} · {formatTime(report.creadoEn)}
+          {zoneName ?? zoneLabel(report, sala)} · {formatDate(report.creadoEn)} ·{' '}
+          {formatTime(report.creadoEn)}
         </span>
         <span className="sm-alert-card__meta">{authorLabel(report, presence)}</span>
       </span>

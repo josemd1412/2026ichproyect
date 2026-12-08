@@ -35,7 +35,7 @@ export function ThemeProvider({ children, initialTheme = DEFAULT_THEME }: ThemeP
     root.style.colorScheme = theme === 'oscuro' ? 'dark' : 'light';
     document
       .querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-      ?.setAttribute('content', THEMES[theme].bg);
+      ?.setAttribute('content', THEMES[theme].header);
   }, [theme]);
 
   const value = useMemo(() => ({ theme, setTheme }), [theme]);

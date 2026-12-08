@@ -74,12 +74,14 @@ describe('P09 – perfil y preferencias (HU-24 criterio 1)', () => {
     await openProfile();
 
     const toggle = screen.getByRole('switch', { name: 'Modo silencio' });
-    expect(toggle.textContent).toContain('Desactivado');
+    expect(toggle.getAttribute('aria-checked')).toBe('false');
     fireEvent.click(toggle);
     expect(setSilent).toHaveBeenCalledWith(true);
     expect(getSpeechOutput().silent).toBe(true);
     await waitFor(() => expect(patches(calls)).toContainEqual({ modoSilencio: true }));
-    expect(screen.getByRole('switch', { name: 'Modo silencio' }).textContent).toContain('Activado');
+    expect(screen.getByRole('switch', { name: 'Modo silencio' }).getAttribute('aria-checked')).toBe(
+      'true',
+    );
   });
 
   it('la velocidad sube 0.1× al instante, dentro de 0.8×–1.3×, y se guarda', async () => {

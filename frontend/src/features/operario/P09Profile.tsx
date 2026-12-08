@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { TTS_RATE_MAX, TTS_RATE_MIN } from '@safemine/shared';
 import type { Consents, ProfilePatchRequest } from '@safemine/shared';
 import { Button, THEMES, THEME_LABELS, THEME_NAMES } from '../../design-system';
+import { Icon, ICONS } from '../../design-system/Icon';
 import { toFriendlyMessage } from '../../core/api';
 import { savePreferences, useSessionStore } from '../../core/store';
 import { clampRate, getSpeechOutput, RATE_STEP } from '../../core/voice';
@@ -26,7 +27,10 @@ interface SwitchRowProps {
   onChange: (checked: boolean) => void;
 }
 
-/** Interruptor grande: el estado se lee en texto ("Activado") y no solo por color. */
+/**
+ * Interruptor grande con ícono: el estado se distingue por la forma (posición y relleno de la
+ * perilla), no solo por color; el lector de pantalla lo anuncia con `aria-checked`.
+ */
 function SwitchRow({ label, detail, checked, onChange }: SwitchRowProps) {
   return (
     <div className="sm-switch-row">
@@ -39,11 +43,10 @@ function SwitchRow({ label, detail, checked, onChange }: SwitchRowProps) {
         role="switch"
         aria-checked={checked}
         aria-label={label}
-        className={`sm-switch${checked ? ' sm-switch--on' : ''}`}
+        className="sm-switch"
         onClick={() => onChange(!checked)}
       >
-        <span aria-hidden="true">{checked ? '●' : '○'}</span>
-        {checked ? 'Activado' : 'Desactivado'}
+        <Icon src={checked ? ICONS.toggleOn : ICONS.toggleOff} />
       </button>
     </div>
   );

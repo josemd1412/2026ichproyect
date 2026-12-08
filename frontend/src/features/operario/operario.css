@@ -272,28 +272,27 @@
 
 .sm-switch {
   display: inline-flex;
+  flex-shrink: 0;
   align-items: center;
   justify-content: center;
-  gap: var(--space-2);
-  min-width: calc(var(--touch-min) * 2);
+  min-width: var(--touch-min);
   min-height: var(--touch-min);
-  padding: 0 var(--space-4);
-  border: var(--border-width) solid var(--color-text);
+  margin-left: auto;
+  padding: 0;
+  border: 0;
   border-radius: var(--radius);
-  background: var(--color-surface);
+  background: transparent;
   color: var(--color-text);
-  font-family: var(--font-family-display);
-  font-size: var(--font-size-label);
-  font-weight: var(--font-weight-bold);
-  text-transform: uppercase;
+  font-size: 4rem; /* tamaño del ícono */
   cursor: pointer;
   touch-action: manipulation;
 }
 
-.sm-switch--on {
-  background: var(--color-accent);
-  color: var(--color-on-accent);
-  border-color: var(--color-on-accent);
+/* Activado en amarillo, con contorno negro para que se vea sobre superficies claras. */
+.sm-switch[aria-checked='true'] {
+  color: var(--color-accent);
+  filter: drop-shadow(1px 0 0 #000) drop-shadow(-1px 0 0 #000) drop-shadow(0 1px 0 #000)
+    drop-shadow(0 -1px 0 #000);
 }
 
 .sm-switch:focus-visible,

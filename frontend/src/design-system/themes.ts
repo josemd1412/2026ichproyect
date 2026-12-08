@@ -6,7 +6,7 @@
  * cumple ≥ 7:1 (WCAG AAA).
  *
  * Semáforo con paleta segura para deuteranopía y protanopía (basada en Okabe-Ito):
- * - controlado: verde azulado claro con texto negro;
+ * - controlado: verde azulado claro (verde claro en el tema `claro`) con texto negro;
  * - precaución: ámbar con texto negro;
  * - peligro: rojo oscuro con texto blanco.
  * Además del tono, los tres estados se separan por luminosidad (claro, medio, oscuro) y por
@@ -20,9 +20,15 @@ export type ThemeName = (typeof THEME_NAMES)[number];
 export const DEFAULT_THEME: ThemeName = 'claro';
 
 export interface ThemeColors {
-  /** Fondo de la página. */
+  /** Fondo de la página (degradado horizontal de `page` a `pageEnd`). */
+  page: string;
+  pageEnd: string;
+  /** Barra superior y texto sobre ella. */
+  header: string;
+  onHeader: string;
+  /** Fondo de campos y controles. */
   bg: string;
-  /** Fondo de tarjetas, cabeceras y paneles. */
+  /** Fondo de tarjetas y paneles. */
   surface: string;
   /** Texto principal. */
   text: string;
@@ -65,6 +71,10 @@ const SAFETY_YELLOW = '#FFD500';
 export const THEMES: Record<ThemeName, ThemeColors> = {
   /** Opcional (perfil): alto contraste para interior mina y poca luz. */
   oscuro: {
+    page: '#0C0E11',
+    pageEnd: '#0C0E11',
+    header: '#1B2027',
+    onHeader: '#F7F7F2',
     bg: '#0C0E11',
     surface: '#1B2027',
     text: '#F7F7F2',
@@ -76,21 +86,34 @@ export const THEMES: Record<ThemeName, ThemeColors> = {
     focus: SAFETY_YELLOW,
     ...SEMAFORO,
   },
-  /** Por defecto. */
+  /**
+   * Por defecto: verde menta con tarjetas blanco humo. El texto va en negro puro y los verdes
+   * están ajustados para cumplir ≥ 7:1 (RNF-03).
+   */
   claro: {
-    bg: '#FFFFFF',
-    surface: '#EFEDE6',
-    text: '#111111',
-    textMuted: '#3D3D3D',
-    border: '#6B6B6B',
+    page: '#4EB693',
+    pageEnd: '#42A886',
+    header: '#215F59',
+    onHeader: '#FFFFFF',
+    bg: '#F4F7F6',
+    surface: '#F4F7F6',
+    text: '#000000',
+    textMuted: '#000000',
+    border: '#2F5D52',
     accent: SAFETY_YELLOW,
     onAccent: '#000000',
     accentText: '#000000',
     focus: '#000000',
     ...SEMAFORO,
+    // Verde más claro que el del semáforo base, para que no se pierda en el fondo menta.
+    controlado: '#88E788',
   },
   /** Sol directo (tajo, obra): máximo brillo, solo blanco y negro puros, sin grises. */
   sol: {
+    page: '#FFFFFF',
+    pageEnd: '#FFFFFF',
+    header: '#FFFFFF',
+    onHeader: '#000000',
     bg: '#FFFFFF',
     surface: '#FFFFFF',
     text: '#000000',
@@ -115,6 +138,12 @@ export const THEME_LABELS: Record<ThemeName, string> = {
 export const TEXT_BACKGROUND_PAIRS: ReadonlyArray<
   readonly [foreground: keyof ThemeColors, background: keyof ThemeColors]
 > = [
+  ['text', 'page'],
+  ['text', 'pageEnd'],
+  ['textMuted', 'page'],
+  ['textMuted', 'pageEnd'],
+  ['accentText', 'page'],
+  ['onHeader', 'header'],
   ['text', 'bg'],
   ['text', 'surface'],
   ['textMuted', 'bg'],

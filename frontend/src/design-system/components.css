@@ -161,3 +161,28 @@
   -webkit-mask-repeat: no-repeat;
   -webkit-mask-size: contain;
 }
+
+/*
+ * Paneles de las pantallas: siempre sobre una superficie, para que no queden transparentes
+ * sobre el fondo de color del tema.
+ */
+:is(
+  .sm-page fieldset,
+  .sm-back-link,
+  .sm-live,
+  .sm-s03__ia,
+  .sm-s03__protocol,
+  .sm-s03__transcript,
+  .sm-s03__data,
+  .sm-s03__panel,
+  .sm-desk__panel,
+  .sm-hse-notice,
+  .sm-hse-empty
+) {
+  border-radius: var(--radius);
+  background: var(--color-surface);
+}
+
+.sm-s03__data {
+  padding: var(--space-3);
+}

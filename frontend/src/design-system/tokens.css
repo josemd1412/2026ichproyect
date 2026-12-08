@@ -8,18 +8,22 @@
 
 :root {
   /* Respaldo del tema claro (mismos valores que THEMES.claro). */
-  --color-bg: #ffffff;
-  --color-surface: #efede6;
-  --color-text: #111111;
-  --color-text-muted: #3d3d3d;
-  --color-border: #6b6b6b;
+  --color-page: #4eb693;
+  --color-page-end: #42a886;
+  --color-header: #215f59;
+  --color-on-header: #ffffff;
+  --color-bg: #f4f7f6;
+  --color-surface: #f4f7f6;
+  --color-text: #000000;
+  --color-text-muted: #000000;
+  --color-border: #2f5d52;
   --color-accent: #ffd500;
   --color-on-accent: #000000;
   --color-accent-text: #000000;
   --color-focus: #000000;
   --color-escuchando: #5cd0ff;
   --color-on-escuchando: #000000;
-  --color-controlado: #2ec4a0;
+  --color-controlado: #88e788;
   --color-on-controlado: #000000;
   --color-precaucion: #ffb000;
   --color-on-precaucion: #000000;
@@ -75,7 +79,7 @@ body,
 
 body {
   margin: 0;
-  background: var(--color-bg);
+  background: linear-gradient(90deg, var(--color-page) 55%, var(--color-page-end)) var(--color-page);
   color: var(--color-text);
   font-family: var(--font-family-body);
   font-size: var(--font-size-body);

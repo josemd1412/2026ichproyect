@@ -99,7 +99,7 @@ describe('S01 compacto (HU-15 c. 3 y 4, HU-17 c. 4)', () => {
     expect(within(first).getByRole('img', { name: /peligro \(octágono/ })).toBeTruthy();
     expect(within(first).getByText('Operario anónimo')).toBeTruthy();
     expect(within(first).getByText('Recibido')).toBeTruthy();
-    expect(within(first).getByText(/Zona 3 · \d\d:\d\d/)).toBeTruthy();
+    expect(within(first).getByText(/Zona 3 · \d\d\/\d\d\/\d{4} · \d\d:\d\d/)).toBeTruthy();
   });
 
   it('los desplegables de tipo y estado filtran la lista, se combinan y se pueden quitar', async () => {

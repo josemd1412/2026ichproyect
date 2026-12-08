@@ -18,4 +18,6 @@ export const ICONS = {
   mic: '/icons/microfono/mic.svg',
   micFill: '/icons/microfono/mic-fill.svg',
   menu: '/icons/general/list.svg',
+  toggleOn: '/icons/general/toggle2-on.svg',
+  toggleOff: '/icons/general/toggle2-off.svg',
 } as const;

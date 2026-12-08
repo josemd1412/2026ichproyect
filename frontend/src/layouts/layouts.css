@@ -317,17 +317,22 @@ a.sm-button {
   justify-content: center;
 }
 
-/* Cabecera del celular en verde azulado (tema claro), con texto blanco. */
-html[data-theme='claro'] .sm-shell--mobile .sm-shell__header {
-  background: #28716a;
-  color: #ffffff;
+/* Barra superior (celular y escritorio) con los colores de cabecera del tema. */
+.sm-shell .sm-shell__header {
+  background: var(--color-header);
+  color: var(--color-on-header);
 }
 
-html[data-theme='claro'] .sm-shell--mobile .sm-shell__header .sm-shell__context dt {
-  color: #ffffff;
+.sm-shell .sm-shell__header :is(.sm-shell__context dt, .sm-shell__brand) {
+  color: var(--color-on-header);
 }
 
-html[data-theme='claro'] .sm-shell--mobile .sm-shell__header .sm-shell__menu {
-  border-color: #ffffff;
-  color: #ffffff;
+.sm-shell .sm-shell__header :is(.sm-shell__menu, .sm-network--offline) {
+  border-color: var(--color-on-header);
+  color: var(--color-on-header);
+}
+
+/* El menú lateral cuelga de la cabecera pero es un panel claro. */
+.sm-menu__panel {
+  color: var(--color-text);
 }

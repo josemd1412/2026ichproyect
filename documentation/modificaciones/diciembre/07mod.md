@@ -37,3 +37,20 @@
 - Cabecera del celular (tema claro) en #28716A con texto e ícono en blanco, en todas las pantallas.
 - En las tarjetas "Controlado" del tablero, solo la franja y el borde van en #88E788.
 - Las opciones de cada filtro (Tipo y Estado) se despliegan debajo de su propio botón, con su mismo ancho (media pantalla); los dos pueden estar abiertos a la vez.
+- En las tarjetas de alerta, el estado (Nuevo, Recibido, En atención, Cerrado) es solo texto, sin borde ni fondo.
+
+## Prompt – Revisión del estado del proyecto y del frontend
+- Solo revisión, sin cambios de código: 709 tests en verde (2 omitidos), lint y build correctos.
+- Detectado: cabecera clara (#28716A) con contraste 5,74:1 (RNF-03 pide ≥ 7:1 en las pantallas del operario) y filtros de S01 celular de 48 px de alto (el objetivo táctil es 76 px). Sin corregir.
+
+## Prompt – Fecha en las tarjetas de alerta
+- Las tarjetas de S01 (celular y escritorio) muestran **zona · fecha (DD/MM/AAAA) · hora** del reporte (`AlertCard.tsx`, `formatDate` en `labels.ts`).
+
+## Prompt – Paleta verde menta en todas las pantallas
+- La paleta de S01 pasa a ser el **tema claro** completo (`design-system/themes.ts`): fondo menta en degradado, tarjetas blanco humo, barra superior verde oscuro (celular y escritorio) y "Controlado" en #88E788. Oscuro y sol directo no cambian.
+- Ajustes de contraste (≥ 7:1, RNF-03): cabecera #28716A → #215F59, fin del degradado #3FA382 → #42A886 y texto secundario en negro. Pruebas de contraste ampliadas.
+- Color de la barra del navegador y del manifest de la PWA actualizados. Las capturas de los entregables no se regeneraron.
+
+## Prompt – Íconos de interruptor en el perfil
+- En "Mi perfil", los botones "Activado/Desactivado" pasan a ser los íconos `toggle2-on.svg` y `toggle2-off.svg` (sin texto; el estado se anuncia con `aria-checked`).
+- El ícono activado va en amarillo con contorno negro.

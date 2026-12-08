@@ -80,6 +80,13 @@ export function formatTime(iso: string): string {
   return date.toLocaleTimeString('es-PE', { hour: '2-digit', minute: '2-digit', hour12: false });
 }
 
+/** Fecha local "DD/MM/AAAA". */
+export function formatDate(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  return date.toLocaleDateString('es-PE', { day: '2-digit', month: '2-digit', year: 'numeric' });
+}
+
 /** Zona del reporte: el nombre de la sala si coincide; los ids internos no son legibles. */
 export function zoneLabel(report: Report, sala: AssignedRoom | null): string {
   if (!report.zonaId) return 'Zona sin indicar';

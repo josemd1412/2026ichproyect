@@ -33,3 +33,7 @@
 ## Prompt – Filtros del supervisor en el celular
 - En S01 celular, los cuadros del resumen (Peligro, Precaución, Controlado, Nuevo, Recibido, En atención, Cerrado) quedan reemplazados por **dos filtros que se despliegan en la misma pantalla** (sin ventana emergente): Tipo (Peligro, Precaución, Controlado) y Estado (Nuevo, Recibido, En atención, Cerrado), con sus contadores; se combinan y "Quitar filtros" los limpia.
 - S01 celular ya no repite "Zona · turno": esa información está en la cabecera.
+- S01 celular, tema claro: fondo verde menta en degradado (#4EB693 → #3FA382) y botones y tarjetas en blanco humo (#F4F7F6).
+- Cabecera del celular (tema claro) en #28716A con texto e ícono en blanco, en todas las pantallas.
+- En las tarjetas "Controlado" del tablero, solo la franja y el borde van en #88E788.
+- Las opciones de cada filtro (Tipo y Estado) se despliegan debajo de su propio botón, con su mismo ancho (media pantalla); los dos pueden estar abiertos a la vez.

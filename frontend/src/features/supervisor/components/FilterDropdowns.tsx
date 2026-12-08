@@ -17,53 +17,62 @@ export interface FilterGroup {
 
 /**
  * Filtros desplegables en la misma pantalla (sin ventana emergente): al tocar un botón, sus
- * opciones aparecen debajo y empujan la lista. Solo uno abierto a la vez.
+ * opciones aparecen debajo de él, con su mismo ancho, y empujan la lista. Los dos pueden estar abiertos a la
+ * vez; al elegir una opción se cierra solo ese.
  */
 export function FilterDropdowns({ groups }: { groups: readonly FilterGroup[] }) {
-  const [openName, setOpenName] = useState<string | null>(null);
-  const open = groups.find((g) => g.name === openName);
+  const [openNames, setOpenNames] = useState<ReadonlySet<string>>(new Set());
+  const setOpen = (name: string, open: boolean) =>
+    setOpenNames((prev) => {
+      const next = new Set(prev);
+      if (open) next.add(name);
+      else next.delete(name);
+      return next;
+    });
   return (
     <>
       {groups.map((g) => {
+        const isOpen = openNames.has(g.name);
         const selected = g.options.find((o) => o.value === g.value)?.label ?? 'Todos';
         return (
-          <button
-            key={g.name}
-            type="button"
-            className="sm-drop__toggle"
-            aria-expanded={openName === g.name}
-            onClick={() => setOpenName(openName === g.name ? null : g.name)}
-          >
-            <span>
-              {g.name}: {selected}
-            </span>
-            <span aria-hidden="true">{openName === g.name ? '▴' : '▾'}</span>
-          </button>
+          <div key={g.name} className="sm-drop">
+            <button
+              type="button"
+              className="sm-drop__toggle"
+              aria-expanded={isOpen}
+              onClick={() => setOpen(g.name, !isOpen)}
+            >
+              <span>
+                {g.name}: {selected}
+              </span>
+              <span aria-hidden="true">{isOpen ? '▴' : '▾'}</span>
+            </button>
+            {isOpen ? (
+              <ul className="sm-drop__options" aria-label={`Opciones de ${g.name}`}>
+                {[{ value: '', label: 'Todos' } as FilterOption, ...g.options].map((o) => (
+                  <li key={o.value}>
+                    <button
+                      type="button"
+                      className="sm-drop__option"
+                      aria-pressed={g.value === o.value}
+                      onClick={() => {
+                        g.onChange(o.value);
+                        setOpen(g.name, false);
+                      }}
+                    >
+                      <span>
+                        {o.glyph ? <span aria-hidden="true">{o.glyph} </span> : null}
+                        {o.label}
+                      </span>
+                      {o.count === undefined ? null : <strong>{o.count}</strong>}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         );
       })}
-      {open ? (
-        <ul className="sm-drop__options" aria-label={`Opciones de ${open.name}`}>
-          {[{ value: '', label: 'Todos' } as FilterOption, ...open.options].map((o) => (
-            <li key={o.value}>
-              <button
-                type="button"
-                className="sm-drop__option"
-                aria-pressed={open.value === o.value}
-                onClick={() => {
-                  open.onChange(o.value);
-                  setOpenName(null);
-                }}
-              >
-                <span>
-                  {o.glyph ? <span aria-hidden="true">{o.glyph} </span> : null}
-                  {o.label}
-                </span>
-                {o.count === undefined ? null : <strong>{o.count}</strong>}
-              </button>
-            </li>
-          ))}
-        </ul>
-      ) : null}
     </>
   );
 }

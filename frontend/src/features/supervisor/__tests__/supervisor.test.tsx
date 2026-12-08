@@ -114,6 +114,14 @@ describe('S01 compacto (HU-15 c. 3 y 4, HU-17 c. 4)', () => {
       fireEvent.click(within(list).getByRole('button', { name: new RegExp(option) }));
     };
 
+    // Los dos pueden estar abiertos a la vez.
+    fireEvent.click(screen.getByRole('button', { name: /^Tipo:/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Estado:/ }));
+    expect(screen.getByRole('list', { name: 'Opciones de Tipo' })).toBeTruthy();
+    expect(screen.getByRole('list', { name: 'Opciones de Estado' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Tipo:/ }));
+    fireEvent.click(screen.getByRole('button', { name: /^Estado:/ }));
+
     choose('Tipo', 'Peligro');
     expect(cardIds()).toEqual([rojo.id]);
     choose('Estado', 'En atención');

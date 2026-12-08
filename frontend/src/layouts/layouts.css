@@ -316,3 +316,18 @@ a.sm-button {
 .sm-menu__close {
   justify-content: center;
 }
+
+/* Cabecera del celular en verde azulado (tema claro), con texto blanco. */
+html[data-theme='claro'] .sm-shell--mobile .sm-shell__header {
+  background: #28716a;
+  color: #ffffff;
+}
+
+html[data-theme='claro'] .sm-shell--mobile .sm-shell__header .sm-shell__context dt {
+  color: #ffffff;
+}
+
+html[data-theme='claro'] .sm-shell--mobile .sm-shell__header .sm-shell__menu {
+  border-color: #ffffff;
+  color: #ffffff;
+}

@@ -534,8 +534,14 @@
   cursor: pointer;
 }
 
+.sm-drop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
 .sm-drop__options {
-  grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
@@ -565,4 +571,57 @@
   font-weight: var(--font-weight-bold);
   text-decoration: underline;
   cursor: pointer;
+}
+
+/*
+ * Paleta verde menta del tablero (S01 celular, solo en el tema claro): fondo en degradado y
+ * superficies blanco humo para botones y tarjetas. El texto sobre el verde va en negro.
+ */
+html[data-theme='claro'] .sm-shell--mobile .sm-shell__main:has(.sm-s01) {
+  background: linear-gradient(90deg, #4eb693 0%, #4eb693 55%, #3fa382 100%);
+  color: #000000;
+}
+
+html[data-theme='claro'] .sm-shell--mobile .sm-s01 {
+  --color-surface: #f4f7f6;
+  --color-bg: #f4f7f6;
+}
+
+html[data-theme='claro'] .sm-shell--mobile .sm-s01 :is(.sm-drop__toggle, .sm-drop__option) {
+  border-color: #f4f7f6;
+  box-shadow: 0 3px 0 rgb(0 0 0 / 25%);
+}
+
+html[data-theme='claro'] .sm-shell--mobile .sm-s01 .sm-drop__option[aria-pressed='true'] {
+  border-color: #000000;
+}
+
+html[data-theme='claro']
+  .sm-shell--mobile
+  .sm-s01
+  :is(.sm-live, .sm-s01__empty, .sm-s01__message, .sm-s01__clear) {
+  background: #f4f7f6;
+  border-radius: var(--radius);
+}
+
+/*
+ * Tarjeta "Controlado": solo la franja y el borde en verde claro (#88E788), para que no se
+ * pierda en el fondo verde menta. El resto queda como las demás tarjetas.
+ */
+html[data-theme='claro'] .sm-shell--mobile .sm-s01 .sm-alert-card--verde {
+  --color-controlado: #88e788;
+  border-color: #88e788;
+  border-width: 6px;
+}
+
+/* Cada columna del filtro crece sola: la otra no se estira al desplegar las opciones. */
+.sm-s01__filters {
+  align-items: start;
+}
+
+/* A media pantalla el texto de las opciones va más compacto. */
+.sm-drop__option {
+  gap: var(--space-1);
+  padding-inline: var(--space-2);
+  font-size: 0.875rem;
 }

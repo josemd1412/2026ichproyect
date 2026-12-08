@@ -1,7 +1,14 @@
-import { REPORT_STATES, SEVERITIES, type Report, type ReportState } from '@safemine/shared';
+import {
+  REPORT_STATES,
+  SEVERITIES,
+  type Report,
+  type ReportState,
+  type Severity,
+} from '@safemine/shared';
 import { useSession } from '../../app/session';
 import { STATUS_DEFINITIONS } from '../../design-system';
 import { AlertCard } from './components/AlertCard';
+import { FilterDropdowns } from './components/FilterDropdowns';
 import {
   connectedLabel,
   effectiveSeverity,
@@ -10,7 +17,7 @@ import {
   STATE_LABELS,
 } from './labels';
 import { useSupervisorRealtime } from './SupervisorScreen';
-import { useSupervisorStore } from './supervisorStore';
+import { NO_FILTER, useSupervisorStore } from './supervisorStore';
 
 /** Estados que se cuentan en S01 (la sala nunca ve borradores; los anulados salen de la lista). */
 const COUNTED_STATES = REPORT_STATES.filter(
@@ -24,9 +31,9 @@ function countBy<K extends string>(reports: readonly Report[], key: (r: Report) 
 }
 
 /**
- * S01 compacto 📱 (HU-17 criterio 4, HU-15 criterios 3 y 4): encabezado con la sala y los
- * operarios conectados, contadores por severidad y estado, y la lista de alertas en el orden del
- * servidor (rojo → ámbar → verde y luego la más antigua). Se actualiza en vivo.
+ * S01 compacto 📱 (HU-17 criterio 4, HU-15 criterios 3 y 4): operarios conectados (la sala ya
+ * está en la cabecera de la app), dos filtros desplegables (tipo y estado, con sus contadores) y
+ * la lista de alertas en el orden del servidor (rojo → ámbar → verde y luego la más antigua). Se actualiza en vivo.
  * Los filtros avanzados y la vista completa son de la interfaz desktop (FE8).
  */
 export function DashboardScreen() {
@@ -35,21 +42,25 @@ export function DashboardScreen() {
   const reports = useSupervisorStore((s) => s.reports);
   const status = useSupervisorStore((s) => s.status);
   const error = useSupervisorStore((s) => s.error);
+  const filter = useSupervisorStore((s) => s.filter);
+  const setFilter = useSupervisorStore((s) => s.setFilter);
 
   const operarios = realtime.presence.filter((p) => p.rol === 'operario').length;
+  // Sin elegir estado, filtrar por tipo muestra solo las abiertas (las cerradas ya están resueltas).
   const open = reports.filter((r) => r.estado !== 'CERRADO');
-  const bySeverity = countBy(open, effectiveSeverity);
-  const byState = countBy(reports, (r) => r.estado);
+  const ofState = filter.estado ? reports.filter((r) => r.estado === filter.estado) : null;
+  const ofSeverity = (list: readonly Report[]) =>
+    filter.severidad ? list.filter((r) => effectiveSeverity(r) === filter.severidad) : list;
+  const visible = ofSeverity(ofState ?? (filter.severidad ? open : reports));
+  // Cada menú cuenta lo que quedaría al elegir la opción, respetando el otro filtro.
+  const bySeverity = countBy(ofState ?? open, effectiveSeverity);
+  const byState = countBy(ofSeverity(reports), (r) => r.estado);
+  const filtering = filter.severidad !== null || filter.estado !== null;
 
   return (
     <section className="sm-s01" aria-labelledby="s01-titulo">
       <header className="sm-s01__header">
         <h1 id="s01-titulo">Alertas del turno</h1>
-        {sala ? (
-          <p className="sm-s01__room">
-            {sala.zonaNombre} · turno {sala.turnoNombre}
-          </p>
-        ) : null}
         <p className="sm-s01__presence" aria-live="polite">
           {connectedLabel(operarios)}
         </p>
@@ -64,29 +75,39 @@ export function DashboardScreen() {
         </p>
       ) : (
         <>
-          <section aria-label="Resumen del turno" className="sm-s01__counters">
-            <dl className="sm-counters">
-              {SEVERITIES.toReversed().map((sev) => {
-                const def = STATUS_DEFINITIONS[SEVERITY_STATUS[sev]];
-                return (
-                  <div key={sev} className={`sm-counter sm-counter--${sev}`}>
-                    <dt>
-                      <span aria-hidden="true">{def.glyph} </span>
-                      {SEVERITY_LABELS[sev]}
-                    </dt>
-                    <dd>{bySeverity.get(sev) ?? 0}</dd>
-                  </div>
-                );
-              })}
-            </dl>
-            <dl className="sm-counters sm-counters--states">
-              {COUNTED_STATES.map((st) => (
-                <div key={st} className="sm-counter">
-                  <dt>{STATE_LABELS[st]}</dt>
-                  <dd>{byState.get(st) ?? 0}</dd>
-                </div>
-              ))}
-            </dl>
+          <section aria-label="Filtrar alertas" className="sm-s01__filters">
+            <FilterDropdowns
+              groups={[
+                {
+                  name: 'Tipo',
+                  value: filter.severidad ?? '',
+                  options: SEVERITIES.toReversed().map((sev) => ({
+                    value: sev,
+                    label: SEVERITY_LABELS[sev],
+                    glyph: STATUS_DEFINITIONS[SEVERITY_STATUS[sev]].glyph,
+                    count: bySeverity.get(sev) ?? 0,
+                  })),
+                  onChange: (v) =>
+                    setFilter({ ...filter, severidad: (v || null) as Severity | null }),
+                },
+                {
+                  name: 'Estado',
+                  value: filter.estado ?? '',
+                  options: COUNTED_STATES.map((st) => ({
+                    value: st,
+                    label: STATE_LABELS[st],
+                    count: byState.get(st) ?? 0,
+                  })),
+                  onChange: (v) =>
+                    setFilter({ ...filter, estado: (v || null) as ReportState | null }),
+                },
+              ]}
+            />
+            {filtering ? (
+              <button type="button" className="sm-s01__clear" onClick={() => setFilter(NO_FILTER)}>
+                Quitar filtros
+              </button>
+            ) : null}
           </section>
 
           {status === 'loading' ? <p role="status">Cargando las alertas de tu sala…</p> : null}
@@ -101,9 +122,13 @@ export function DashboardScreen() {
             </p>
           ) : null}
 
-          {reports.length > 0 ? (
+          {filtering && reports.length > 0 && visible.length === 0 ? (
+            <p className="sm-s01__empty">No hay alertas con este filtro.</p>
+          ) : null}
+
+          {visible.length > 0 ? (
             <ol className="sm-alert-list" aria-label="Alertas de la sala">
-              {reports.map((r) => (
+              {visible.map((r) => (
                 <li key={r.id}>
                   <AlertCard report={r} sala={sala} presence={realtime.presence} />
                 </li>

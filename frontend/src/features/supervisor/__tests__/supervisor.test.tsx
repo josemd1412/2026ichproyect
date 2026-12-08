@@ -74,16 +74,25 @@ describe('S01 compacto (HU-15 c. 3 y 4, HU-17 c. 4)', () => {
     expect(calls.some((c) => c.url === `/api/rooms/${ROOM_ID}/reports`)).toBe(true);
     expect(fake.socket.token).toBe('token-supervisor');
     expect(fake.socket.joins()).toEqual([{ zonaId: 'z3', turnoId: 't-dia' }]);
-    expect(screen.getByText('Zona 3 · turno día')).toBeTruthy();
+    // La zona y el turno están en la cabecera de la app: S01 no los repite.
+    expect(screen.queryByText('Zona 3 · turno día')).toBeNull();
 
-    const counters = screen.getByRole('region', { name: 'Resumen del turno' });
-    const counter = (label: string) =>
-      within(counters).getByText(label).closest('div')!.querySelector('dd')!.textContent;
-    expect(counter('Peligro')).toBe('1');
-    expect(counter('Precaución')).toBe('2');
-    expect(counter('Controlado')).toBe('1');
-    expect(counter('Nuevo')).toBe('2');
-    expect(counter('En atención')).toBe('1');
+    const options = (name: string) => {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}:`) }));
+      const items = within(screen.getByRole('list', { name: `Opciones de ${name}` }))
+        .getAllByRole('button')
+        .map((o) => o.textContent);
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}:`) }));
+      return items;
+    };
+    expect(options('Tipo')).toEqual([
+      'Todos',
+      expect.stringContaining('Peligro1'),
+      expect.stringContaining('Precaución2'),
+      expect.stringContaining('Controlado1'),
+    ]);
+    expect(options('Estado')).toContain('Nuevo2');
+    expect(options('Estado')).toContain('En atención1');
 
     // Cada tarjeta: forma + texto de severidad, tipo, zona, hora, autor y estado.
     const first = screen.getByRole('link', { name: /Gas/ });
@@ -91,6 +100,28 @@ describe('S01 compacto (HU-15 c. 3 y 4, HU-17 c. 4)', () => {
     expect(within(first).getByText('Operario anónimo')).toBeTruthy();
     expect(within(first).getByText('Recibido')).toBeTruthy();
     expect(within(first).getByText(/Zona 3 · \d\d:\d\d/)).toBeTruthy();
+  });
+
+  it('los desplegables de tipo y estado filtran la lista, se combinan y se pueden quitar', async () => {
+    const rojo = makeReport({ severidadIA: 'rojo' });
+    const ambar = makeReport({ estado: 'EN_ATENCION' });
+    mockSupervisorApi([ambar, rojo]);
+    renderSupervisor();
+    await waitFor(() => expect(cardIds()).toEqual([rojo.id, ambar.id]));
+    const choose = (name: string, option: string) => {
+      fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}:`) }));
+      const list = screen.getByRole('list', { name: `Opciones de ${name}` });
+      fireEvent.click(within(list).getByRole('button', { name: new RegExp(option) }));
+    };
+
+    choose('Tipo', 'Peligro');
+    expect(cardIds()).toEqual([rojo.id]);
+    choose('Estado', 'En atención');
+    expect(screen.getByText('No hay alertas con este filtro.')).toBeTruthy();
+    choose('Tipo', 'Todos');
+    expect(cardIds()).toEqual([ambar.id]);
+    fireEvent.click(screen.getByRole('button', { name: 'Quitar filtros' }));
+    expect(cardIds()).toEqual([rojo.id, ambar.id]);
   });
 
   it('la presencia muestra los operarios conectados de la sala', async () => {

@@ -29,3 +29,7 @@
 - Botón e indicador de micrófono usan `mic.svg` (en reposo) y `mic-fill.svg` (grabando), con `design-system/Icon.tsx` (toman el color del tema).
 - El botón "Perfil" de la cabecera del celular pasa a ser el ícono `list.svg`, que abre un menú lateral desde la izquierda con **Inicio**, **Mis reportes** (solo operario) y **Mi perfil** (`layouts/MobileMenu.tsx`).
 - "Mi perfil" tiene ahora un botón **Volver**. Prueba nueva `MobileMenu.test.tsx`.
+
+## Prompt – Filtros del supervisor en el celular
+- En S01 celular, los cuadros del resumen (Peligro, Precaución, Controlado, Nuevo, Recibido, En atención, Cerrado) quedan reemplazados por **dos filtros que se despliegan en la misma pantalla** (sin ventana emergente): Tipo (Peligro, Precaución, Controlado) y Estado (Nuevo, Recibido, En atención, Cerrado), con sus contadores; se combinan y "Quitar filtros" los limpia.
+- S01 celular ya no repite "Zona · turno": esa información está en la cabecera.

@@ -39,7 +39,6 @@
   margin: 0;
 }
 
-.sm-s01__room,
 .sm-s01__presence {
   font-weight: var(--font-weight-bold);
   font-size: var(--font-size-label);
@@ -506,4 +505,64 @@
 /* Espacio para el botón "Reconocer" (FE7). */
 .sm-s03__recognize {
   min-height: var(--touch-min);
+}
+
+/* S01 celular: dos filtros que se despliegan en la misma pantalla. */
+.sm-s01__filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.sm-drop__toggle,
+.sm-drop__option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: 48px;
+  padding-inline: var(--space-3);
+  border: 2px solid var(--color-text);
+  border-radius: var(--radius);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: var(--font-weight-bold);
+  text-align: left;
+  cursor: pointer;
+}
+
+.sm-drop__options {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sm-drop__option {
+  border-width: 1px;
+  background: var(--color-bg);
+}
+
+.sm-drop__option[aria-pressed='true'] {
+  border-width: 3px;
+  background: var(--color-surface);
+  text-decoration: underline;
+}
+
+.sm-s01__clear {
+  grid-column: 1 / -1;
+  min-height: 48px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  text-decoration: underline;
+  cursor: pointer;
 }

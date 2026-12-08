@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { Protocol, Report } from '@safemine/shared';
+import type { Protocol, Report, ReportState, Severity } from '@safemine/shared';
 import { api, toFriendlyMessage } from '../../core/api';
 import { compareReports } from './labels';
 
@@ -19,6 +19,14 @@ export type Notice =
   | { kind: 'report'; id: string; report: Report }
   | { kind: 'help'; id: string; operario: { id: string; nombre: string }; mensaje?: string };
 
+/** Filtros de la lista en S01 celular (se combinan). `null` = sin filtrar. */
+export interface ListFilter {
+  severidad: Severity | null;
+  estado: ReportState | null;
+}
+
+export const NO_FILTER: ListFilter = { severidad: null, estado: null };
+
 export type LoadStatus = 'idle' | 'loading' | 'ready' | 'error';
 
 interface SupervisorData {
@@ -32,9 +40,12 @@ interface SupervisorData {
   notices: Notice[];
   /** Protocolos ya conocidos, por id (llegan con `alert:emergency` o se piden en S03). */
   protocols: Record<string, Protocol>;
+  /** Se conserva al abrir un reporte y volver. */
+  filter: ListFilter;
 }
 
 interface SupervisorActions {
+  setFilter(filter: ListFilter): void;
   /** Carga (o recarga) los reportes de la sala desde `GET /api/rooms/:id/reports`. */
   load(roomId: string): Promise<void>;
   /** Inserta o reemplaza un reporte manteniendo el orden del servidor. */
@@ -57,6 +68,7 @@ const INITIAL: SupervisorData = {
   blocking: [],
   notices: [],
   protocols: {},
+  filter: NO_FILTER,
 };
 
 /** Máximo de avisos visibles a la vez (los más antiguos se descartan). */
@@ -66,6 +78,10 @@ let loadSeq = 0;
 
 export const useSupervisorStore = create<SupervisorState>()((set, get) => ({
   ...INITIAL,
+
+  setFilter(filter) {
+    set({ filter });
+  },
 
   async load(roomId) {
     const seq = ++loadSeq;

@@ -34,10 +34,5 @@ CLAUDE.md
 
 ## Documentos 
 abet/
-documentation/capturas/
-documentation/evaluacion/
-documentation/entregables/
-documentation/exposicion/
-documentation/.obsidian/
-documentation/MATERIALES/
-documentation/testing/
+documentation/
+.env

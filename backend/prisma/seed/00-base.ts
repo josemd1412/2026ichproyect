@@ -88,7 +88,12 @@ const seedBase: SeedModule = async ({ prisma, log }) => {
         areaId: area.id,
         roomId: enCampo ? sala.id : null,
         perfil: {
-          create: { zonaHabitualId: enCampo ? zona1.id : null, turnoId: enCampo ? dia.id : null },
+          create: {
+            zonaHabitualId: enCampo ? zona1.id : null,
+            turnoId: enCampo ? dia.id : null,
+            // Cuentas de demostración: la voz ya está permitida (sin ese permiso el micrófono no abre).
+            consentimientos: { voz: true, emociones: false, vocabulario: false },
+          },
         },
       },
     });

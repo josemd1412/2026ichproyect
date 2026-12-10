@@ -237,7 +237,7 @@ describe('GET/PATCH /api/me/profile (HU-24, RNF-09)', () => {
 
   const auth = () => ({ authorization: `Bearer ${token}` });
 
-  it('GET devuelve el usuario y sus preferencias, con consentimientos en false', async () => {
+  it('GET devuelve el usuario y sus preferencias, con la voz permitida y lo demás apagado', async () => {
     const res = await app.inject({ method: 'GET', url: '/api/me/profile', headers: auth() });
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({
@@ -245,7 +245,7 @@ describe('GET/PATCH /api/me/profile (HU-24, RNF-09)', () => {
       profile: {
         tema: 'claro',
         modoSilencio: false,
-        consentimientos: { voz: false, emociones: false, vocabulario: false },
+        consentimientos: { voz: true, emociones: false, vocabulario: false },
       },
     });
   });
